@@ -2,7 +2,7 @@
 spec_id: SPEC-935-R1430
 title: Base persistente do framework científico planetário, geoespacial e astronômico
 component: marceloclaro.science; data.science_framework; docs.SCIENCE_FRAMEWORK
-status: red
+status: implemented
 test_file: tests
 depends_on:
   - SPEC-935-R1335
@@ -58,3 +58,13 @@ RED deve ocorrer antes da implementação do pacote. GREEN será executado com o
 
 ## Critério de parada desta rodada
 Concluir a linha de base quando os sete testes passarem, a CLI gerar o relatório, os hashes forem verificados e a documentação estiver presente. A maturidade científica subsequente exige novas specs: dados científicos físicos (não apenas RGB), efemérides/SPICE, benchmarks independentes, incerteza, validação por especialistas e revisão externa.
+
+## Evidência observada (3 dez. 2026)
+- **RED inicial de ambiente:** `/tmp/opencode/r1430-science-framework/red.log` mostrou `jsonschema` ausente porque `marceloclaro/__init__.py` importava o orquestrador. Após importação preguiçosa, `/tmp/opencode/r1430-science-framework/red-corrected.log` mostrou o RED correto: `ModuleNotFoundError: No module named 'marceloclaro.science'`. A API `from marceloclaro import MarceloClaroOrchestrator` foi fumada com sucesso no venv do Core.
+- **GREEN:** `/tmp/opencode/r1430-science-framework/green-attempt1.log` e, após revisão, `green-after-lint2.log` registram **7/7 testes** no ambiente científico combinado. `ruff-after2.log` registra lint limpo.
+- **Gate do Core:** `TDDRunner` executou os sete nodeids e `SpecVerifier` retornou `verified=true`, `passed_count=7`, `total_count=7`, `verification_scope=criteria_only`, `external_validation=false`, `red_history_valid=false`. Recibo: `/tmp/opencode/r1430-science-framework/spec-verifier-final.json`, SHA-256 `7ca8911c1f71d6021b7cf97b1ae0ccf33281811fd59832ec95da512b22291f98`.
+- **Relatório persistente:** `data/science_framework/verification-report.json`, SHA-256 `8fdf9080facee9ecb6f787b9b0d1a0084c9c409f944683e72a1d9a752cb9575d`, com os três domínios aprovados localmente e os mesmos campos de limite.
+- **Regressão geoespacial:** `tests/test_r1334_agentic_geospatial_adaptation.py` e `tests/test_r1335_geospatial_processing_specialist.py`, **15/15** no `regression-geospatial-combined.log`. Uma execução anterior sem `jsonschema` falhou por ambiente e foi refeita com os `site-packages` Python 3.12 combinados, sem instalação.
+- **Revisão matemática independente:** confirmou fórmulas e tolerâncias de Ceres; apontou divisão por zero se `per`/`n` forem zero. O teste `red-ceres-zero.log` reproduziu `ZeroDivisionError`; a extração agora exige `per>0` e `n>0`, e `green-after-review.log` passou. A tolerância está documentada como específica do artefato, não genérica.
+- **Escopo final:** a aprovação é de engenharia local. Não houve validação científica externa, efeméride independente, benchmark de precisão, análise física de reflectância, fotometria/astrometria, PDS4 ou revisão por pares.
+
