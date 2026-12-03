@@ -5,6 +5,7 @@ legado FITS são capturados e devolvidos no relatório, não ocultados.
 """
 from __future__ import annotations
 
+import math
 import warnings
 from collections.abc import Mapping
 from pathlib import Path
@@ -38,14 +39,26 @@ def wcs_roundtrip(header: fits.Header, *, pixel_origin: int = 0) -> dict[str, An
     error = float(np.max(np.abs(back - points)))
     if not np.isfinite(error):
         raise ValueError("Ida/volta WCS não finita")
+    crpix = [float(value) for value in celestial.wcs.crpix]
+    outside_crop = bool(
+        crpix[0] < 1.0 or crpix[0] > width
+        or crpix[1] < 1.0 or crpix[1] > height
+    )
     return {
         "has_celestial": True,
         "ctype": [str(value) for value in celestial.wcs.ctype],
         "crval": [float(value) for value in celestial.wcs.crval],
-        "crpix": [float(value) for value in celestial.wcs.crpix],
+        "crpix": crpix,
+        "reference_pixel_outside_cropped_data": outside_crop,
         "pixel_origin": 0,
         "sample_count": len(points),
         "max_roundtrip_error_px": error,
+        "validation_scope": "inverse_roundtrip_only",
+        "independent_reference": False,
+        "limitations": [
+            "A ida/volta usa a mesma transformação e não compara a catálogo externo.",
+            "CRPIX fora do recorte pode ser metadado herdado, não enquadramento validado.",
+        ],
     }
 
 
@@ -80,16 +93,36 @@ def inspect_fits(path: str | Path) -> dict[str, Any]:
 
 def validate_real_fits(path: str | Path, expected: Mapping[str, Any]) -> dict[str, Any]:
     """Compara a amostra real aos controles declarados no manifesto."""
+    required = {
+        "hdu_count", "shape", "dtype", "telescope", "instrument",
+        "has_celestial", "ctype", "max_roundtrip_error_px",
+    }
+    if not isinstance(expected, Mapping):
+        raise TypeError("Controles FITS esperados devem ser um objeto")
+    missing = required - set(expected)
+    unknown = set(expected) - required
+    if missing:
+        raise ValueError(f"Campos obrigatórios ausentes: {sorted(missing)}")
+    if unknown:
+        raise ValueError(f"Chave esperada desconhecida: {sorted(unknown)}")
     result = inspect_fits(path)
     for field in ("hdu_count", "shape", "dtype", "telescope", "instrument"):
-        if field in expected and result[field] != expected[field]:
+        if result[field] != expected[field]:
             raise ValueError(f"FITS divergente em {field}: {result[field]} != {expected[field]}")
     wcs = result["wcs"]
-    if expected.get("has_celestial") is not True or not wcs["has_celestial"]:
+    if expected["has_celestial"] is not True or not wcs["has_celestial"]:
         raise ValueError("A referência deve ter WCS celeste")
-    if "ctype" in expected and wcs["ctype"] != expected["ctype"]:
+    if wcs["ctype"] != expected["ctype"]:
         raise ValueError("CTYPE WCS divergente")
-    threshold = float(expected.get("max_roundtrip_error_px", 1e-6))
+    raw_threshold = expected["max_roundtrip_error_px"]
+    if isinstance(raw_threshold, bool):
+        raise TypeError("limiar WCS inválido")
+    try:
+        threshold = float(raw_threshold)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("limiar WCS inválido") from exc
+    if not math.isfinite(threshold) or threshold <= 0:
+        raise ValueError("limiar WCS deve ser finito e positivo")
     if wcs["max_roundtrip_error_px"] >= threshold:
         raise ValueError("Erro WCS acima do limite declarado")
     return result

@@ -4,3 +4,11 @@
 
 # R1084: aplicar a checagem padrão de whitespace em novos diffs.
 # Avisos de commits antigos exigiriam reescrita de histórico; não os ocultamos.
+
+# R1430: os artefatos de referência científica têm SHA-256 no manifesto e precisam
+# manter bytes idênticos em qualquer checkout (sem conversão de fim de linha, p.ex.
+# core.autocrlf=true no Windows). FITS e GeoTIFF são binários: não passam por diff
+# textual nem pela checagem de whitespace.
+data/science_framework/* -text
+data/science_framework/*.fits binary
+data/science_framework/*.tif binary

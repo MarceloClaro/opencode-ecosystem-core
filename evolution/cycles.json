@@ -29373,6 +29373,68 @@
       "origin_commit": "",
       "state_merkle_root": "",
       "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1434",
+      "objective": "Criar base persistente de engenharia científica planetária, geoespacial e astronômica (SPEC-935-R1430)",
+      "changes": [
+        "Criado marceloclaro.science 0.1.0 com provenance, geospatial, astronomy, planetary, datasets e cli; importação preguiçosa do orquestrador evita dependências opcionais na importação do pacote.",
+        "Três artefatos reais persistentes: GeoTIFF MODIS/Terra Nilo (900x600 EPSG:4326), FITS HST/WFPC2 (4x200x200 com WCS) e resposta JPL/SBDB Ceres orbit_id 48; manifesto, hashes, créditos, termos e limites em data/science_framework.",
+        "Sete critérios R1430 passaram; regressão conjunta R1430+R1334+R1335 totalizou 22/22; SpecVerifier aprovou 7/7 em criteria_only; ruff limpo; CLI verify gera verification-report.json.",
+        "Revisão orbital confirmou fórmulas e levou a exigir per/n positivos; tolerâncias Ceres documentadas como específicas do artefato arredondado, não regra geral.",
+        "A exceção .gitignore limitada a data/science_framework permite persistir dados reais, manifesto, proveniência e relatório fora de /tmp; SBN continua sem execução."
+      ],
+      "score": 6.5,
+      "lessons": [
+        "Pacotes científicos opcionais não devem importar o orquestrador e toda sua cadeia de dependências; lazy import preserva a API pública sem exigir jsonschema no venv científico.",
+        "MODIS RGB e amostra FITS servem a testes de engenharia, não a inferência física; Ceres verifica coerência algébrica de campos arredondados, não quatro validações observacionais independentes.",
+        "Toda fonte de referência precisa de tolerância derivada da precisão do artefato; per=0 ou n=0 deve falhar antes de qualquer divisão.",
+        "O runner do Core pode exigir dependências diferentes do domínio; combinar site-packages compatíveis Python 3.12 sem instalação é uma ponte, não substituto de um ambiente declarado.",
+        "Ignorar data/ exige reabrir o diretório pai e limitar a exceção a data/science_framework; sem isso os artefatos reais não ficam versionáveis.",
+        "SpecVerifier criteria_only comprova execução local, não validação científica externa nem histórico TDD selado."
+      ],
+      "timestamp": 1796294684.6888058,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1435",
+      "objective": "Endurecer fail-closed do framework científico após revisão independente (SPEC-935-R1430)",
+      "changes": [
+        "Revisão independente identificou três falhas fail-open: domínio ausente/duplicado, expected vazio e limiar WCS NaN; testes dedicados reproduziram quatro falhas antes da correção.",
+        "Manifesto agora exige três domínios únicos, campos esperados obrigatórios/conhecidos, JSON estrito sem NaN/Infinity e rejeição de symlinks; validação agregada só declara sucesso se todos os domínios passarem.",
+        "Astronomia marca WCS como inverse_roundtrip_only, sem referência independente, e rejeita limiar NaN/Infinity/booleano; geoespacial valida colorinterp e serializa nodata NaN; MATURITY é imutável.",
+        "CLI ficou preguiçosa nas dependências, SBDB retorna 1 fora da tolerância, verify aceita --root e grava erro de integridade com --output; computed_sha256/provenance_verified=false separa estabilidade de proveniência.",
+        "Segunda revisão confirmou B1-B3 resolvidos e nenhum bloqueante restante; suíte final 7/7, regressão 22/22 e ruff limpo; SpecVerifier segue 7/7 criteria_only, não validação externa."
+      ],
+      "score": 7.0,
+      "lessons": [
+        "Aprovação anterior não cobria negação semântica: todo validador deve testar manifesto incompleto, expected vazio, chave desconhecida, NaN e falha agregada.",
+        "Fail-closed exige status condicionado à cobertura completa e à aprovação de todos os domínios; exceção de um domínio nunca pode virar local_engineering_validated.",
+        "JSON científico precisa de parse estrito para NaN/Infinity, duplicatas e tipos booleanos disfarçados de números.",
+        "Relatórios de erro também são artefatos de auditoria; --output não deve existir apenas no caminho de sucesso.",
+        "BBOX tem ordem lat/lon na API e bounds left/bottom/right/top no GeoTIFF; documentar ordem evita falsa divergência.",
+        "A segunda revisão confirmou bloqueadores resolvidos, mas WCS inverso continua sem referência astrométrica independente e TOCTOU permanece limite residual."
+      ],
+      "timestamp": 1796295653.9957726,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
     }
   ],
   "legacy_migrations": [

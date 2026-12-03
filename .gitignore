@@ -88,6 +88,15 @@ academic/dashboard/
 academic/submissions/
 academic/reviews/
 academic/papers/*
+
+# Referências científicas pequenas e persistentes R1430 — exceção delimitada.
+# A negação precisa ser ancorada na raiz (/data/): sem a barra, `!data/` reabriria
+# todo diretório data/ aninhado (ex.: external/*/cbh/data) e o checkpoint
+# automático (`git add -A`) passaria a varrê-lo.
+!/data/
+data/*
+!data/science_framework/
+!data/science_framework/**
 !academic/papers/arm_education_audit/
 !academic/papers/crateus_ideb/
 academic/discovery/

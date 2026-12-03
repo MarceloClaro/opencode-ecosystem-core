@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "package": "Core Science Framework",
+  "framework_version": "0.1.0",
+  "maturity": "engineering_alpha",
+  "production_ready": false,
+  "external_validation": false,
+  "scientific_validation": false,
+  "global_limitations": [
+    "Validação de engenharia local, não validação científica externa.",
+    "MODIS/Terra é uma visualização RGB georreferenciada, não reflectância física.",
+    "A amostra HST/WFPC2 é um FITS aparado para teste; não é uma análise fotométrica.",
+    "Ceres é uma consistência aproximada de campos arredondados, não uma efeméride."
+  ],
+  "artifacts": [
+    {
+      "id": "nasa_modis_nile_2024_08_01",
+      "domain": "geospatial",
+      "local_path": "nasa_modis_nile_2024_08_01.tif",
+      "source_url": "https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2024-08-01&BBOX=30,30,32,33&WIDTH=900&HEIGHT=600&FORMAT=image/tiff",
+      "bbox_order": "minLat,minLon,maxLat,maxLon",
+      "bounds_order": "left,bottom,right,top",
+      "retrieved_at": "2026-12-01",
+      "sha256": "3a93373b1d2e8df8625dc778fc330dcc3bddd28d75ea7ca4d72954bbe20f6235",
+      "bytes": 2162054,
+      "role": "validation",
+      "data_kind": "MODIS/Terra true-color georeferenced visualization product",
+      "credit": "NASA EOSDIS Worldview/GIBS; MODIS/Terra Corrected Reflectance True Color",
+      "terms_note": "Uso informacional conforme NASA Media Usage Guidelines; crédito à NASA; a NASA não endossa este trabalho; a imagem não é domínio público.",
+      "limitations": [
+        "Imagem RGB para visualização; não é produto físico de reflectância.",
+        "O recorte é 30–33°E, 30–32°N; não representa o raster sintético do piloto.",
+        "A cena não é usada para calcular a média sintética da Tabela 1."
+      ],
+      "expected": {
+        "driver": "GTiff",
+        "crs": "EPSG:4326",
+        "width": 900,
+        "height": 600,
+        "count": 4,
+        "bounds": [30.0, 30.0, 33.0, 32.0],
+        "alpha_min": 255,
+        "alpha_max": 255
+      }
+    },
+    {
+      "id": "hst_wfpc2_u5780205r",
+      "domain": "astronomy",
+      "local_path": "WFPC2u5780205r_c0fx.fits",
+      "source_url": "https://fits.gsfc.nasa.gov/samples/WFPC2u5780205r_c0fx.fits",
+      "retrieved_at": "2026-12-03",
+      "sha256": "da7c0f1b6643850856cba100e9b3e8db76b80e91583eb088635c416a2b4161b3",
+      "bytes": 699840,
+      "role": "validation",
+      "data_kind": "HST/WFPC2 trimmed FITS sample with celestial WCS",
+      "credit": "NASA FITS sample archive; HST/WFPC2, arquivo associado ao MAST",
+      "terms_note": "Amostra pública NASA FITS para uso técnico/educacional; crédito NASA/MAST; não se reivindica licença além da disponibilização oficial nem endosso.",
+      "limitations": [
+        "Arquivo aparado para 4×200×200 pixels; não é uma observação completa.",
+        "Avisos FITS legados são preservados no relatório.",
+        "O teste verifica leitura e WCS, não fotometria ou qualidade científica."
+      ],
+      "expected": {
+        "hdu_count": 2,
+        "shape": [4, 200, 200],
+        "dtype": ">f4",
+        "telescope": "HST",
+        "instrument": "WFPC2",
+        "has_celestial": true,
+        "ctype": ["RA---TAN", "DEC--TAN"],
+        "max_roundtrip_error_px": 1e-06
+      }
+    },
+    {
+      "id": "jpl_sbdb_1_ceres_orbit_48",
+      "domain": "planetary",
+      "local_path": "ceres_sbdb_orbit_48.json",
+      "source_url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1%20Ceres",
+      "retrieved_at": "2026-12-03",
+      "sha256": "cbe987a9540138f2972125b64e75a42bfb8b56a92ee2a5ba8afffd19fe240332",
+      "bytes": 1995,
+      "role": "reference",
+      "data_kind": "JPL SBDB API response for 1 Ceres, orbit_id 48",
+      "credit": "NASA/JPL Small-Body Database (SBDB) API, versão 1.3",
+      "terms_note": "Dados públicos da API JPL/SBDB; crédito NASA/JPL; uso informacional sem endosso; não se reivindica licença além da disponibilização oficial.",
+      "limitations": [
+        "Campos a=2,77 au, e=0,0797, per=1680 d e n=0,214°/d estão arredondados.",
+        "A comparação usa tolerâncias explícitas para esse arredondamento.",
+        "Não há propagação de covariância, perturbações ou efeméride."
+      ],
+      "expected": {
+        "object_fullname": "1 Ceres (A801 AA)",
+        "orbit_id": "48",
+        "period_relative_tolerance": 0.005,
+        "q_ad_tolerance_au": 0.002,
+        "mean_motion_relative_tolerance": 0.005
+      }
+    }
+  ]
+}

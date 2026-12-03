@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import math
 import os
+
+os.environ.setdefault("PROJ_NETWORK", "OFF")
+
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -14,10 +17,11 @@ from typing import Any
 import numpy as np
 import rasterio
 from pyproj import Transformer
+from pyproj.network import set_network_enabled
 
 from .provenance import sha256_file
 
-os.environ.setdefault("PROJ_NETWORK", "OFF")
+set_network_enabled(False)
 
 
 def inspect_geotiff(path: str | Path) -> dict[str, Any]:
@@ -36,9 +40,20 @@ def inspect_geotiff(path: str | Path) -> dict[str, Any]:
         if not all(math.isfinite(value) for value in bounds):
             raise ValueError("Limites geográficos não finitos")
         alpha_min = alpha_max = None
-        if dataset.count >= 4:
+        colorinterp = [item.name for item in dataset.colorinterp]
+        if len(colorinterp) >= 4 and colorinterp[3] == "alpha":
             alpha = dataset.read(4)
-            alpha_min, alpha_max = int(alpha.min()), int(alpha.max())
+            alpha_min, alpha_max = float(alpha.min()), float(alpha.max())
+            if not math.isfinite(alpha_min) or not math.isfinite(alpha_max):
+                raise ValueError("Banda alfa contém valores não finitos")
+        raw_nodata = dataset.nodata
+        if raw_nodata is None:
+            nodata = None
+        else:
+            try:
+                nodata = float(raw_nodata) if math.isfinite(float(raw_nodata)) else str(raw_nodata)
+            except (TypeError, ValueError):
+                nodata = str(raw_nodata)
         return {
             "driver": dataset.driver,
             "width": int(dataset.width),
@@ -48,7 +63,8 @@ def inspect_geotiff(path: str | Path) -> dict[str, Any]:
             "bounds": bounds,
             "transform": [float(value) for value in tuple(dataset.transform)[:6]],
             "dtypes": list(dataset.dtypes),
-            "nodata": dataset.nodata,
+            "colorinterp": colorinterp,
+            "nodata": nodata,
             "alpha_min": alpha_min,
             "alpha_max": alpha_max,
             "sha256": sha256_file(target),
@@ -58,8 +74,17 @@ def inspect_geotiff(path: str | Path) -> dict[str, Any]:
 
 def validate_real_geotiff(path: str | Path, expected: Mapping[str, Any]) -> dict[str, Any]:
     """Compara a leitura real com os controles publicados no manifesto."""
+    required = {"driver", "crs", "width", "height", "count", "bounds", "alpha_min", "alpha_max"}
+    if not isinstance(expected, Mapping):
+        raise TypeError("Controles GeoTIFF esperados devem ser um objeto")
+    missing = required - set(expected)
+    unknown = set(expected) - required
+    if missing:
+        raise ValueError(f"Campos obrigatórios ausentes: {sorted(missing)}")
+    if unknown:
+        raise ValueError(f"Chave esperada desconhecida: {sorted(unknown)}")
     result = inspect_geotiff(path)
-    for field in ("driver", "crs", "width", "height", "count", "alpha_min", "alpha_max"):
+    for field in sorted(required - {"bounds"}):
         if field in expected and result[field] != expected[field]:
             raise ValueError(
                 f"GeoTIFF divergente em {field}: {result[field]} != {expected[field]}"

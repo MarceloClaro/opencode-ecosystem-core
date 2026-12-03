@@ -1,16 +1,14 @@
 """Descoberta e validação dos artefatos de referência persistentes."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
 from . import FRAMEWORK_VERSION
-from .astronomy import validate_real_fits
-from .geospatial import validate_real_geotiff
-from .planetary import validate_sbdb_consistency
 from .provenance import (
+    ALLOWED_DOMAINS,
     load_json_artifact,
+    load_json_file,
     safe_artifact_path,
     validate_manifest_document,
     verify_artifact,
@@ -24,8 +22,7 @@ def load_manifest(root: str | Path = DATA_ROOT) -> dict[str, Any]:
     path = Path(root) / "manifest.json"
     if not path.is_file():
         raise FileNotFoundError(f"Manifesto ausente: {path}")
-    value = json.loads(path.read_text(encoding="utf-8"))
-    return validate_manifest_document(value)
+    return validate_manifest_document(load_json_file(path))
 
 
 def artifact_record(artifact_id: str, *, root: str | Path = DATA_ROOT) -> dict[str, Any]:
@@ -61,7 +58,12 @@ def verify_manifest(*, root: str | Path = DATA_ROOT) -> dict[str, Any]:
 
 
 def validate_reference_datasets(*, root: str | Path = DATA_ROOT) -> dict[str, Any]:
-    """Valida os três domínios usando exclusivamente arquivos locais."""
+    """Valida os três domínios usando exclusivamente arquivos locais.
+
+    Uma falha de domínio é registrada como falha, nunca convertida em sucesso.
+    A cobertura completa e a aprovação dos três domínios são exigidas para o
+    status `local_engineering_validated`.
+    """
     integrity = verify_manifest(root=root)
     manifest = load_manifest(root)
     domains: dict[str, Any] = {}
@@ -69,28 +71,46 @@ def validate_reference_datasets(*, root: str | Path = DATA_ROOT) -> dict[str, An
         path = safe_artifact_path(root, artifact["local_path"])
         expected = artifact["expected"]
         domain = artifact["domain"]
-        if domain == "geospatial":
-            result = validate_real_geotiff(path, expected)
-        elif domain == "astronomy":
-            result = validate_real_fits(path, expected)
-        elif domain == "planetary":
-            record = load_json_artifact(path, artifact["sha256"], artifact["bytes"])
-            result = validate_sbdb_consistency(
-                record,
-                period_relative_tolerance=expected["period_relative_tolerance"],
-                q_ad_tolerance_au=expected["q_ad_tolerance_au"],
-                mean_motion_relative_tolerance=expected["mean_motion_relative_tolerance"],
-            )
-            if result["object"] != expected["object_fullname"] or result["orbit_id"] != expected["orbit_id"]:
-                raise ValueError("Referência SBDB divergente do objeto esperado")
-            if result["within_tolerance"] is not True:
-                raise ValueError("Referência SBDB fora das tolerâncias declaradas")
-        else:
-            raise ValueError(f"Domínio não suportado: {domain}")
-        domains[domain] = {"passed": True, "artifact_id": artifact["id"], "result": result}
+        try:
+            if domain == "geospatial":
+                from .geospatial import validate_real_geotiff
+                result = validate_real_geotiff(path, expected)
+            elif domain == "astronomy":
+                from .astronomy import validate_real_fits
+                result = validate_real_fits(path, expected)
+            elif domain == "planetary":
+                from .planetary import validate_sbdb_consistency
+                required = {
+                    "object_fullname", "orbit_id", "period_relative_tolerance",
+                    "q_ad_tolerance_au", "mean_motion_relative_tolerance",
+                }
+                if set(expected) != required:
+                    raise ValueError("Campos SBDB esperados ausentes ou desconhecidos")
+                record = load_json_artifact(path, artifact["sha256"], artifact["bytes"])
+                result = validate_sbdb_consistency(
+                    record,
+                    period_relative_tolerance=expected["period_relative_tolerance"],
+                    q_ad_tolerance_au=expected["q_ad_tolerance_au"],
+                    mean_motion_relative_tolerance=expected["mean_motion_relative_tolerance"],
+                )
+                if result["object"] != expected["object_fullname"] or result["orbit_id"] != expected["orbit_id"]:
+                    raise ValueError("Referência SBDB divergente do objeto esperado")
+                if result["within_tolerance"] is not True:
+                    raise ValueError("Referência SBDB fora das tolerâncias declaradas")
+            else:
+                raise ValueError(f"Domínio não suportado: {domain}")
+            domains[domain] = {"passed": True, "artifact_id": artifact["id"], "result": result}
+        except (ValueError, TypeError, OSError, ImportError, KeyError, ArithmeticError) as exc:
+            domains[domain] = {
+                "passed": False,
+                "artifact_id": artifact["id"],
+                "error": str(exc),
+            }
+    complete = set(domains) == ALLOWED_DOMAINS and all(item["passed"] for item in domains.values())
     return {
         "framework_version": FRAMEWORK_VERSION,
-        "status": "local_engineering_validated",
+        "status": "local_engineering_validated" if complete else "failed",
+        "all_passed": complete,
         "scope": "local_engineering_validation",
         "external_validation": False,
         "scientific_validation": False,

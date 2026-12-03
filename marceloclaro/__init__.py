@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Pacote marceloclaro — Orquestrador central do OpenCode Ecosystem Core.
 

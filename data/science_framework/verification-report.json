@@ -1,0 +1,159 @@
+{
+  "framework_version": "0.1.0",
+  "status": "local_engineering_validated",
+  "all_passed": true,
+  "scope": "local_engineering_validation",
+  "external_validation": false,
+  "scientific_validation": false,
+  "network_access": "not_used",
+  "domains": {
+    "geospatial": {
+      "passed": true,
+      "artifact_id": "nasa_modis_nile_2024_08_01",
+      "result": {
+        "driver": "GTiff",
+        "width": 900,
+        "height": 600,
+        "count": 4,
+        "crs": "EPSG:4326",
+        "bounds": [
+          30.0,
+          30.0,
+          33.0,
+          32.0
+        ],
+        "transform": [
+          0.0033333333333333366,
+          0.0,
+          30.0,
+          0.0,
+          -0.0033333333333333383,
+          32.0
+        ],
+        "dtypes": [
+          "uint8",
+          "uint8",
+          "uint8",
+          "uint8"
+        ],
+        "colorinterp": [
+          "red",
+          "green",
+          "blue",
+          "alpha"
+        ],
+        "nodata": null,
+        "alpha_min": 255.0,
+        "alpha_max": 255.0,
+        "sha256": "3a93373b1d2e8df8625dc778fc330dcc3bddd28d75ea7ca4d72954bbe20f6235",
+        "bytes": 2162054
+      }
+    },
+    "astronomy": {
+      "passed": true,
+      "artifact_id": "hst_wfpc2_u5780205r",
+      "result": {
+        "hdu_count": 2,
+        "shape": [
+          4,
+          200,
+          200
+        ],
+        "dtype": ">f4",
+        "telescope": "HST",
+        "instrument": "WFPC2",
+        "wcs": {
+          "has_celestial": true,
+          "ctype": [
+            "RA---TAN",
+            "DEC--TAN"
+          ],
+          "crval": [
+            182.6311886308,
+            39.39633673411
+          ],
+          "crpix": [
+            420.0,
+            424.5
+          ],
+          "reference_pixel_outside_cropped_data": true,
+          "pixel_origin": 0,
+          "sample_count": 5,
+          "max_roundtrip_error_px": 1.3946248600404942e-09,
+          "validation_scope": "inverse_roundtrip_only",
+          "independent_reference": false,
+          "limitations": [
+            "A ida/volta usa a mesma transformação e não compara a catálogo externo.",
+            "CRPIX fora do recorte pode ser metadado herdado, não enquadramento validado."
+          ]
+        },
+        "sha256": "da7c0f1b6643850856cba100e9b3e8db76b80e91583eb088635c416a2b4161b3",
+        "bytes": 699840,
+        "warnings": [
+          "FITSFixedWarning: 'datfix' made the change 'Set MJD-OBS to 51229.000000 from DATE-OBS'."
+        ]
+      }
+    },
+    "planetary": {
+      "passed": true,
+      "artifact_id": "jpl_sbdb_1_ceres_orbit_48",
+      "result": {
+        "object": "1 Ceres (A801 AA)",
+        "orbit_id": "48",
+        "model": "two_body_keplerian",
+        "a_au": 2.77,
+        "eccentricity": 0.0797,
+        "computed_period_days": 1683.9069155915254,
+        "reference_period_days": 1680.0,
+        "period_relative_error": 0.0023255449949555196,
+        "computed_perihelion_au": 2.5492310000000002,
+        "computed_aphelion_au": 2.990769,
+        "q_error_au": 0.0007689999999995756,
+        "ad_error_au": 0.0007689999999995756,
+        "computed_mean_motion_deg_per_day": 0.21378853941789214,
+        "reference_mean_motion_deg_per_day": 0.214,
+        "mean_motion_relative_error": 0.000988133561251714,
+        "tolerances": {
+          "period_relative": 0.005,
+          "q_ad_au": 0.002,
+          "mean_motion_relative": 0.005
+        },
+        "within_tolerance": true,
+        "external_validation": false,
+        "scientific_validation": false,
+        "limitations": [
+          "Campos SBDB estão arredondados; a comparação é de consistência aproximada.",
+          "As tolerâncias são específicas deste artefato; outros registros exigem precisão ou σ próprios.",
+          "Modelo plano de dois corpos, sem inclinação, perturbações ou observador.",
+          "Não é ajuste orbital, solução de efeméride ou validação científica independente."
+        ]
+      }
+    }
+  },
+  "manifest": {
+    "ok": true,
+    "artifact_count": 3,
+    "artifacts": [
+      {
+        "id": "nasa_modis_nile_2024_08_01",
+        "sha256": "3a93373b1d2e8df8625dc778fc330dcc3bddd28d75ea7ca4d72954bbe20f6235"
+      },
+      {
+        "id": "hst_wfpc2_u5780205r",
+        "sha256": "da7c0f1b6643850856cba100e9b3e8db76b80e91583eb088635c416a2b4161b3"
+      },
+      {
+        "id": "jpl_sbdb_1_ceres_orbit_48",
+        "sha256": "cbe987a9540138f2972125b64e75a42bfb8b56a92ee2a5ba8afffd19fe240332"
+      }
+    ],
+    "external_validation": false,
+    "scientific_validation": false
+  },
+  "limitations": [
+    "Validação de engenharia local, não validação científica externa.",
+    "MODIS/Terra é uma visualização RGB georreferenciada, não reflectância física.",
+    "A amostra HST/WFPC2 é um FITS aparado para teste; não é uma análise fotométrica.",
+    "Ceres é uma consistência aproximada de campos arredondados, não uma efeméride."
+  ]
+}

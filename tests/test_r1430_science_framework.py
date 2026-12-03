@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import socket
 import urllib.request
+from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
@@ -25,12 +26,17 @@ from marceloclaro.science.datasets import (
     verify_manifest,
 )
 from marceloclaro.science.geospatial import (
+    inspect_geotiff,
     masked_raster_summary,
     transform_point,
     validate_real_geotiff,
 )
 from marceloclaro.science.planetary import KeplerianOrbit, validate_sbdb_consistency
-from marceloclaro.science.provenance import load_json_artifact, verify_artifact
+from marceloclaro.science.provenance import (
+    load_json_artifact,
+    safe_artifact_path,
+    verify_artifact,
+)
 
 
 def test_c1_provenance_integrity_fail_closed(tmp_path):
@@ -53,14 +59,44 @@ def test_c1_provenance_integrity_fail_closed(tmp_path):
     with pytest.raises(ValueError, match="SHA-256"):
         verify_artifact(artifact_path("nasa_modis_nile_2024_08_01"), "0" * 64)
 
-    tampered = dict(manifest)
-    tampered["artifacts"] = [dict(manifest["artifacts"][0])]
+    tampered = deepcopy(manifest)
     tampered["artifacts"][0]["local_path"] = "../fora-da-raiz.tif"
     root = tmp_path / "tampered-manifest"
     root.mkdir()
     (root / "manifest.json").write_text(json.dumps(tampered), encoding="utf-8")
     with pytest.raises(ValueError, match="caminho"):
         verify_manifest(root=root)
+
+    missing = deepcopy(manifest)
+    missing["artifacts"] = [a for a in manifest["artifacts"] if a["domain"] != "planetary"]
+    root_missing = tmp_path / "dominio-ausente"
+    root_missing.mkdir()
+    (root_missing / "manifest.json").write_text(json.dumps(missing), encoding="utf-8")
+    with pytest.raises(ValueError, match="domínios"):
+        verify_manifest(root=root_missing)
+
+    duplicated = deepcopy(manifest)
+    duplicated["artifacts"][1] = deepcopy(duplicated["artifacts"][0])
+    duplicated["artifacts"][1]["id"] = "nasa_modis_nile_duplicate"
+    root_duplicated = tmp_path / "dominio-duplicado"
+    root_duplicated.mkdir()
+    (root_duplicated / "manifest.json").write_text(json.dumps(duplicated), encoding="utf-8")
+    with pytest.raises(ValueError, match="domínios"):
+        verify_manifest(root=root_duplicated)
+
+    root_duplicate_json = tmp_path / "json-duplicado"
+    root_duplicate_json.mkdir()
+    (root_duplicate_json / "manifest.json").write_text(
+        '{"schema_version": 1, "schema_version": 1}', encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="duplicado"):
+        load_manifest(root_duplicate_json)
+
+    target = tmp_path / "alvo.txt"
+    target.write_text("x", encoding="utf-8")
+    (tmp_path / "link.txt").symlink_to(target.name)
+    with pytest.raises(ValueError, match="symlink"):
+        safe_artifact_path(tmp_path, "link.txt")
 
 
 def test_c2_geospatial_real_and_synthetic():
@@ -72,7 +108,15 @@ def test_c2_geospatial_real_and_synthetic():
     assert result["count"] == 4
     assert result["bounds"] == [30.0, 30.0, 33.0, 32.0]
     assert result["alpha_min"] == result["alpha_max"] == 255
+    assert result["colorinterp"][-1] == "alpha"
     assert result["sha256"] == artifact["sha256"]
+
+    with pytest.raises(ValueError, match="obrigatórios"):
+        validate_real_geotiff(artifact_path(artifact["id"]), {})
+    unknown = dict(artifact["expected"])
+    unknown["limite_digitado_errado"] = [0, 0, 0, 0]
+    with pytest.raises(ValueError, match="desconhecida"):
+        validate_real_geotiff(artifact_path(artifact["id"]), unknown)
 
     summary = masked_raster_summary(np.array([[0, 10], [20, 30]], dtype="uint8"), 0)
     assert summary == {
@@ -99,8 +143,22 @@ def test_c3_astronomy_real_fits_wcs():
     assert result["wcs"]["ctype"] == ["RA---TAN", "DEC--TAN"]
     assert result["wcs"]["max_roundtrip_error_px"] < 1e-6
     assert result["wcs"]["sample_count"] == 5
+    assert result["wcs"]["validation_scope"] == "inverse_roundtrip_only"
+    assert result["wcs"]["independent_reference"] is False
+    assert result["wcs"]["reference_pixel_outside_cropped_data"] is True
     assert result["sha256"] == artifact["sha256"]
     assert result["warnings"]
+
+    with pytest.raises(ValueError, match="obrigatórios"):
+        validate_real_fits(artifact_path(artifact["id"]), {})
+    nan_limit = dict(artifact["expected"])
+    nan_limit["max_roundtrip_error_px"] = "nan"
+    with pytest.raises(ValueError, match="limiar"):
+        validate_real_fits(artifact_path(artifact["id"]), nan_limit)
+    bool_limit = dict(artifact["expected"])
+    bool_limit["max_roundtrip_error_px"] = True
+    with pytest.raises((TypeError, ValueError), match="limiar"):
+        validate_real_fits(artifact_path(artifact["id"]), bool_limit)
 
 
 def test_c4_planetary_real_reference_limits():
@@ -156,9 +214,11 @@ def test_c5_cli_persistent_report(tmp_path, capsys):
         assert main(command) == 0
         payload = json.loads(capsys.readouterr().out)
         assert payload["external_validation"] is False
+        if command[0] == "sbdb":
+            assert payload["provenance_verified"] is False
 
 
-def test_c6_validation_and_offline():
+def test_c6_validation_and_offline(tmp_path, capsys):
     with pytest.raises(ValueError):
         KeplerianOrbit(0.0, 0.1)
     with pytest.raises(ValueError):
@@ -183,6 +243,61 @@ def test_c6_validation_and_offline():
                 element["value"] = "0"
         with pytest.raises(ValueError, match=field):
             validate_sbdb_consistency(malformed)
+
+    invalid_cli = deepcopy(ceres)
+    for element in invalid_cli["orbit"]["elements"]:
+        if element["name"] == "per":
+            element["value"] = "1"
+    invalid_path = tmp_path / "ceres-invalid-period.json"
+    invalid_path.write_text(json.dumps(invalid_cli), encoding="utf-8")
+    assert main(["sbdb", str(invalid_path)]) == 1
+    assert json.loads(capsys.readouterr().out)["within_tolerance"] is False
+
+    with pytest.raises(TypeError):
+        MATURITY["level"] = "production_ready"
+
+    from pyproj.network import is_network_enabled
+    assert is_network_enabled() is False
+
+    bad_root = tmp_path / "dominio-falho"
+    import shutil
+    shutil.copytree(DATA_ROOT, bad_root)
+    bad_manifest = json.loads((bad_root / "manifest.json").read_text(encoding="utf-8"))
+    bad_manifest["artifacts"][0]["expected"] = {}
+    (bad_root / "manifest.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
+    failed = validate_reference_datasets(root=bad_root)
+    assert failed["status"] == "failed"
+    assert failed["all_passed"] is False
+    assert failed["domains"]["geospatial"]["passed"] is False
+    assert failed["domains"]["astronomy"]["passed"] is True
+    assert failed["domains"]["planetary"]["passed"] is True
+
+    with patch.dict("sys.modules", {"marceloclaro.science.geospatial": None}):
+        assert main(["geotiff", str(artifact_path("nasa_modis_nile_2024_08_01"))]) == 2
+    lazy_error = json.loads(capsys.readouterr().out)
+    assert lazy_error["status"] == "error"
+
+    error_output = tmp_path / "integrity-error.json"
+    missing_root = tmp_path / "sem-manifesto"
+    assert main([
+        "verify", "--root", str(missing_root), "--output", str(error_output)
+    ]) == 2
+    integrity_error = json.loads(error_output.read_text(encoding="utf-8"))
+    assert integrity_error["status"] == "error"
+    assert "Manifesto ausente" in integrity_error["error"]
+
+    import rasterio
+    from rasterio.transform import from_origin
+    nan_path = tmp_path / "nodata-nan.tif"
+    with rasterio.open(
+        nan_path, "w", driver="GTiff", width=1, height=1, count=1,
+        dtype="float32", nodata=float("nan"), crs="EPSG:4326",
+        transform=from_origin(30, 30, 1, 1),
+    ) as dataset:
+        dataset.write(np.array([[1.0]], dtype="float32"), 1)
+    nan_result = inspect_geotiff(nan_path)
+    assert nan_result["nodata"] == "nan"
+    json.dumps(nan_result, allow_nan=False)
 
     with patch.object(socket, "socket", side_effect=AssertionError("rede proibida")), \
          patch.object(socket, "create_connection", side_effect=AssertionError("rede proibida")), \

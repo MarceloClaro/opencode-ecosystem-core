@@ -32,6 +32,23 @@ def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+def _reject_nonfinite_constant(value: str) -> None:
+    raise ValueError(f"Constante JSON não finita: {value}")
+
+
+def load_json_file(path: str | Path) -> dict[str, Any]:
+    """JSON estrito: objeto, sem chaves duplicadas nem NaN/Infinity."""
+    raw = Path(path).read_text(encoding="utf-8")
+    value = json.loads(
+        raw,
+        object_pairs_hook=_no_duplicate_keys,
+        parse_constant=_reject_nonfinite_constant,
+    )
+    if not isinstance(value, dict):
+        raise TypeError("O artefato JSON deve ser um objeto")
+    return value
+
+
 def sha256_file(path: str | Path, *, max_bytes: int = MAX_ARTIFACT_BYTES) -> str:
     """SHA-256 de arquivo regular, com limite para impedir leitura desmedida."""
     target = Path(path)
@@ -81,11 +98,7 @@ def load_json_artifact(
 ) -> dict[str, Any]:
     """Lê JSON somente após verificar o artefato e rejeita chaves duplicadas."""
     verify_artifact(path, expected_sha256, expected_bytes)
-    raw = Path(path).read_text(encoding="utf-8")
-    value = json.loads(raw, object_pairs_hook=_no_duplicate_keys)
-    if not isinstance(value, dict):
-        raise TypeError("O artefato JSON deve ser um objeto")
-    return value
+    return load_json_file(path)
 
 
 def safe_artifact_path(root: str | Path, relative: str) -> Path:
@@ -102,13 +115,16 @@ def safe_artifact_path(root: str | Path, relative: str) -> Path:
     candidate = Path(relative)
     if candidate.is_absolute() or any(part in {"", ".", ".."} for part in candidate.parts):
         raise ValueError(f"caminho fora da raiz ou não canônico: {relative}")
+    current = base
+    for part in candidate.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"caminho não pode conter symlink: {relative}")
     resolved = (base / candidate).resolve()
     try:
         resolved.relative_to(base)
     except ValueError as exc:
         raise ValueError(f"caminho fora da raiz: {relative}") from exc
-    if resolved.is_symlink():
-        raise ValueError(f"caminho não pode ser symlink: {relative}")
     return resolved
 
 
@@ -116,7 +132,7 @@ def validate_manifest_document(manifest: Any) -> dict[str, Any]:
     """Valida o contrato documental antes de tocar nos arquivos."""
     if not isinstance(manifest, Mapping):
         raise TypeError("Manifesto deve ser um objeto")
-    if manifest.get("schema_version") != 1:
+    if type(manifest.get("schema_version")) is not int or manifest.get("schema_version") != 1:
         raise ValueError("schema_version do manifesto deve ser 1")
     if manifest.get("external_validation") is not False:
         raise ValueError("Manifesto não pode alegar validação externa")
@@ -153,4 +169,10 @@ def validate_manifest_document(manifest: Any) -> dict[str, Any]:
             raise ValueError("Limitações obrigatórias")
         if not isinstance(artifact["expected"], Mapping):
             raise TypeError("Controles esperados devem ser um objeto")
+    domains = [artifact["domain"] for artifact in artifacts]
+    if len(domains) != len(set(domains)) or set(domains) != ALLOWED_DOMAINS:
+        raise ValueError(
+            "Manifesto deve conter domínios únicos e completos: "
+            "geospatial, astronomy e planetary"
+        )
     return dict(manifest)

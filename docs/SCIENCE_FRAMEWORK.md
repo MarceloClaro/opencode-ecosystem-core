@@ -34,6 +34,7 @@ científico.
 ```bash
 python -m marceloclaro.science.cli status
 python -m marceloclaro.science.cli verify --output /tmp/opencode/science-verification.json
+python -m marceloclaro.science.cli verify --root data/science_framework --output /tmp/opencode/science-verification.json
 python -m marceloclaro.science.cli geotiff data/science_framework/nasa_modis_nile_2024_08_01.tif
 python -m marceloclaro.science.cli fits data/science_framework/WFPC2u5780205r_c0fx.fits
 python -m marceloclaro.science.cli sbdb data/science_framework/ceres_sbdb_orbit_48.json
@@ -42,6 +43,10 @@ python -m marceloclaro.science.cli sbdb data/science_framework/ceres_sbdb_orbit_
 `verify` lê apenas os arquivos locais e retorna
 `local_engineering_validated` quando os três domínios passam. Ele não baixa
 dados nem executa clones SBN. O resultado inclui hashes, valores e limites.
+`--root` permite validar outra raiz local; `--output` grava o relatório também
+em erro de integridade. `sbdb` retorna código 1 quando `within_tolerance` é
+falso, e `provenance_verified=false` separa hash calculado localmente de hash
+confiável.
 
 ## APIs por domínio
 
@@ -63,7 +68,9 @@ física. O controle sintético 2×2 permanece separado e tem média 20.
 - `inspect_fits(path)`: HDUs, forma, tipo, telescópio, instrumento, hash e
   avisos FITS.
 - `wcs_roundtrip(header)`: componente WCS celeste, cinco pixels e erro máximo
-  de ida/volta com origem zero.
+  de ida/volta com origem zero. O resultado é `inverse_roundtrip_only` e
+  `independent_reference=false`; `CRPIX` fora do recorte é sinalizado como
+  metadado herdado possível, não enquadramento validado.
 
 A amostra HST/WFPC2 é aparada e contém avisos de legado. O teste não afirma
 fotometria, astrometria de precisão ou qualidade científica.
@@ -81,10 +88,14 @@ para outros objetos, derive tolerâncias da precisão publicada, σ ou covariân
 ## Procedência e integridade
 
 `data/science_framework/manifest.json` declara fonte, data, papel, hash,
-tamanho, crédito, termos e limites de cada artefato. `PROVENANCE.md` contém as
-URLs e a explicação documental. `verify_artifact` falha fechado para hash ou
-tamanho divergente; `safe_artifact_path` rejeita escape da raiz e symlink.
-Nenhuma dessas verificações certifica ciência ou licença.
+tamanho, crédito, termos e limites de cada artefato. A exceção delimitada de
+`.gitignore` permite versionar somente essa pasta de referências, sem liberar
+outros diretórios de dados. `PROVENANCE.md` contém as URLs e a explicação
+documental. `verify_artifact` falha fechado para hash ou tamanho divergente;
+`safe_artifact_path` rejeita escape da raiz e componentes symlink. O manifesto
+exige os três domínios, rejeita chaves duplicadas e `NaN`/`Infinity`, e os
+validadores exigem campos esperados obrigatórios e conhecidos. Nenhuma dessas
+verificações certifica ciência ou licença.
 
 ## O que ainda falta para maturidade científica
 
@@ -98,3 +109,17 @@ Nenhuma dessas verificações certifica ciência ou licença.
 A conclusão correta é **engenharia local validada**, não “framework científico
 certificado”. O gate `criteria_only` do Core comprova a execução dos testes
 vinculados; não é validação externa nem histórico TDD selado.
+
+## Evidência desta rodada
+
+- `tests/test_r1430_science_framework.py`: **7/7** critérios.
+- Regressão conjunta R1430 + R1334 + R1335: **22/22** testes.
+- `SpecVerifier`: **7/7**, `criteria_only`, `external_validation=false`,
+  `red_history_valid=false`.
+- `ruff`: limpo para o pacote e para `marceloclaro/__init__.py`.
+- Revisão de código independente encontrou três falhas fail-open (domínio
+  incompleto, `expected` vazio e limiar WCS `NaN`); `red-review-blockers.log`
+  reproduziu esses casos, que foram corrigidos e cobertos por testes de
+  domínio ausente/duplicado, `expected` vazio, chave desconhecida, `NaN`,
+  symlink, JSON duplicado, falha agregada e `nodata=NaN`.
+- Relatório gerado pela CLI: `data/science_framework/verification-report.json`.
