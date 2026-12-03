@@ -1,0 +1,252 @@
+\section{Discussão}
+
+\subsection{Leitura dos três pares}
+
+A série analisada permite descrever três transições associadas aos anos
+classificados como secos. Em 2010--2011 e 2013--2014, o NDVI anual máximo foi
+maior no ano seguinte; em 2012--2013, foi marginalmente menor. O padrão
+observado é heterogêneo: dois aumentos de magnitude diferente e uma pequena
+queda. As diferenças numéricas são $0{,}08085$, $-0{,}00200$ e $0{,}12300$.
+A heterogeneidade é coerente com a literatura que destaca a sensibilidade do
+NDVI à variabilidade climática em áreas semiáridas \cite{fayech2020} e com a
+advertência de que o índice combina respostas de vegetação e solo
+\cite{tucker1979,huete2002}. Essa coerência temática não é conferência dos
+valores locais obtidos aqui.
+
+O par 2012--2013 merece atenção porque 2013 é simultaneamente o ano seguinte
+de um par e o ano seco do par seguinte. O valor de 2013 é menor que o de 2012,
+mas o valor de 2014 é maior que o de 2013. A leitura encadeada mostra que a
+classificação binária de ano seco não determina a direção da mudança no ano
+seguinte: a mesma condição de precipitação abaixo do limite aparece seguida
+por aumentos em dois casos e por uma queda em um caso. Esses três resultados
+não sustentam uma regularidade temporal estável.
+
+A magnitude da queda em 2012--2013 é pequena em comparação com os aumentos,
+mas não deve ser descartada por essa razão. Com apenas três pares, a direção
+observada não pode ser resumida em uma média com significado inferencial. A
+proposição descritiva registrada no método -- a direção de $\Delta$ não é
+uniforme -- é examinada diretamente pela presença de um par com
+$\Delta \leq 0$. O critério de refutação também é direto: se os três pares
+tivessem $\Delta > 0$ com os mesmos insumos e a mesma métrica, a proposição
+seria refutada. Nesse exercício não se estabelece causalidade.
+
+\subsection{Leitura dos níveis de vigor}
+
+O agrupamento não supervisionado introduz uma camada espacial que a métrica
+anual única não contém. Nos três pares seco--seguinte, as classes muito baixo
+e baixo diminuem de área e as classes alto e muito alto aumentam. A classe
+médio apresenta comportamento misto: perda de 84,307\,km$^2$ em 2010--2011 e
+ganhos de 282,760\,km$^2$ e 221,796\,km$^2$ em 2012--2013 e 2013--2014. Essa
+redistribuição é uma mudança observada na composição dos níveis de vigor, não
+uma medida de recuperação ecológica conferida em campo. O modelo não separa
+superfícies de baixa reflectância em tipos distintos.
+
+As variações por classe também não são proporcionais. Em 2010--2011, o ganho
+da classe alto ($374{,}204$\,km$^2$) e da classe muito alto
+($354{,}670$\,km$^2$) supera a perda das classes muito baixo e baixo
+($-162{,}174$ e $-482{,}392$\,km$^2$), enquanto a classe médio ainda perde
+área. Em 2012--2013, o ganho da classe médio é o maior entre todas as classes,
+e o ganho da classe muito alto é apenas $24{,}257$\,km$^2$. Em 2013--2014, a
+classe alto responde pelo maior ganho, $309{,}484$\,km$^2$. Essa distribuição
+heterogênea mostra que a direção agregada da métrica anual não descreve, por
+si mesma, a trajetória de cada faixa de NDVI.
+
+A comparação com a série R1342 exige cautela: aquela usa o maior valor entre
+medianas espaciais anuais, os mapas R1344 usam o máximo por pixel e o
+agrupamento usa a mediana temporal por pixel. Direções diferentes entre essas
+métricas seriam esperáveis e não indicariam contradição. Com três pares e uma
+única janela, o resultado delimita uma descrição local; não há base para
+generalizar a resposta da vegetação a outras regiões ou para atribuir a
+mudança observada a uma causa específica.
+
+\subsection{Matrizes de transição e persistência}
+
+As matrizes por pixel deslocam o foco da área final para o destino da área de
+origem. A persistência de rótulo é de 232,529\,km$^2$ em 2010--2011,
+615,856\,km$^2$ em 2012--2013 e 354,456\,km$^2$ em 2013--2014, ou 16,716\%,
+44,273\% e 25,481\% da área válida do respectivo ano seco. A ordem não acompanha
+a ordem das variações da métrica anual: o par com menor persistência
+(2010--2011) apresentou aumento de 0,08085 na métrica, e o par com maior
+persistência (2012--2013) apresentou queda de 0,00200. Essa divergência é
+esperada porque a métrica anual resume uma distribuição espacial em um número,
+enquanto a matriz conserva a correspondência por pixel.
+
+As entradas fora da diagonal concentram a mudança observada. Em 2010--2011, a
+maior transição é de baixo para alto, com 223,889\,km$^2$; em 2012--2013 e
+2013--2014, as maiores transições são de baixo para médio, com 284,262 e
+274,226\,km$^2$, respectivamente. A classe muito baixo apresenta elevada
+saída nos três pares: em 2012--2013, apenas 241,384\,km$^2$ permanecem nela,
+enquanto 221,152\,km$^2$ migram para baixo e 52,377\,km$^2$ para médio. Esses
+números descrevem movimentos entre faixas definidas pelo agrupamento; não
+identificam processos de uso da terra, fenologia ou umidade que possam tê-los
+produzido.
+
+A soma das linhas e das colunas difere em até 0,002\,km$^2$ entre pares por
+causa do arredondamento das áreas por classe a 0,001\,km$^2$. Essa dívida é
+registrada explicitamente na auditoria numérica e não é interpretada como
+ganho ou perda física de área. A coerência entre linhas, colunas e somas
+anuais é uma checagem interna de contabilidade espacial, não uma inferência
+sobre o mecanismo que gerou as transições.
+
+\subsection{Sensibilidade da classificação}
+
+A sensibilidade a cinco percentis mostra que o conjunto de anos rotulados como
+secos depende do corte adotado. Com p10, apenas 2012 é seco e a recuperação
+observada não ocorre nesse único par. Com p15, entram 2012 e 2013, com uma
+recuperação observada e uma não observada. Com p20, a regra principal do
+estudo seleciona 2010, 2012 e 2013, com duas recuperações observadas e uma não
+observada. Com p25 e p30, os anos secos passam a cinco e seis, respectivamente,
+e surgem casos desconhecidos porque o ano seguinte está fora da série de 2006 a
+2025 ou não possui valor registrado na regra de R1342.
+
+Os limiares variam de 414,768\,mm em p10 a 575,414\,mm em p30. O limiar de
+p20 está entre eles, em 545,393\,mm na série local reconstruída. A mudança no
+número de anos selecionados não é uma falha da regra principal: ela é uma
+consequência esperada de escolher um quantil empírico sobre uma distribuição
+com anos próximos ao corte, como 2014 e 2015. O exercício indica que a
+classificação é uma decisão metodológica explícita e que a interpretação dos
+três pares depende dessa decisão.
+
+Os cenários alternativos não são testes de hipótese e não estabelecem
+causalidade. Eles não substituem a regra p20, não elevam a confiança no
+resultado principal e não produzem uma estimativa de probabilidade de
+recuperação. O que eles oferecem é uma descrição da dependência entre limiar,
+conjunto de anos e contagem observacional de recuperação.
+
+A análise R1353 examinou uma segunda decisão espacial sem substituir a regra
+legada. O p20 passou de 545,393\,mm na janela CHIRPS de 9 $\times$ 9 para
+559,516\,mm na média ponderada pelas interseções com o retângulo geográfico
+declarado, diferença de 14,123\,mm, mas os anos secos permaneceram 2010, 2012 e 2013. Essa estabilidade
+dos rótulos vale somente para duas definições de suporte, uma área e um período;
+ela não demonstra equivalência entre os produtos nem valida o limiar empírico.
+O retângulo contém os cantos transformados do subset MODIS, mas não coincide
+com sua pegada projetada. Além disso, a solicitação nominal de 40\,km por lado
+retornou uma malha de 161 $\times$ 161 pixels, com 37,297\,km por lado no
+plano sinusoidal. Essa diferença precisa ser mantida explícita e resolvida na
+definição espacial antes de uma submissão, sem reinterpretar os recibos
+anteriores.
+
+\subsection{Auditoria numérica e checagem formal}
+
+A auditoria numérica independente recalculou áreas, somas, deltas e matrizes
+sem invocar o ajuste KMeans, reaproveitando apenas os limites já registrados no
+recibo R1350. A concordância com o recibo original é exata após o
+arredondamento a três casas decimais. As somas anuais ficam entre 1391,041 e
+1391,043\,km$^2$, e as somas dos deltas são 0,001, 0,002 e 0,000\,km$^2$.
+Essas diferenças são consistentes com a contabilidade de classes arredondadas
+e não representam variação física da área da janela.
+
+A checagem formal em Lean 4 incide sobre cálculos exatos: a área da célula como
+fração racional, o intervalo de arredondamento para nove casas, os quatro
+pontos médios entre centróides, as cinco somas anuais, as três somas de deltas
+e a conversão de um delta em pontos percentuais. Doze teoremas com prefixo
+\texttt{crateus\_} foram compilados localmente com exit code zero, sem
+\texttt{sorry}, \texttt{admit} ou \texttt{axiom}. O recibo registra hashes do
+fonte e do log, o que permite repetir a checagem com o mesmo compilador.
+
+Essa checagem aumenta a rastreabilidade aritmética dos números relatados, mas
+não avalia a qualidade do desenho observacional, a precisão dos sensores ou a
+adequação do limiar empírico. Ela não é conferência externa, nota editorial ou
+endosso. Da mesma forma, a auditoria numérica é um segundo cálculo local sobre
+os mesmos insumos; ela não cria uma fonte independente de dados.
+
+\subsection{Hipóteses não testadas}
+
+Diversas explicações alternativas permanecem compatíveis com os dados
+observados. A fenologia da vegetação nativa pode deslocar o pico de verde
+dentro do ano e alterar o valor da métrica anual sem mudança na cobertura
+permanente. A composição de máximo valor por pixel, usada nos mapas, tende a
+reter observações de melhor condição espectral; já a métrica da série resume
+medianas espaciais e pode responder de forma distinta a nuvens e a pixels de
+baixa qualidade. A distribuição espacial das classes nos mapas mostra
+heterogeneidade interna no subset MODIS efetivamente retornado (161 $\times$
+161 pixels, 37,297\,km por lado), o que reforça a cautela ao resumir a área
+em um único número.
+
+A precipitação anual é apenas um resumo do regime hídrico. A distribuição
+intra-anual, o intervalo entre eventos e a umidade do solo anterior ao período
+de crescimento não foram analisados. Práticas de uso do solo, corte, queima e
+recuperação de pastagens também não foram observadas. Como essas variáveis não
+foram medidas, o estudo não estabelece causalidade: ele registra a direção das
+diferenças e mantém as hipóteses em aberto.
+
+A escolha de cinco agrupamentos e da semente 42 também é uma decisão de
+modelagem. Ela foi fixada no recibo R1350 e mantida congelada neste ciclo para
+que a auditoria numérica pudesse reaproveitar os mesmos limites. Não foi feita
+comparação com outros números de agrupamentos, e nenhuma medida interna foi
+convertida em evidência de que cinco seja o número ótimo para a região. Essa
+limitação é metodológica e não altera os valores observados. O silhouette de
+0,523529, calculado sobre amostra de 6.481 valores, descreve separação interna
+na amostra; não valida as cinco classes como estados ecológicos e não corrige a
+repetição de posições espaciais entre os 129.605 valores pixel-ano agrupados.
+
+\subsection{Comparação com fontes e limites}
+
+A fonte de precipitação tem desempenho avaliado para o Nordeste brasileiro
+\cite{soares2024}, e a base CHIRPS foi descrita em detalhe por \cite{funk2015}.
+Essas referências apoiam a escolha do produto, mas não substituem conferência
+local dos valores. O recibo de proveniência registra URLs, datas de acesso e
+hashes SHA-256 de todos os arquivos utilizados, o que permite repetir o
+processamento com os mesmos insumos. A repetição determinística local não
+equivale a revisão por outras pessoas.
+
+A janela espacial é pequena e o período de 20 anos inclui apenas três anos
+secos pela regra adotada. Com três pares, não há base para estimar tendência,
+sazonalidade de longo prazo ou probabilidade de recuperação. A série também é
+sensível ao número de composições válidas por ano, ainda que todas as contagens
+observadas sejam 23. Por fim, os limiares de classe dos mapas são decisões
+deste estudo e não representam uma norma externa.
+
+\subsection{Delimitação conceitual dos níveis}
+
+O termo ``vigor'' é usado aqui como rótulo operacional para faixas de NDVI
+ordenadas, não como propriedade medida diretamente no terreno. Os cinco níveis
+derivam de centróides ajustados sobre a mediana temporal por pixel de 2010 a
+2014 e dos pontos médios entre centróides consecutivos. A menor faixa é um
+proxy espectral de solo exposto ou vegetação esparcida; as demais indicam
+posições relativas dentro da distribuição local de NDVI. Nenhuma faixa foi
+conferida por observação de campo, e nenhuma recebeu significado agronômico
+externo.
+
+Essa delimitação evita duas leituras indevidas. A primeira seria tratar as
+classes como categorias fixas de cobertura, quando os limites dependem do
+ajuste realizado sobre esta janela e este período. A segunda seria interpretar
+a mudança de rótulo de um pixel como mudança de uso da terra; o modelo observa
+apenas o valor espectral resumido e não distingue causas possíveis. A matriz de
+transição quantifica a primeira ideia como redistribuição observada de rótulos,
+mas não autoriza a segunda interpretação.
+
+A ordem dos níveis é uma consequência da ordenação dos centróides, não uma
+hierarquia ecológica validada. Os pontos médios entre centróides foram
+calculados como frações exatas e posteriormente arredondados apenas para
+apresentação. A checagem formal em Lean 4 incide sobre essas frações e sobre a
+área da célula, garantindo que os limites e as conversões usados no texto sejam
+os mesmos do recibo numérico. A garantia é aritmética: ela não avalia se as
+faixas são interpretáveis como estados da vegetação.
+
+Por fim, a comparação entre métricas deve permanecer explícita. A série anual
+usa o maior valor entre medianas espaciais, os mapas usam o máximo por pixel e
+o agrupamento usa a mediana temporal por pixel. Quando duas dessas medidas
+apontam direções diferentes, o resultado é uma consequência das definições,
+não uma contradição entre artefatos. Manter as definições separadas é parte do
+rigor interpretativo deste estudo e evita que um número único substitua a
+distribuição espacial que o originou.
+
+\subsection{Síntese integrada e implicações}
+
+A leitura integrada combinou três escalas: a série anual de NDVI, as áreas por
+nível de vigor e as matrizes de transição por pixel. As duas primeiras
+mostram que a direção da métrica anual e a redistribuição das classes não são
+redutíveis uma à outra; a terceira mostra que a persistência de rótulo varia
+entre pares e não acompanha a direção da métrica anual. A sensibilidade ao
+percentil acrescenta que o próprio conjunto de pares depende da regra de
+classificação. Essas camadas são descrições complementares de uma mesma janela
+observacional.
+
+Uma extensão natural seria ampliar a janela espacial e o período, comparar o
+impacto de diferentes métricas sobre os mesmos anos secos e incluir variáveis
+de umidade do solo e de uso do solo. Também seria útil estender a checagem a
+outros números de agrupamentos e a outras janelas CHIRPS, mantendo os atuais
+recibos como base de comparação. Essas etapas permitiriam transformar as
+hipóteses descritivas aqui levantadas em perguntas mais delimitadas, sem
+alterar o que foi efetivamente observado neste estudo.

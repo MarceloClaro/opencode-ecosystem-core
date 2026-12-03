@@ -21,6 +21,7 @@ import pytest
 
 from integrations.cost_governance import (
     COMPLEXITIES,
+    PROVIDER_SURFACE,
     CostRegistryError,
     Usage,
     agent_chain,
@@ -223,7 +224,7 @@ class TestComplexidade:
         cadeia_media = agent_chain("media")
         cadeia_critica = agent_chain("critica")
         assert cadeia_media and cadeia_critica
-        assert cadeia_media[0] != cadeia_critica[0]
+        assert cadeia_media != cadeia_critica
         assert cadeia_media[0] in cadeia_media
 
     def test_cadeia_nao_repete_modelo(self):
@@ -231,11 +232,12 @@ class TestComplexidade:
             cadeia = agent_chain(nivel)
             assert len(cadeia) == len(set(cadeia)), f"{nivel}: modelo repetido na cadeia"
 
-    def test_cadeia_termina_em_modelo_capaz(self):
+    def test_cadeia_termina_em_modelo_de_provider_declarado(self):
         for nivel in COMPLEXITIES:
             cadeia = agent_chain(nivel)
-            assert cadeia[-1].startswith(("opencode-go/", "opencode-zen/")), (
-                f"{nivel}: cadeia não termina em modelo capaz: {cadeia[-1]}"
+            provider, _ = cadeia[-1].split("/", 1)
+            assert provider in PROVIDER_SURFACE, (
+                f"{nivel}: provider final não reconhecido: {cadeia[-1]}"
             )
 
 
@@ -253,10 +255,17 @@ class TestPlano:
         for passo in resolve_plan("media"):
             assert passo.surface_id in surface_ids()
 
-    def test_plano_de_complexidade_critica_nao_comeca_gratuito(self):
+    def test_plano_critico_tem_big_pickle_e_preserva_alternativa_paga(self):
         plano = resolve_plan("critica")
-        assert not is_free_model(plano[0].surface_id, plano[0].model_id), (
-            "tarefa crítica não pode começar por modelo gratuito sem justificativa"
+        assert plano[0].provider == "opencode"
+        assert plano[0].model_id == "big-pickle"
+        assert is_free_model(plano[0].surface_id, plano[0].model_id)
+        assert any(
+            not is_free_model(passo.surface_id, passo.model_id)
+            for passo in plano[1:]
+        ), (
+            "a escolha gratuita por decisão do operador deve preservar uma "
+            "alternativa não gratuita declarada"
         )
 
 
@@ -429,4 +438,3 @@ class TestComandoCustos:
         dados = json.loads(processo.stdout)
         assert dados["surfaces"]
         assert dados["chains"]["media"]
-

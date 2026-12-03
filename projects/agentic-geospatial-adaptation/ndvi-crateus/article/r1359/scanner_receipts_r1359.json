@@ -1,0 +1,456 @@
+{
+  "spec_id": "SPEC-935-R1359",
+  "generated_at": "2026-11-29",
+  "corpus_id": "R1359-crateus-article",
+  "corpus_mode": "retained",
+  "corpus_path": "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/corpus_r1359.txt",
+  "corpus_sha256": "4470c9a872c6b160fff99c1785b442c49be22f5759cdf62e7e030b2d35b55868",
+  "corpus_characters": 70421,
+  "inputs": {
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/corpus_r1359.txt": "4470c9a872c6b160fff99c1785b442c49be22f5759cdf62e7e030b2d35b55868",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1347_corpus.txt": "75be89a51b66187f868a9fe405b15305a82a6b7c3b303d051210c013e8d3bd8e",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/main.tex": "1bab804b65de1711a056f95eb2ecc0abea691868053d22e4989e95dfd06467fc",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/00_preamulo.tex": "d9f11e3590353cc9cb0ef0485fd6989f79e02c60ad6c0f42f870f54fa17160f3",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/01_introducao.tex": "35498e550e831fb413926087638bbc0002ed8311598e0a1e1695b21fa6a43b58",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/02_area_e_dados.tex": "6094d882eea6d64fdfe15028fa48e9b7fdaffb492ec73af1117e13f5e47038bc",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/03_metodo.tex": "4710f5620d391c991a7adb76d209a08b77638581bda099624e59ba28dbe14548",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/04_resultados_ndvi.tex": "91849c3d2facb21b4e016a73e78b7e46ba4a2bc4fa6d5aee3e98ca088781c20e",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/05_resultados_chirps.tex": "51a8d1ab28eba9329fa60f30b09a55c07cb358c00a42e54e3a15c40b991a0697",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/06_mapas_r1359.tex": "ac0011be42e84b5b7991a5726d931b1fcb22465a7ab063723b2cd6c5f0a38811",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/07_discussao.tex": "a87bce620b4985d6221884084d7d976af9f0cb992b52b1c321c962b913465204",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/08_conclusao_r1359.tex": "c71bb71697d7a17a9acc06a2e47a20d97cb688f4b82191f0ba2a4c786353bc64",
+    "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1359/modules/09_referencias.tex": "3c7798b59e700db47e38cb35fb28907e36d342ec15d5a516677f57a36949c987"
+  },
+  "runs": [
+    {
+      "id": "scientific_reasoning_scan",
+      "tool": "scanners-mcp.scientific_reasoning_scan",
+      "status": "completed",
+      "version": "R815",
+      "triage_version": "R990",
+      "input_sha256": "4470c9a872c6b160fff99c1785b442c49be22f5759cdf62e7e030b2d35b55868",
+      "output_file": "scanner_mcp_results_r1359.json",
+      "output_observed": {
+        "sri_score": 60,
+        "falsifiability_score": 100,
+        "methodology_score": 33.33,
+        "status": "moderate_rigor"
+      },
+      "limitations": [
+        "Scores e status são faixas de uma heurística lexical; não medem qualidade científica nem validade clínica.",
+        "Negação local, aliases e gatilhos não interpretam todo o contexto, citações, desenhos de estudo ou evidências.",
+        "A ausência de gatilhos não demonstra ausência de falácias; a presença de termos não demonstra execução dos métodos.",
+        "Esta triagem não realiza PROBAST+AI e não substitui avaliação estruturada de risco de viés e revisão humana."
+      ]
+    },
+    {
+      "id": "diagnostic_pipeline_historical_r1353",
+      "tool": "scanners.pipeline.DiagnosticPipeline.run (recibo histórico preservado)",
+      "status": "completed",
+      "version": "execução histórica; versão de código não retida junto ao JSON",
+      "input_path": "projects/agentic-geospatial-adaptation/ndvi-crateus/article/r1347_corpus.txt",
+      "input_sha256": "75be89a51b66187f868a9fe405b15305a82a6b7c3b303d051210c013e8d3bd8e",
+      "output_file": "historical_r1353_core_scan_baseline.json",
+      "output_observed": {
+        "verification": "local_operation",
+        "noological_coverage_pct": 26,
+        "evolutionary": {
+          "total_gaps": 68,
+          "absent_categories": 68,
+          "teleological_gaps": 0,
+          "recommendation": "Priorizar fechamento de lacunas críticas (68 gaps) antes de novas features."
+        },
+        "social_sroi_ratio_excluded": 2.5548331
+      },
+      "limitations": [
+        "É resultado histórico sobre o corpus R1353, não sobre o manuscrito R1359.",
+        "A execução veio de um artefato JSON preexistente; a versão exata do código da época não foi preservada.",
+        "O SROI numérico deriva de valores monetários padrão sem base local e é explicitamente excluído como evidência/resultado.",
+        "O output é triagem heurística local, não valida qualidade científica ou risco de viés."
+      ]
+    },
+    {
+      "id": "super_rigor_audit",
+      "tool": "scanners-mcp.super_rigor_audit",
+      "status": "completed",
+      "version": "score schema reported by MCP; no separate version field",
+      "input_sha256": "4470c9a872c6b160fff99c1785b442c49be22f5759cdf62e7e030b2d35b55868",
+      "output_file": "scanner_mcp_results_r1359.json",
+      "output_observed": {
+        "excellence_score": 55,
+        "passed": false,
+        "status": "requires_refinement",
+        "external_validation": false
+      },
+      "limitations": [
+        "Scores e status são faixas de uma heurística lexical; não medem qualidade científica nem validade clínica.",
+        "Negação local, aliases e gatilhos não interpretam todo o contexto, citações, desenhos de estudo ou evidências.",
+        "A ausência de gatilhos não demonstra ausência de falácias; a presença de termos não demonstra execução dos métodos.",
+        "Esta triagem não realiza PROBAST+AI e não substitui avaliação estruturada de risco de viés e revisão humana."
+      ]
+    },
+    {
+      "id": "diagnostic_pipeline_local",
+      "tool": "scanners.pipeline.DiagnosticPipeline.run",
+      "status": "completed",
+      "version": "source sha256 9ca61421a1752a880b953582500d938a0a0cefd47064629a0d1b142332dc0e75",
+      "input_sha256": "4470c9a872c6b160fff99c1785b442c49be22f5759cdf62e7e030b2d35b55868",
+      "output_file": "scanner_local_pipeline_r1359.json",
+      "output_observed": {
+        "verification": "local_operation",
+        "noological_coverage_pct": 26,
+        "noological_summary": {
+          "research_domain": "remote_sensing",
+          "timestamp": "2026-11-29T11:32:52.131173+00:00",
+          "version": "2.0",
+          "overall_density": 0.26,
+          "overall_coverage_pct": 26,
+          "dimensions_analyzed": 10,
+          "total_categories": 92,
+          "categories_covered": 24,
+          "categories_absent": 68,
+          "completeness_grade": "D — Cobertura Restrita",
+          "measurement_kind": "lexical_category_mentions",
+          "functional_validation": false,
+          "externally_validated": false
+        },
+        "teleological": {
+          "skipped": "sem metas definidas"
+        },
+        "evolutionary": {
+          "total_gaps": 68,
+          "absent_categories": 68,
+          "teleological_gaps": 0,
+          "recommendation": "Priorizar fechamento de lacunas críticas (68 gaps) antes de novas features."
+        },
+        "potentiality": {
+          "n_candidates": 2,
+          "score_kind": "heuristic",
+          "probability_calibrated": false,
+          "hypothesis_only": true,
+          "top_latent": [
+            {
+              "id": "evidence-oriented-evolution",
+              "description": "Hipótese de evolução orientada a evidências",
+              "requires": [
+                "self_evolution",
+                "evaluation",
+                "shared_memory"
+              ],
+              "coverage": 1.0,
+              "missing": [],
+              "resistencia": 0.0,
+              "tier": "latente-alto",
+              "present": [
+                "self_evolution",
+                "evaluation",
+                "shared_memory"
+              ],
+              "evidence": [
+                {
+                  "capability": "self_evolution",
+                  "state": "declared",
+                  "providers": [
+                    {
+                      "module": "auto_evolve",
+                      "state": "declared",
+                      "declared_state": "declared",
+                      "evidence": [],
+                      "origin": "module:auto_evolve:self_evolution",
+                      "requires": [],
+                      "inputs": [],
+                      "outputs": [],
+                      "tags": [],
+                      "composition": {
+                        "conceitos": [],
+                        "metodos": [],
+                        "bases": [],
+                        "ferramentas": [],
+                        "dominios": [],
+                        "validacoes": [],
+                        "recursos": []
+                      },
+                      "validation_criteria": []
+                    }
+                  ],
+                  "references": []
+                },
+                {
+                  "capability": "evaluation",
+                  "state": "declared",
+                  "providers": [
+                    {
+                      "module": "trust_engine",
+                      "state": "declared",
+                      "declared_state": "declared",
+                      "evidence": [],
+                      "origin": "module:trust_engine:evaluation",
+                      "requires": [],
+                      "inputs": [],
+                      "outputs": [],
+                      "tags": [],
+                      "composition": {
+                        "conceitos": [],
+                        "metodos": [],
+                        "bases": [],
+                        "ferramentas": [],
+                        "dominios": [],
+                        "validacoes": [],
+                        "recursos": []
+                      },
+                      "validation_criteria": []
+                    }
+                  ],
+                  "references": []
+                },
+                {
+                  "capability": "shared_memory",
+                  "state": "declared",
+                  "providers": [
+                    {
+                      "module": "metabus",
+                      "state": "declared",
+                      "declared_state": "declared",
+                      "evidence": [],
+                      "origin": "module:metabus:shared_memory",
+                      "requires": [],
+                      "inputs": [],
+                      "outputs": [],
+                      "tags": [],
+                      "composition": {
+                        "conceitos": [],
+                        "metodos": [],
+                        "bases": [],
+                        "ferramentas": [],
+                        "dominios": [],
+                        "validacoes": [],
+                        "recursos": []
+                      },
+                      "validation_criteria": []
+                    }
+                  ],
+                  "references": []
+                }
+              ],
+              "explanation": "Receita declarativa de composição; componentes ainda precisam de critérios e evidências. Hipótese com 3/3 componentes declarados, 0/3 disponíveis e 0/3 com registros de execução. Faltantes: nenhum declarado. Cobertura declarativa não implica capacidade integrada em execução.",
+              "origin": "curated_recipe",
+              "operational_coverage": 0.0,
+              "executed_coverage": 0.0,
+              "external_coverage": 0.0,
+              "heuristic_score": 0.4,
+              "heuristic_resistance": 0.6,
+              "resistance_factors": {
+                "missing": [],
+                "not_available": [
+                  "self_evolution",
+                  "evaluation",
+                  "shared_memory"
+                ],
+                "no_execution_reference": [
+                  "self_evolution",
+                  "evaluation",
+                  "shared_memory"
+                ]
+              },
+              "score_kind": "heuristic",
+              "probability_calibrated": false,
+              "hypothesis_only": true,
+              "interfaces": [],
+              "hypothesis_references": []
+            },
+            {
+              "id": "goal-oriented-composition",
+              "description": "Hipótese de composição orientada a um estado futuro",
+              "requires": [
+                "target_definition",
+                "capacity_decomposition",
+                "input_decomposition",
+                "dependency_mapping"
+              ],
+              "coverage": 1.0,
+              "missing": [],
+              "resistencia": 0.0,
+              "tier": "latente-alto",
+              "present": [
+                "target_definition",
+                "capacity_decomposition",
+                "input_decomposition",
+                "dependency_mapping"
+              ],
+              "evidence": [
+                {
+                  "capability": "target_definition",
+                  "state": "declared",
+                  "providers": [
+                    {
+                      "module": "teleological_scanner",
+                      "state": "declared",
+                      "declared_state": "declared",
+                      "evidence": [],
+                      "origin": "module:teleological_scanner:target_definition",
+                      "requires": [],
+                      "inputs": [],
+                      "outputs": [],
+                      "tags": [],
+                      "composition": {
+                        "conceitos": [],
+                        "metodos": [],
+                        "bases": [],
+                        "ferramentas": [],
+                        "dominios": [],
+                        "validacoes": [],
+                        "recursos": []
+                      },
+                      "validation_criteria": []
+                    }
+                  ],
+                  "references": []
+                },
+                {
+                  "capability": "capacity_decomposition",
+                  "state": "declared",
+                  "providers": [
+                    {
+                      "module": "reverse_scanner",
+                      "state": "declared",
+                      "declared_state": "declared",
+                      "evidence": [],
+                      "origin": "module:reverse_scanner:capacity_decomposition",
+                      "requires": [],
+                      "inputs": [],
+                      "outputs": [],
+                      "tags": [],
+                      "composition": {
+                        "conceitos": [],
+                        "metodos": [],
+                        "bases": [],
+                        "ferramentas": [],
+                        "dominios": [],
+                        "validacoes": [],
+                        "recursos": []
+                      },
+                      "validation_criteria": []
+                    }
+                  ],
+                  "references": []
+                },
+                {
+                  "capability": "input_decomposition",
+                  "state": "declared",
+                  "providers": [
+                    {
+                      "module": "knowledge_composition",
+                      "state": "declared",
+                      "declared_state": "declared",
+                      "evidence": [],
+                      "origin": "module:knowledge_composition:input_decomposition",
+                      "requires": [],
+                      "inputs": [],
+                      "outputs": [],
+                      "tags": [],
+                      "composition": {
+                        "conceitos": [],
+                        "metodos": [],
+                        "bases": [],
+                        "ferramentas": [],
+                        "dominios": [],
+                        "validacoes": [],
+                        "recursos": []
+                      },
+                      "validation_criteria": []
+                    }
+                  ],
+                  "references": []
+                },
+                {
+                  "capability": "dependency_mapping",
+                  "state": "declared",
+                  "providers": [
+                    {
+                      "module": "trajectory_mapper",
+                      "state": "declared",
+                      "declared_state": "declared",
+                      "evidence": [],
+                      "origin": "module:trajectory_mapper:dependency_mapping",
+                      "requires": [],
+                      "inputs": [],
+                      "outputs": [],
+                      "tags": [],
+                      "composition": {
+                        "conceitos": [],
+                        "metodos": [],
+                        "bases": [],
+                        "ferramentas": [],
+                        "dominios": [],
+                        "validacoes": [],
+                        "recursos": []
+                      },
+                      "validation_criteria": []
+                    }
+                  ],
+                  "references": []
+                }
+              ],
+              "explanation": "Receita declarativa de composição; componentes ainda precisam de critérios e evidências. Hipótese com 4/4 componentes declarados, 0/4 disponíveis e 0/4 com registros de execução. Faltantes: nenhum declarado. Cobertura declarativa não implica capacidade integrada em execução.",
+              "origin": "curated_recipe",
+              "operational_coverage": 0.0,
+              "executed_coverage": 0.0,
+              "external_coverage": 0.0,
+              "heuristic_score": 0.4,
+              "heuristic_resistance": 0.6,
+              "resistance_factors": {
+                "missing": [],
+                "not_available": [
+                  "target_definition",
+                  "capacity_decomposition",
+                  "input_decomposition",
+                  "dependency_mapping"
+                ],
+                "no_execution_reference": [
+                  "target_definition",
+                  "capacity_decomposition",
+                  "input_decomposition",
+                  "dependency_mapping"
+                ]
+              },
+              "score_kind": "heuristic",
+              "probability_calibrated": false,
+              "hypothesis_only": true,
+              "interfaces": [],
+              "hypothesis_references": []
+            }
+          ]
+        },
+        "reversa": {
+          "score": 3.0,
+          "findings": [
+            "Nenhum código estruturado detectado para engenharia reversa."
+          ],
+          "recommendations": []
+        },
+        "social_impact_invoked": false
+      },
+      "limitations": [
+        "Triagem heurística local; não avalia qualidade científica, validade, risco de viés ou adequação editorial.",
+        "Cobertura noológica é presença lexical de categorias do scanner, não lacuna da literatura.",
+        "Teleologia depende da meta de auditoria explicitamente fornecida e não avalia hipótese causal.",
+        "Potentiality e reversa tratam componentes/estrutura textual do Core, não o mérito científico do artigo.",
+        "O scanner social/SROI não foi executado: premissas monetárias padrão não têm base nos dados e foram deliberadamente excluídas.",
+        "Execução local não é revisão independente nem validação externa."
+      ]
+    },
+    {
+      "id": "social_impact_sroi",
+      "tool": "scanners.pipeline.DiagnosticPipeline.run(include_social=True)",
+      "status": "blocked",
+      "output_observed": null,
+      "limitations": [
+        "Bloqueado deliberadamente: o scanner usa monetização sem premissas locais validadas; não apresentar SROI como resultado do estudo."
+      ]
+    }
+  ],
+  "externally_validated": false,
+  "scientific_quality_assessed": false,
+  "sroi_included_as_result": false,
+  "human_review_required": true
+}

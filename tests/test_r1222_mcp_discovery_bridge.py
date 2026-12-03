@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import asyncio
-import ast
 import importlib
 import io
 import json
@@ -95,7 +94,8 @@ def test_process_line_forwards_only_valid_protocol_messages(bridge):
 CORE_NAMES = {
     'ecosystem_agent_profile', 'ecosystem_local_ci', 'ecosystem_knowledge_plan',
     'ecosystem_scientific_run', 'ecosystem_scientific_verify',
-    'ecosystem_integration_status', 'ecosystem_rea', 'ecosystem_production',
+    'ecosystem_integration_status', 'ecosystem_rea', 'ecosystem_rea_video',
+    'ecosystem_production',
     'ecosystem_code_context', 'ecosystem_browser', 'ecosystem_scientific_runtime',
     'ecosystem_dataset_download', 'ecosystem_dataset_custom',
     'ecosystem_scientific_plugins', 'ecosystem_gemini_notebook',
@@ -105,23 +105,10 @@ CORE_NAMES = {
     'ecosystem_text_spec', 'ecosystem_status', 'ecosystem_route',
     'ecosystem_run', 'ecosystem_workflow', 'ecosystem_workflow_status',
 }
-READ_NAMES = {
-    'ecosystem_integration_status', 'ecosystem_artifact_handoff',
-    'ecosystem_skill_plan', 'ecosystem_claude_bughunter_plan',
-    'ecosystem_library_search', 'ecosystem_quantum_catalog',
-    'ecosystem_knowledge_query', 'ecosystem_status', 'ecosystem_route',
-    'ecosystem_workflow_status',
-}
+def test_core_tools_match_actual_runtime_registry_without_tool_calls(bridge):
+    from integrations.ecosystem_mcp import mcp
 
-
-def test_core_tools_match_named_contract_without_import_or_call(bridge):
-    tree = ast.parse((ROOT / 'integrations/ecosystem_mcp.py').read_text())
-    names = {node.name for node in tree.body
-             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-             and any(isinstance(dec, ast.Call) and isinstance(dec.func, ast.Attribute)
-                     and isinstance(dec.func.value, ast.Name)
-                     and dec.func.value.id == 'mcp' and dec.func.attr == 'tool'
-                     for dec in node.decorator_list)}
+    names = {tool.name for tool in mcp._tool_manager.list_tools()}
     assert names == CORE_NAMES
     assert bridge.CORE_TOOL_NAMES == CORE_NAMES
 
@@ -212,7 +199,7 @@ def test_bridge_end_to_end_discover_initialize_and_tools_with_mock_child(bridge,
     responses = {p['id']:p for p in map(json.loads,output.getvalue().splitlines())}
     assert responses[1]['result']['supportedVersions'] == ['2025-11-25']
     assert responses[2]['result']['capabilities'] == {'tools':{'listChanged':False}}
-    assert {t['name'] for t in responses[3]['result']['tools']} == READ_NAMES
+    assert {t['name'] for t in responses[3]['result']['tools']} == CORE_NAMES
     assert responses[4]['result']['structuredContent'] == {'executed':False,'execution_verified':False}
     assert responses[5]['error']['code'] == -32602
     assert [p['method'] for p in forwarded] == ['initialize','notifications/initialized','tools/list','tools/call']

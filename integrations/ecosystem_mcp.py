@@ -192,6 +192,19 @@ async def ecosystem_rea(config: dict[str, Any]) -> dict[str, Any]:
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False))
+async def ecosystem_rea_video(config: dict[str, Any]) -> dict[str, Any]:
+    """rea-video sob MarceloClaro: status, doctor, summary ou decompose local.
+
+    config: operation; breakdown (summary); video, out, dry_run, yes, overwrite,
+    lang en/zh e timeout_seconds até 1800 (decompose). Exige yes=true para executar.
+    Desativa VLM/OCR/ASR/stems/speakers/survey/moments/packaging; não instala,
+    envia mídia ou gera vídeo. Perfil de flags não é sandbox de rede/filesystem.
+    Observações e hashes não promovem confiança nem validam classificações.
+    """
+    return await run_cancellable(_knowledge_operation, "rea_video_action", {"config": config})
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False))
 async def ecosystem_production(config: dict[str, Any]) -> dict[str, Any]:
     """Centro de Produção Global: status, list, plan, run ou resume.
 

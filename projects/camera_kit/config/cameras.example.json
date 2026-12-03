@@ -1,0 +1,20 @@
+{
+  "cameras": [
+    {
+      "name": "portao",
+      "host": "192.0.2.10",
+      "port": 554,
+      "path": "Streaming/Channels/101",
+      "username": "viewer",
+      "secret_env": "CAMERA_PORTAO_PASSWORD"
+    },
+    {
+      "name": "quintal",
+      "host": "192.0.2.11",
+      "port": 554,
+      "path": "Streaming/Channels/101",
+      "username": "viewer",
+      "secret_env": "CAMERA_QUINTAL_PASSWORD"
+    }
+  ]
+}

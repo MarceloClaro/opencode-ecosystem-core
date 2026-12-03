@@ -1,0 +1,97 @@
+{
+  "analysis_years": [
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "attribution": [
+    "Ujaval Gandhi",
+    "Spatial Thoughts",
+    "CC BY 4.0",
+    "Obra derivada, sem endosso."
+  ],
+  "baseline_years": [
+    1991,
+    1992,
+    1993,
+    1994,
+    1995,
+    1996,
+    1997,
+    1998,
+    1999,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020
+  ],
+  "dry_years": [
+    2010,
+    2012,
+    2013
+  ],
+  "externally_validated": false,
+  "limitations": [
+    "Comparação observacional; não estabelece causa nem atribui recuperação à chuva.",
+    "MODIS MOD13Q1 250 m, composições de 16 dias; CHIRPS v3 0,05 grau.",
+    "Janela rectangular de 40 km × 40 km; máscara por pixel reliability 0 ou 1.",
+    "Sem validação externa, sem nota, sem Qualis, sem aceite editorial."
+  ],
+  "manifest_sha256": "b671b0bc61027888dfaee9f2f6cac23bcf6de6e888742d672683a85eac5b9045",
+  "outputs": {
+    "README.md": "63c206db5103337578bb3953b7c3b0d4c5dea2a4b6c02eb574eef0d36c9b4a98",
+    "analysis_summary.json": "7be431af52f801aa71b8954fc423223a08d537a812b60a429bc3a12c1f845fd1",
+    "drought_recovery.csv": "06dfa8d7ba740fde643627cbeb1438ccc464242600287146b8c602e9510248a4",
+    "ndvi_annual.csv": "7ff04ef9fdaa352e209391aea42a552dab4dce28ebc5c39f654fc38f0189a0ec",
+    "ndvi_crateus.svg": "95905df48e8b9d4619b0ac1e6fc415ae54d815bd00ec5a6199a1b87979105db5",
+    "ndvi_series.npy": "be690920e5132bb0271b6730773aa204b49a495b5d4557a5904018be78d62bc2",
+    "source_audit.json": "a926687aa0b81169aff8743b96a0994181adbcf2a584e817f4075dd428f04f14"
+  },
+  "rainfall_p20_mm": 545.392853,
+  "recovery_counts": {
+    "not_observed": 1,
+    "observed": 2,
+    "unknown": 0
+  },
+  "source_counts": {
+    "chirps": 35,
+    "modis_batches": 120,
+    "modis_files": 920
+  },
+  "spec_id": "SPEC-935-R1342",
+  "valid_modis_dates": 460
+}

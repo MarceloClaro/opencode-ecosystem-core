@@ -553,14 +553,13 @@ def _economy_options(
 
 
 
-# Decisão do operador (R1019): o agente primário usa Ollama Cloud e mantém
-# OpenAI/OpenCode Go como alternativas declaradas. O modelo global e os demais
-# agentes não são alterados.
+# Decisão do operador (R1019, fallback atualizado por R1378): o agente primário
+# usa Ollama Cloud e mantém OpenAI e OpenCode Big Pickle como alternativas.
+# O modelo global permanece inalterado.
 PRIMARY_MODEL = "ollama-cloud/deepseek-v4.1-flash"
 PRIMARY_MODEL_FALLBACKS = (
     "openai/gpt-6.1-sol",
-    "opencode-go/deepseek-v4.1-flash",
-    "opencode-go/deepseek-v4-pro",
+    "opencode/big-pickle",
 )
 
 # Override local explícito para o assistente literário: não usa OpenCode Go.
@@ -620,7 +619,9 @@ def build_config() -> Dict[str, Any]:
             "opencode": {
                 "options": {
                     "apiKey": "{env:OPENCODE_API_KEY}",
-                    "baseURL": "https://opencode.ai/zen/v1"
+                    # Endpoint OpenAI-compatible documentado pelo Console;
+                    # usado pelos modelos opencode/<model>, inclusive free-tier.
+                    "baseURL": "https://opencode.ai/inference/openai/v1"
                 },
                 "models": _provider_models("opencode")
             },
@@ -931,8 +932,33 @@ def build_config() -> Dict[str, Any]:
                 "enabled": colab_mcp_config()["enabled"],
                 "timeout": colab_mcp_config()["timeout"],
             },
+            # SPEC-935-R1370: MCP local de dublagem. Sem root configurada,
+            # inicia em modo informativo `unconfigured`; nenhuma mídia é enviada.
+            "dubbing-local": {
+                "type": "local",
+                "command": [".venv/bin/python", "-m", "integrations.dubbing_mcp"],
+                "cwd": ROOT,
+                "enabled": True,
+                "timeout": 180000,
+            },
         },
         "command": {
+            "dubbing-ptbr": {
+                "template": (
+                    "Conduza a tradução/dublagem PT-BR de $ARGUMENTS pela skill "
+                    "`.opencode/skills/dubbing-video-ptbr/SKILL.md`, sob MarceloClaro e "
+                    "SPEC-935-R1370. Reutilize os perfis existentes "
+                    "`dubbing-batch-engineer`, `dubbing-dialogue-director`, "
+                    "`dubbing-voice-continuity` e `dubbing-audio-qa`, em etapas sequenciais "
+                    "com entregas e bloqueios explícitos. Use o MCP `dubbing-local` para "
+                    "status/preparo/parte/estado de revisão; não aprove por MCP. Revisões "
+                    "exigem operador em TTY. Tradução/TTS só após gates reais; voz requer "
+                    "autorização e hash. Preserve R1367 sem re-render. Não alegue speedup, "
+                    "qualidade audiovisual ou publicação sem medição/revisão e autorização."
+                ),
+                "description": "Harness local e governado para tradução/dublagem de vídeo PT-BR (R1370)",
+                "agent": "marceloclaro",
+            },
             "rea": {
                 "template": (
                     "Conduza $ARGUMENTS sob MarceloClaro usando ecosystem_rea. "

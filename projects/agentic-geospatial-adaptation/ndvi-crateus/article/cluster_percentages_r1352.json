@@ -1,0 +1,121 @@
+{
+  "schema_version": "R1352.1",
+  "created_at": "2026-11-28",
+  "spec_id": "SPEC-935-R1352",
+  "title": "Composição percentual dos cinco clusters de vigor em Crateús-CE",
+  "source_receipt": "ml_areas_r1350.json",
+  "source_receipt_sha256": "94894621ade89dfe6f0ca011d57cfed58d8a2f299ce2e57864a41fd5056915db",
+  "class_short_names": [
+    "Muito baixo",
+    "Baixo",
+    "Médio",
+    "Alto",
+    "Muito alto"
+  ],
+  "class_full_names": [
+    "Muito baixo - solo exposto/vegetação esparcida (proxy NDVI)",
+    "Baixo - vegetação rala ou estressada",
+    "Médio - vigor vegetativo intermediário",
+    "Alto - vigor vegetativo elevado",
+    "Muito alto - vigor vegetativo muito elevado"
+  ],
+  "years": [
+    2010,
+    2011,
+    2012,
+    2013,
+    2014
+  ],
+  "areas_km2": {
+    "2010": [
+      180.635,
+      583.657,
+      461.355,
+      154.876,
+      10.518
+    ],
+    "2011": [
+      18.461,
+      101.265,
+      377.048,
+      529.08,
+      365.188
+    ],
+    "2012": [
+      521.46,
+      754.686,
+      105.075,
+      8.908,
+      0.912
+    ],
+    "2013": [
+      269.772,
+      553.444,
+      387.835,
+      154.823,
+      25.169
+    ],
+    "2014": [
+      34.131,
+      208.595,
+      609.631,
+      464.307,
+      74.379
+    ]
+  },
+  "percentages": {
+    "2010": [
+      12.986,
+      41.958,
+      33.166,
+      11.134,
+      0.756
+    ],
+    "2011": [
+      1.327,
+      7.28,
+      27.105,
+      38.035,
+      26.253
+    ],
+    "2012": [
+      37.487,
+      54.253,
+      7.554,
+      0.64,
+      0.066
+    ],
+    "2013": [
+      19.394,
+      39.786,
+      27.881,
+      11.13,
+      1.809
+    ],
+    "2014": [
+      2.454,
+      14.996,
+      43.825,
+      33.378,
+      5.347
+    ]
+  },
+  "area_sums_km2": {
+    "2010": 1391.041,
+    "2011": 1391.042,
+    "2012": 1391.041,
+    "2013": 1391.043,
+    "2014": 1391.043
+  },
+  "valid_pixels": 25921,
+  "cell_area_km2": 0.053664668,
+  "method": "area_km2 / soma_das_cinco_classes_do_ano * 100",
+  "limitations": [
+    "Percentuais descritivos da composição observada; não estabelecem causalidade.",
+    "Áreas arredondadas a 0,001 km² no recibo R1350; a soma anual varia de 1391,041 a 1391,043 km².",
+    "Cinco clusters KMeans por mediana temporal; não equivalem aos sete limiares cartográficos por máximo por pixel.",
+    "Sem validação externa, sem alegação de Qualis, nota ou aceite editorial."
+  ],
+  "externally_validated": false,
+  "causal_claim": false
+}

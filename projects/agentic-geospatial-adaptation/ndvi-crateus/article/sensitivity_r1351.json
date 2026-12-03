@@ -1,0 +1,150 @@
+{
+  "schema_version": "R1351.1",
+  "created_at": "2026-11-28",
+  "title": "Sensibilidade descritiva da regra de anos secos a percentis alternativos",
+  "source_data": {
+    "chirps_files": 35,
+    "chirps_years": [
+      1991,
+      2025
+    ],
+    "window_rows": [
+      799,
+      808
+    ],
+    "window_cols": [
+      1583,
+      1592
+    ],
+    "pixels_per_year": 81,
+    "baseline": [
+      1991,
+      2020
+    ],
+    "analysis_years": [
+      2006,
+      2025
+    ],
+    "annual_rainfall_mm": {
+      "1991": 754.6170435775945,
+      "1992": 396.8589537820698,
+      "1993": 367.89833991910206,
+      "1994": 737.2401884102527,
+      "1995": 1096.2161895375193,
+      "1996": 958.5599704318577,
+      "1997": 733.115197452498,
+      "1998": 416.7576049051167,
+      "1999": 917.4929636260609,
+      "2000": 804.4174834828318,
+      "2001": 635.1689242139274,
+      "2002": 724.7928820951486,
+      "2003": 809.2827035409433,
+      "2004": 966.9114048333815,
+      "2005": 649.8698662651909,
+      "2006": 717.9888305664062,
+      "2007": 578.1485912181713,
+      "2008": 961.0397572458526,
+      "2009": 1186.5516884886188,
+      "2010": 518.728534086251,
+      "2011": 890.8037312825521,
+      "2012": 299.6232322410301,
+      "2013": 517.9777515552662,
+      "2014": 552.0589328342014,
+      "2015": 567.0903309009693,
+      "2016": 601.7826489107108,
+      "2017": 569.0322664990837,
+      "2018": 828.9483514479649,
+      "2019": 763.7413262261284,
+      "2020": 1152.1992082007137,
+      "2021": 725.3222693926023,
+      "2022": 824.1462070794753,
+      "2023": 684.9169575255594,
+      "2024": 713.3070301950713,
+      "2025": 722.352446379485
+    },
+    "recovery_source": "analysis_summary.json (R1342)"
+  },
+  "percentiles": [
+    "p10",
+    "p15",
+    "p20",
+    "p25",
+    "p30"
+  ],
+  "thresholds_mm": {
+    "p10": 414.767739792812,
+    "p15": 518.2405254411109,
+    "p20": 545.3928530846114,
+    "p25": 567.5758148004979,
+    "p30": 575.413693802445
+  },
+  "dry_years_by_percentile": {
+    "p10": [
+      2012
+    ],
+    "p15": [
+      2012,
+      2013
+    ],
+    "p20": [
+      2010,
+      2012,
+      2013
+    ],
+    "p25": [
+      2010,
+      2012,
+      2013,
+      2014,
+      2015
+    ],
+    "p30": [
+      2010,
+      2012,
+      2013,
+      2014,
+      2015,
+      2017
+    ]
+  },
+  "recovery_counts_by_percentile": {
+    "p10": {
+      "observed": 0,
+      "not_observed": 1,
+      "unknown": 0
+    },
+    "p15": {
+      "observed": 1,
+      "not_observed": 1,
+      "unknown": 0
+    },
+    "p20": {
+      "observed": 2,
+      "not_observed": 1,
+      "unknown": 0
+    },
+    "p25": {
+      "observed": 2,
+      "not_observed": 1,
+      "unknown": 2
+    },
+    "p30": {
+      "observed": 2,
+      "not_observed": 1,
+      "unknown": 3
+    }
+  },
+  "interpretation": "descriptive_sensitivity_only",
+  "causal_claim": false,
+  "externally_validated": false,
+  "hashes": {
+    "chirps_inputs_sha256": "30d90988ef13d961ae603830df3d695ae4221aaf2c155588a0504ef89b5f1ce4",
+    "summary_sha256": "7be431af52f801aa71b8954fc423223a08d537a812b60a429bc3a12c1f845fd1",
+    "script_sha256": "6739c992a00a63ae9729e290860d8591a5a0a637462d6a691787c921e6a2a661"
+  },
+  "limitations": [
+    "A mudança de limiar altera o conjunto de anos rotulados como secos; nenhum mecanismo é inferido.",
+    "As contagens de recuperação seguem a regra observacional de R1342: NDVI do ano seguinte maior que o do ano seco.",
+    "Percentis alternativos são cenários descritivos, não tests de hipótese nem validação externa."
+  ]
+}

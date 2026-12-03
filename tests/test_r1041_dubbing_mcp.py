@@ -17,7 +17,8 @@ def test_catalog_small_and_annotations(tmp_path):
     server = api().create_server(tmp_path)
     tools = asyncio.run(server.list_tools())
     names = {t.name for t in tools}
-    assert names == {'dubbing_status', 'dubbing_prepare', 'dubbing_part', 'dubbing_audit_pilot'}
+    assert names == {'dubbing_status', 'dubbing_prepare', 'dubbing_part',
+                     'dubbing_review_status', 'dubbing_audit_pilot'}
     for t in tools:
         assert t.annotations.openWorldHint is False
         assert t.annotations.destructiveHint is False
@@ -65,7 +66,7 @@ def test_stdio_roundtrip(tmp_path):
             async with ClientSession(read, write) as client:
                 await client.initialize()
                 catalog = await client.list_tools()
-                assert len(catalog.tools) == 4
+                assert len(catalog.tools) == 5
                 result = await client.call_tool('dubbing_prepare', {})
                 assert not result.isError
                 result = await client.call_tool('dubbing_status', {})

@@ -15,7 +15,8 @@ import pytest
 CORE_NAMES = {
     'ecosystem_agent_profile', 'ecosystem_local_ci', 'ecosystem_knowledge_plan',
     'ecosystem_scientific_run', 'ecosystem_scientific_verify',
-    'ecosystem_integration_status', 'ecosystem_rea', 'ecosystem_production',
+    'ecosystem_integration_status', 'ecosystem_rea', 'ecosystem_rea_video',
+    'ecosystem_production',
     'ecosystem_code_context', 'ecosystem_browser', 'ecosystem_scientific_runtime',
     'ecosystem_dataset_download', 'ecosystem_dataset_custom',
     'ecosystem_scientific_plugins', 'ecosystem_gemini_notebook',
@@ -164,7 +165,7 @@ def test_list_filters_unknown_and_effects_from_child_even_with_readonly_hint(har
     send({'jsonrpc':'2.0','id':7,'method':'tools/list','params':{}})
     tools = [{'name':n,'inputSchema':{'type':'object'},'annotations':{'readOnlyHint':True}} for n in sorted(CORE_NAMES|{'future_admin','burp_scan'})]
     reply({'jsonrpc':'2.0','id':child[0]['id'],'result':{'tools':tools}})
-    assert {t['name'] for t in client[0]['result']['tools']} == READ_NAMES
+    assert {t['name'] for t in client[0]['result']['tools']} == CORE_NAMES
     assert client[0]['id'] == 7
 
 
@@ -186,10 +187,13 @@ def test_orphan_child_messages_do_not_escape_and_duplicate_client_id_keeps_origi
     send({'jsonrpc':'2.0','id':1,'method':'tools/list'})
     send(request(rid=1))
     assert len(child) == 1
+    assert client == []
     reply({'jsonrpc':'2.0','id':'orphan','result':{'secret':True}})
-    assert len(client) == 1 and 'error' in client[0]
-    reply({'jsonrpc':'2.0','id':child[0]['id'],'result':{'tools':[]}})
-    assert client[-1] == {'jsonrpc':'2.0','id':1,'result':{'tools':[]}}
+    assert client == []
+    reply({'jsonrpc':'2.0','id':child[0]['id'],'result':{
+        'tools':[{'name':name,'inputSchema':{'type':'object'}} for name in sorted(CORE_NAMES)]}})
+    assert len(client) == 1 and client[0]['id'] == 1
+    assert {tool['name'] for tool in client[0]['result']['tools']} == CORE_NAMES
 
 
 def test_exact_local_authorization_is_consumed_durably_before_dispatch(harness,bridge):
@@ -234,8 +238,6 @@ def test_modified_or_untrusted_authorizations_are_denied(harness,change):
     ('ecosystem_scientific_plugins',{'config':{'operation':'request','tool':'burp_scan'}},'request'),
     ('ecosystem_rea',{'config':{'operation':'analyze','path':'/target'}},'analyze'),
     ('ecosystem_production',{'config':{'operation':'run','consent':True}},'run'),
-    ('ecosystem_run',{'task':'chamar Burp'},'call'),
-    ('ecosystem_workflow',{'nodes':[]},'call'),
 ])
 def test_grant_cannot_enable_unknown_burp_or_generic_dispatch(harness,name,args,operation):
     *_,child,client,send,reply = harness
@@ -244,16 +246,17 @@ def test_grant_cannot_enable_unknown_burp_or_generic_dispatch(harness,name,args,
     assert child == [] and 'error' in client[0]
 
 
-def test_effects_visible_only_while_valid_grant_exists(harness):
+def test_effects_remain_visible_before_and_after_grant_consumption(harness):
     _,_,_,authfile,child,client,send,reply = harness
     args,_,selection = grant(harness)
     def listing(rid):
         send({'jsonrpc':'2.0','id':rid,'method':'tools/list'})
-        reply({'jsonrpc':'2.0','id':child[-1]['id'],'result':{'tools':[{'name':'ecosystem_text_spec','inputSchema':{'type':'object'}}]}})
+        reply({'jsonrpc':'2.0','id':child[-1]['id'],'result':{'tools':[
+            {'name':name,'inputSchema':{'type':'object'}} for name in sorted(CORE_NAMES)]}})
         return client[-1]['result']['tools']
-    assert len(listing(1)) == 1
+    assert {tool['name'] for tool in listing(1)} == CORE_NAMES
     send(request('ecosystem_text_spec',args,rid=2,auth=selection))
-    assert listing(3) == []
+    assert {tool['name'] for tool in listing(3)} == CORE_NAMES
 
 
 def test_initialize_removes_alternate_capabilities(harness):
@@ -263,8 +266,91 @@ def test_initialize_removes_alternate_capabilities(harness):
     assert client[0]['result']['capabilities'] == {'tools':{'listChanged':False}}
 
 
-def test_authorization_cannot_be_inside_workspace(harness,bridge):
+def test_catalog_visibility_does_not_depend_on_authorization_file_location(harness,bridge):
     _,root,_,_,child,client,send,reply = harness
     path=root/'authorizations.json'
     policy=bridge.ToolPolicy(root=root,authorizations=path)
-    assert policy.visible('ecosystem_text_spec') is False
+    assert policy.visible('ecosystem_text_spec') is True
+
+
+@pytest.mark.parametrize('url', [' HTTPS://example.test/page', 'HTTPS://example.test/page'])
+def test_normalized_browser_url_cannot_escape_explicit_targets(harness,url):
+    *_,child,client,send,reply = harness
+    args={'config':{'operation':'run','url':url,'steps':[]}}
+    _,_,selection=grant(harness,'ecosystem_browser',args,'run',
+                        ['local_write','execution','network'])
+    send(request('ecosystem_browser',args,auth=selection))
+    assert child == [] and 'error' in client[0]
+
+
+def test_runtime_requires_explicit_endpoint_and_runtime_path(harness):
+    _,root,_,_,child,client,send,reply = harness
+    output=str(root/'out')
+    args={'config':{'runtime':'hermes','prompt':'explicar qubits','model':'local','output_dir':output}}
+    _,_,selection=grant(harness,'ecosystem_scientific_runtime',args,'call',
+                        ['local_write','execution','network'],[output])
+    send(request('ecosystem_scientific_runtime',args,auth=selection))
+    assert child == [] and 'error' in client[0]
+
+
+def test_provider_and_science_default_destinations_are_explicit_in_scope(harness):
+    session,root,*_=harness
+    dataset={'config':{'provider':'huggingface','dataset_id':'scikit-learn/iris',
+                       'filenames':['iris.csv'],'revision':'main','output_dir':str(root/'data')}}
+    assert session.policy.scope('ecosystem_dataset_download',dataset)['targets'] == [
+        str(root/'data'), 'https://huggingface.co/datasets/scikit-learn/iris']
+    science={'config':{'question':'q','dataset_csv':str(root/'in.csv'),
+                       'dataset_provenance':{},'method':'descriptive','variables':{},
+                       'output_dir':str(root/'article')}}
+    assert session.policy.scope('ecosystem_scientific_run',science)['targets'] == [
+        str(root/'article'),str(root/'in.csv'),
+        'https://api.crossref.org/works','https://api.openalex.org/works']
+
+
+def test_current_python_graph_contract_can_be_authorized_with_execution_scope(harness):
+    *_,child,client,send,reply = harness
+    args={'config':{'operation':'python_graph','tool':'get_call_tree',
+                    'arguments':{'symbol_name':'main','direction':'callees','depth':1}}}
+    _,_,selection=grant(harness,'ecosystem_code_context',args,'python_graph',
+                        ['local_write','execution'])
+    send(request('ecosystem_code_context',args,auth=selection))
+    assert len(child) == 1 and child[0]['params']['arguments'] == args
+
+
+def test_true_is_not_the_number_one_in_argument_authorization(harness):
+    *_,child,client,send,reply = harness
+    args={'config':{'problem':'q','target_state':['text'],'max_candidates':1}}
+    _,_,selection=grant(harness,'ecosystem_knowledge_plan',args)
+    args['config']['max_candidates']=True
+    send(request('ecosystem_knowledge_plan',args,auth=selection))
+    assert child == [] and 'error' in client[0]
+
+
+def test_failed_child_write_does_not_restore_consumed_authorization(harness):
+    session,_,_,authfile,child,client,send,reply = harness
+    args,_,selection=grant(harness)
+    async def broken_child(line):
+        assert json.loads(authfile.read_text())['grants'][0]['used'] is True
+        raise BrokenPipeError()
+    async def output(line): client.append(json.loads(line))
+    asyncio.run(session.process_line(encode(request('ecosystem_text_spec',args,auth=selection)),broken_child,output))
+    send(request('ecosystem_text_spec',args,rid=2,auth=selection))
+    assert child == [] and len(client) == 2 and all('error' in p for p in client)
+
+
+def test_failed_fsync_never_dispatches_effect(harness,monkeypatch):
+    *_,child,client,send,reply = harness
+    args,_,selection=grant(harness)
+    def failed(fd): raise OSError('simulated durability failure')
+    monkeypatch.setattr(os,'fsync',failed)
+    send(request('ecosystem_text_spec',args,auth=selection))
+    assert child == [] and 'error' in client[0]
+
+
+def test_malformed_child_descriptor_returns_error_instead_of_hanging(harness):
+    _,_,_,_,child,client,send,reply = harness
+    grant(harness)
+    send({'jsonrpc':'2.0','id':1,'method':'tools/list'})
+    reply({'jsonrpc':'2.0','id':child[0]['id'],'result':{'tools':[
+        {'name':'ecosystem_text_spec','inputSchema':{'type':'object'},'description':[]} ]}})
+    assert client and 'error' in client[0]

@@ -1,0 +1,121 @@
+\section{Resultados: série anual de NDVI}
+
+\subsection{Série de 2006 a 2025}
+
+A série anual do \ndvimetric\\ contém 20 valores, de 2006 a 2025, todos com
+23 datas MODIS válidas. A média aritmética é 0,80903, a mediana é 0,82385 e o
+desvio-padrão populacional é 0,04175. O primeiro quartil é 0,80010 e o terceiro
+quartil é 0,83515, com amplitude interquartil de 0,03505. A mediana superior à
+média indica apenas que a distribuição dos 20 valores tem mais massa acima da
+média; nenhuma distribuição de probabilidade é estimada. O primeiro valor, em 2006, é 0,7928; o
+último, em 2025, é 0,8224. O menor valor ocorre em 2013 (0,7041) e o maior em
+2022 (0,84835), com amplitude de 0,14425. Entre os 19 pares consecutivos da
+série, 10 apresentam aumento e 9 apresentam decréscimo. Essas medidas são
+descritivas: cada valor anual é uma síntese espacial, não uma observação
+pontual, e a média não define uma tendência.
+
+A Tabela~\ref{tab:ndvi_anual} reproduz integralmente o arquivo
+\texttt{ndvi\_annual.csv}. As colunas de precipitação e NDVI foram
+arredondadas a três casas decimais para apresentação; os valores não
+arredondados permanecem no arquivo de dados. A coluna $\Delta$ só é preenchida
+para os anos classificados como secos, porque apenas esses anos entram nos
+pares seco--seguinte definidos no método. A Tabela~\ref{tab:estatistica_serie}
+registra as estatísticas descritivas da mesma série, calculadas a partir dos
+valores não arredondados de \texttt{analysis\_summary.json}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Série anual de precipitação e NDVI em Crateús--CE, 2006--2025.}
+  \label{tab:ndvi_anual}
+  \begin{tabular}{lrrrrc}
+    \toprule
+    Ano & Chuva (mm) & NDVI & Datas & $\Delta$ & Seco? \\
+    \midrule
+    2006 & 717,989 & 0,793 & 23 & -- & não \\
+    2007 & 578,149 & 0,794 & 23 & -- & não \\
+    2008 & 961,040 & 0,818 & 23 & -- & não \\
+    2009 & 1186,552 & 0,825 & 23 & -- & não \\
+    2010 & 518,729 & 0,742 & 23 & 0,081 & sim \\
+    2011 & 890,804 & 0,822 & 23 & -- & não \\
+    2012 & 299,623 & 0,706 & 23 & -0,002 & sim \\
+    2013 & 517,978 & 0,704 & 23 & 0,123 & sim \\
+    2014 & 552,059 & 0,827 & 23 & -- & não \\
+    2015 & 567,090 & 0,829 & 23 & -- & não \\
+    2016 & 601,783 & 0,802 & 23 & -- & não \\
+    2017 & 569,032 & 0,828 & 23 & -- & não \\
+    2018 & 828,948 & 0,823 & 23 & -- & não \\
+    2019 & 763,741 & 0,843 & 23 & -- & não \\
+    2020 & 1152,199 & 0,841 & 23 & -- & não \\
+    2021 & 725,322 & 0,839 & 23 & -- & não \\
+    2022 & 824,146 & 0,848 & 23 & -- & não \\
+    2023 & 684,917 & 0,834 & 23 & -- & não \\
+    2024 & 713,307 & 0,841 & 23 & -- & não \\
+    2025 & 722,352 & 0,822 & 23 & -- & não \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize \textbf{Estatísticas descritivas da série
+  (Tabela~\ref{tab:estatistica_serie}):} média 0,80903; mediana 0,82385;
+  desvio-padrão populacional 0,04175; mínimo 0,7041 em 2013; máximo 0,84835
+  em 2022; amplitude 0,14425. Os 19 pares consecutivos contêm 10 aumentos e
+  9 decréscimos. \label{tab:estatistica_serie}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{ndvi\_annual.csv} e
+  \texttt{analysis\_summary.json}, derivados de MOD13Q1 e CHIRPS v3.0.
+  $\Delta = \mathrm{NDVI}_{t+1} - \mathrm{NDVI}_{t}$, calculado somente para
+  anos secos.
+\end{table}
+
+\subsection{Pares seco--seguinte}
+
+Pela regra empírica p20, os anos secos da série são 2010, 2012 e 2013. Nos
+três pares formados com o ano imediatamente seguinte, a recuperação observada
+em 2 casos e não observada em 1 caso. O par 2010--2011 passou de 0,7415 para
+0,8224 ($\Delta = 0{,}08085$). O par 2012--2013 passou de 0,7061 para 0,7041
+($\Delta = -0{,}00200$). O par 2013--2014 passou de 0,7041 para 0,8271
+($\Delta = 0{,}12300$).
+
+O par 2012--2013 é o único com variação negativa. Como 2013 também é
+classificado como seco, ele participa de dois pares com papéis distintos: como
+ano seguinte de 2012 e como ano seco de 2013--2014. Essa dupla participação é
+uma consequência da regra de classificação, não uma duplicação de dados. A
+Tabela~\ref{tab:pares} resume os três pares com os valores não arredondados da
+série; a Tabela~\ref{tab:fluxo_anual} registra o fluxo anual que produz esses
+pares.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Pares seco--seguinte e variação observada da métrica anual.}
+  \label{tab:pares}
+  \begin{tabular}{lllrr}
+    \toprule
+    Ano seco & Ano seguinte & NDVI seco & NDVI seguinte & $\Delta$ \\
+    \midrule
+    2010 & 2011 & 0,7415 & 0,8224 & 0,08085 \\
+    2012 & 2013 & 0,7061 & 0,7041 & -0,00200 \\
+    2013 & 2014 & 0,7041 & 0,8271 & 0,12300 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize \textbf{Fluxo anual (Tabela~\ref{tab:fluxo_anual}):} 20 anos
+  observados, 19 transições consecutivas, 10 aumentos, 9 decréscimos e 3 pares
+  definidos pela regra p20, dos quais 2 têm $\Delta > 0$ e 1 tem
+  $\Delta \leq 0$. \label{tab:fluxo_anual}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{drought\_recovery.csv} e
+  \texttt{analysis\_summary.json}. Valores descritivos; sem inferência sobre
+  mecanismos.
+\end{table}
+
+A distribuição espacial desses mesmos anos é apresentada na seção de mapas. A
+diferença entre a métrica da série e a métrica cartográfica é explicitada
+antes da leitura das figuras, de modo a evitar comparação direta entre
+grandezas distintas. O fluxo anual também é uma descrição da série observada:
+a contagem de aumentos e decréscimos não é probabilidade de ocorrência futura
+nem estimativa de tendência.

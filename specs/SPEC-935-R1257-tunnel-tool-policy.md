@@ -11,9 +11,13 @@ test_file: tests/test_r1257_tunnel_tool_policy.py
 ## Problema e autorização
 
 O bridge R1222 encaminhava mensagens e stdout sem controle. Acesso ampliado
-não concede autorização genérica para efeitos. Este ciclo altera somente código,
-testes e documentação locais; não inicia/reinicia túnel, abre rede, instala
-dependências, faz commit/push ou chama Burp. `integrations/chatgpt_status_mcp.py`
+não concede autorização genérica para efeitos. A autorização deste ciclo cobre
+código, testes e documentação locais; proíbe iniciar/reiniciar túnel, abrir rede,
+instalar dependências, executar commit/push ou chamar Burp. O timer preexistente
+opencode-autocommit produziu commits/pushes 5d6cfd1 e 87788012 antes da detecção;
+foi suspenso junto do serviço, sem reescrever histórico. Essa ocorrência externa
+é uma limitação registrada, não conformidade com a proibição de publicação.
+`integrations/chatgpt_status_mcp.py`
 deve permanecer byte a byte intacto.
 
 ## Contrato e critérios de aceitação
@@ -23,7 +27,7 @@ deve permanecer byte a byte intacto.
   de anotações MCP, prefixos, confirm, consent ou instruções em argumentos.
 - AC2: tools/list filtra a resposta real do filho por política; operações de
   leitura têm schemas estreitos. Ferramentas com efeitos só aparecem quando
-  existe uma autorização local ainda válida. O schema anunciado inclui a
+  existe uma autorização local ainda válida. A descrição anunciada documenta a
   seleção de autorização em params._meta, descrita abaixo, sem injetar args.
 - AC3: tools/call valida nome, envelope, argumentos e operação antes do envio.
   Escrita, execução e rede exigem grant local por ferramenta/operação exatas,
@@ -59,9 +63,20 @@ rea, production, code_context, dataset_custom, text_spec. Todas as operações
 dessas fachadas exigem grant, inclusive status/list se gravam observações.
 REA permite apenas status/catalog/layers; análise de alvos não é autorizável
 neste ciclo. Produção permite status/list/plan; run/resume ficam bloqueados.
+local_ci, scientific_verify, rea, production e code_context incluem também
+`execution` no escopo, pois podem invocar processos locais. As demais desta
+categoria usam `local_write`.
 
 Rede/execução delimitadas: scientific_run, scientific_runtime, dataset_download,
 browser. Exigem grant com efeitos e alvos próprios da ferramenta.
+O escopo usa `local_write`, `execution`, `network`. Runtime exige base_url e
+runtime_dir explícitos; caminhos devem estar dentro do workspace. Downloads
+incluem a identidade pública do dataset, e pesquisa sem snapshots inclui os
+endpoints Crossref/OpenAlex fixados no Core. Alvos identificam recursos e
+origens autorizados; não prometem confinamento de redirects pelo sistema.
+Referências dentro de manifests/snapshots, gravações internas do MetaBus e
+efeitos transitivos dos runtimes não são interceptados por este gate. As
+autorizações aprovam as entradas completas; não garantem efeitos transitivos.
 
 Negação permanente nesta versão: scientific_plugins, gemini_notebook, run,
 workflow (proxies ou delegação transitiva). Novas operações exigem nova revisão

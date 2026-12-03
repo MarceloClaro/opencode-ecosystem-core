@@ -144,6 +144,9 @@ class MarceloClaroOrchestrator:
         self.pipeline = TransformerPipeline(num_layers=pipeline_layers, grading_head=GradingHead())
         self.hierarchical_memory = HierarchicalMemory(metabus.memory)
         self._task_counter = 0  # positional encoding das tarefas
+        # R1416: sessão TUI associada à tarefa no momento da delegação, para
+        # o dossiê falado; nunca usada para decidir execução ou confiança.
+        self._task_origin_sessions: Dict[str, str] = {}
 
         # Escuta o Global Workspace
         metabus.subscribe("task.cfp", self._on_cfp, f"{self.id}:task.cfp")
@@ -155,6 +158,16 @@ class MarceloClaroOrchestrator:
         )
         metabus.subscribe("metacognition.failed", self._on_reflected,
                           f"{self.id}:metacognition.failed")
+
+        # Narração vocal discreta do Core (SPEC-935-R1395): assinatura opt-out
+        # do MetaBus que grava frases curtas em JSONL para o plugin de voz.
+        # Canal auxiliar: qualquer falha aqui jamais impede o orquestrador.
+        self._voice_narrator_handle = None
+        try:
+            from integrations.opencode_core_narrator import install_default_narrator
+            self._voice_narrator_handle = install_default_narrator(metabus)
+        except Exception:
+            self._voice_narrator_handle = None
 
         # Leituras leves e coordenação compartilham o mesmo primário. O catálogo
         # pode ser ativado depois sem substituir os callbacks registrados acima.
@@ -453,6 +466,19 @@ class MarceloClaroOrchestrator:
         return {**result, "observation_id": observation_id,
                 "confidence_promoted": False}
 
+    def _active_voice_session(self) -> Optional[str]:
+        """Sessão TUI visível registrada pelo plugin de voz (melhor esforço).
+
+        O arquivo é local e não autenticado: serve apenas para rotular a
+        narração didática, nunca para decidir execução ou confiança.
+        """
+        try:
+            from integrations.voice_session_link import read_active_session
+
+            return read_active_session()
+        except Exception:
+            return None
+
     def delegate(self, description: str, required_capabilities: Optional[List[str]] = None,
                  context: Optional[Dict[str, Any]] = None) -> str:
         """Posta uma tarefa no Blackboard e retorna o task_id."""
@@ -467,12 +493,17 @@ class MarceloClaroOrchestrator:
         if coding.intersection(required_capabilities or []):
             enriched_context["metacognitive_briefing"]["code_context"] = self._code_context_briefing(description)
 
-        metabus.publish("task.post", {
+        payload: Dict[str, Any] = {
             "task_id": task_id,
             "description": description,
             "required_capabilities": required_capabilities or [],
             "context": enriched_context,
-        }, source_agent=self.id)
+        }
+        origin_session = self._active_voice_session()
+        if origin_session:
+            payload["origin_session"] = origin_session
+            self._task_origin_sessions[task_id] = origin_session
+        metabus.publish("task.post", payload, source_agent=self.id)
 
         logger.info(f"[{self.id}] Tarefa delegada: {task_id} — {description}")
         return task_id
@@ -938,8 +969,65 @@ class MarceloClaroOrchestrator:
             cards = [blackboard.registry[a].to_dict() for a in eligible if a in blackboard.registry]
 
             self._task_counter += 1
-            ranking = self.attention_router.route(description, required, cards,
-                                                  positional_index=self._task_counter)
+            routing_explanation = None
+            explain_router = getattr(self.attention_router, "explain", None)
+            if callable(explain_router):
+                try:
+                    candidate_explanation = explain_router(description, required, cards)
+                except Exception as exc:
+                    logger.warning(
+                        "[%s] Auditoria metacognitiva de roteamento indisponível: %s",
+                        self.id,
+                        type(exc).__name__,
+                    )
+                else:
+                    if AttentionRouter.validate_explanation(candidate_explanation, eligible):
+                        routing_explanation = candidate_explanation
+
+            if routing_explanation is None:
+                ranking = self.attention_router.route(
+                    description,
+                    required,
+                    cards,
+                    positional_index=self._task_counter,
+                )
+            else:
+                ranking = [(agent_id, float(weight))
+                           for agent_id, weight in routing_explanation["ranking"]]
+
+            audit = (
+                routing_explanation.get("metacognitive_audit")
+                if routing_explanation is not None
+                else None
+            )
+            if isinstance(audit, dict) and audit.get("human_review_recommended") is True:
+                candidates = [
+                    {"agent_id": agent_id, "attention_weight": float(weight)}
+                    for agent_id, weight in ranking[:3]
+                ]
+                reason = "attention_routing_ambiguous_or_fragile"
+                task.status = "awaiting_supervision"
+                task.assigned_to = None
+                task.supervision_required = True
+                task.supervision_candidates = candidates
+                task.blocked_reason = reason
+                self.pending_cfps[task_id] = []
+                metabus.publish("task.supervision_required", {
+                    "task_id": task_id,
+                    "threshold": audit.get("margin_threshold"),
+                    "candidates": candidates,
+                    "reason": reason,
+                    "routing_audit": audit,
+                    "approval_status": "awaiting_human_supervision",
+                    "automatic_assignment": False,
+                }, source_agent=self.id)
+                logger.warning(
+                    "[%s] Tarefa %s retida: roteamento ambíguo ou sensível às cabeças",
+                    self.id,
+                    task_id,
+                )
+                return
+
             self.pending_cfps[task_id] = [agent_id for agent_id, _ in ranking]
             if not ranking:
                 logger.warning(f"[{self.id}] Nenhum agente passou pelos hard gates para {task_id}")
@@ -1060,6 +1148,24 @@ class MarceloClaroOrchestrator:
             "result": result,
             "sdd_verification": verification,
         }, source_agent=agent_id)
+        # R1416: dossiê estruturado para o fechamento falado; sem resultado,
+        # descrição ou erro. Falha do dossiê nunca impede a conclusão.
+        try:
+            from integrations.voice_session_link import build_dossier_payload
+
+            dossier = build_dossier_payload(
+                task_id,
+                agent_id,
+                success,
+                verification,
+                getattr(self, "_task_origin_sessions", {}).pop(task_id, None),
+                spec_id=spec_id,
+                artifacts=result.get("artifacts") if isinstance(result, dict) else None,
+            )
+            if dossier is not None:
+                metabus.publish("task.dossier", dossier, source_agent=agent_id)
+        except Exception as exc:
+            logger.debug("[%s] Dossiê falado indisponível para %s: %s", self.id, task_id, exc)
         self.results[task_id] = result
 
         # Trust Engine aprende com o outcome (OutcomeTracker + TrustScorer)
@@ -2623,6 +2729,58 @@ class MarceloClaroOrchestrator:
             "confidence_promoted": False,
             "externally_validated": False,
         }
+        return report
+
+    def rea_configure_action(self, config: Dict[str, Any]) -> Dict[str, Any]:
+        """R1426: grava configuração validada do operador para camadas REA.
+
+        Somente CLI do primário (não exposta pelo MCP); valores que não passam na
+        validação da camada são recusados sem gravação. Não prova licença nem
+        execução e não promove confiança.
+        """
+        from integrations.rea_layers import configure_operator_layers
+        if (not isinstance(config, dict) or config.get("operation") != "configure"
+                or set(config) - {"operation", "set", "unset"}
+                or not isinstance(config.get("set", {}), dict)
+                or not isinstance(config.get("unset", []), list)):
+            raise ValueError("Configuração REA inválida: use operation=configure com set/unset.")
+        report = configure_operator_layers(set_values=config.get("set") or {},
+                                           unset=config.get("unset") or [])
+        observation = {
+            "status": report.get("status"),
+            "method": "rea:configure",
+            "operation": "configure",
+            "names": sorted([*report.get("set", []), *report.get("unset", [])]),
+            "externally_validated": False,
+        }
+        report["metacognition"] = {
+            **self._record_knowledge_outcome("ecosystem.rea", "configure", observation),
+            "confidence_promoted": False,
+            "externally_validated": False,
+        }
+        return report
+
+    def rea_video_action(self, config: Dict[str, Any]) -> Dict[str, Any]:
+        """R1326: análise local de vídeo governada, sem instalação ou geração."""
+        import hashlib
+        import json
+        from integrations.rea_video_service import ReaVideoService
+        report = ReaVideoService().action(config)
+        operation = report.get("operation", "invalid_request")
+        observation = {
+            "operation": operation, "status": report["status"],
+            "success": report["success"], "executed": report["executed"],
+            "report_sha256": hashlib.sha256(json.dumps(
+                report, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest(),
+            "externally_validated": False,
+        }
+        try:
+            recorded = self._record_knowledge_outcome("ecosystem.rea-video", operation, observation)
+            report["metacognition"] = {**recorded, "confidence_promoted": False, "externally_validated": False}
+        except (OSError, RuntimeError, ValueError) as exc:
+            report["metacognition"] = {"status": "degraded", "persisted": False,
+                "error_type": type(exc).__name__, "confidence_promoted": False,
+                "externally_validated": False}
         return report
 
     def production_center_action(self, config: Dict[str, Any]) -> Dict[str, Any]:

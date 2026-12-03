@@ -103,8 +103,8 @@ def test_modelo_declarado_no_cartao_permanece_autoritativo():
     assert config["agent"]["kdp-orchestrator-phd"]["model"] == "opencode/deepseek-v4-pro"
 
 
-def test_primario_recebe_cadeia_ollama_cloud_openai_opencode_go():
-    """R1019: decisão do operador para o primário.
+def test_primario_recebe_cadeia_ollama_cloud_openai_big_pickle():
+    """R1019/R1378: cabeça primária preservada e fallback regional substituído.
 
     A regra anterior preservava o modelo global no primário; R1019 a substitui
     por uma cadeia explícita Ollama Cloud → OpenAI → OpenCode Go. Os agentes
@@ -117,6 +117,6 @@ def test_primario_recebe_cadeia_ollama_cloud_openai_opencode_go():
     assert primary["model"] == "ollama-cloud/deepseek-v4.1-flash"
     assert primary["options"]["model_fallbacks"][:2] == [
         "openai/gpt-6.1-sol",
-        "opencode-go/deepseek-v4.1-flash",
+        "opencode/big-pickle",
     ]
     assert config["model"] == "ollama-local/llama3.2"

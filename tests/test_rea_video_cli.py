@@ -66,7 +66,7 @@ def _roots(tmp_path: Path) -> list[Path]:
 def test_status_finds_fake_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake = _fake_cli(tmp_path)
     monkeypatch.setenv("REA_VIDEO_BIN", str(fake))
-    result = status()
+    result = status(run_help=True)
     assert result["available"] is True
     assert Path(result["path"]) == fake
     assert result["help_exit_code"] == 0

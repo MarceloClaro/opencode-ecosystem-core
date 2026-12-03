@@ -1,0 +1,367 @@
+{
+  "spec_id": "SPEC-935-R1364",
+  "generated_by": "build_maps_r1359.py",
+  "generated_at": "2026-11-29",
+  "new_geospatial_downloads": false,
+  "externally_validated": false,
+  "input_map_manifest": "maps/maps_manifest.json",
+  "input_map_manifest_sha256": "83532daeb9eed1d15c1585d6b1514314c84239bd215633f1008b927615b4fa9d",
+  "source_rasters": {
+    "maps/ndvi_2010_seco.tif": "86eeeffe8e762b97439d466f806b659e68d35a841c412beea9065c0052fe9d98",
+    "maps/ndvi_2011_seguinte.tif": "138eff0e861fe1e604774c4f200cdcf9337e22a75c7c28e1cb3cc84928c41833",
+    "maps/ndvi_2012_seco.tif": "9e665f5029007a3378545641df148024537bcd0bdd850485a53d6210087967b5",
+    "maps/ndvi_2013_seguinte.tif": "4261d6d6b479330a87f623b19e85f7f021b064eafb50bbfa57348cee0e9168ec",
+    "maps/ndvi_2013_seco.tif": "4261d6d6b479330a87f623b19e85f7f021b064eafb50bbfa57348cee0e9168ec",
+    "maps/ndvi_2014_seguinte.tif": "0d8f112480f5cea1332783a05333c4b4908e9fdd587167a377df32f2526eea40"
+  },
+  "maps": [
+    {
+      "id": "pair_2010_2011",
+      "path": "figures/mapa_par_2010_2011_r1359.svg",
+      "sha256": "f8117bdc7fe3d7f58c61d0561ac6a0b5a5c9738c24a0b28558444f517c9416be",
+      "width_px": 2400,
+      "height_px": 1780,
+      "year": 2010,
+      "following_year": 2011,
+      "title": "NDVI em Crateús–CE: 2010 e 2011",
+      "role": "par descritivo seco→seguinte, sem inferência causal",
+      "legend": {
+        "units": "NDVI adimensional",
+        "classes": [
+          {
+            "interval": "[-1, 0)",
+            "color": "#6b7f99"
+          },
+          {
+            "interval": "[0, 0.2)",
+            "color": "#b99a63"
+          },
+          {
+            "interval": "[0.2, 0.4)",
+            "color": "#d9c45b"
+          },
+          {
+            "interval": "[0.4, 0.6)",
+            "color": "#8fbf63"
+          },
+          {
+            "interval": "[0.6, 0.8)",
+            "color": "#3f8f4a"
+          },
+          {
+            "interval": "[0.8, 1]",
+            "color": "#1e5c34"
+          }
+        ],
+        "no_data": {
+          "label": "Sem dados",
+          "color": "#d9d9d9"
+        }
+      },
+      "source": "MODIS MOD13Q1 local; máximo anual por pixel das composições válidas (pixel_reliability 0/1); reamostragem por vizinho mais próximo para grade de 0,002°. A seleção dos anos usa precipitação anual CHIRPS ponderada pela área de interseção com a extensão projetada MODIS (R1362; p20 linear 560,790680 mm, linha de base 1991–2020), não os mapas em si. Agregação anual; não há co-registro pixel a pixel entre chuva e NDVI.",
+      "crs": "WGS 84 geográfico (EPSG:4326; grade de intercâmbio)",
+      "grid_resolution_degrees": 0.002,
+      "scale_bar": {
+        "distance_km": 5,
+        "method": "aproximada no centro da grade (~5,17° S) com passo da grade geográfica",
+        "independently_validated": false
+      },
+      "attribution": [
+        "Ujaval Gandhi",
+        "Spatial Thoughts",
+        "CC BY 4.0",
+        "Obra derivada, sem endosso."
+      ],
+      "panels": [
+        {
+          "path": "ndvi_2010_seco_panel.png",
+          "sha256": "38122c3889e5e619b24f6aae31d865b99fd8df982a636484cec7da121c493adf",
+          "width_px": 1350,
+          "height_px": 1350,
+          "source_raster": "maps/ndvi_2010_seco.tif",
+          "source_raster_sha256": "86eeeffe8e762b97439d466f806b659e68d35a841c412beea9065c0052fe9d98",
+          "source_world_file": "maps/ndvi_2010_seco.tfw",
+          "source_world_file_sha256": "fc326b504a2413b17c9442c7e6ad1b08c832f195586408c948207f36bdd986ae",
+          "ndvi_units": "adimensional",
+          "original_grid_shape": [
+            180,
+            181
+          ],
+          "display_upsampling": "nearest-neighbour 6x; no analytical resolution gain",
+          "display_grid_resolution_degrees": 0.002,
+          "map_extent": {
+            "west": -40.847,
+            "east": -40.485,
+            "south": -5.347,
+            "north": -4.987
+          }
+        },
+        {
+          "path": "ndvi_2011_seguinte_panel.png",
+          "sha256": "f44f20d11edabac94ee966af9e19738789ead7f63560cd0c80a5d307cc0612b9",
+          "width_px": 1350,
+          "height_px": 1350,
+          "source_raster": "maps/ndvi_2011_seguinte.tif",
+          "source_raster_sha256": "138eff0e861fe1e604774c4f200cdcf9337e22a75c7c28e1cb3cc84928c41833",
+          "source_world_file": "maps/ndvi_2011_seguinte.tfw",
+          "source_world_file_sha256": "fc326b504a2413b17c9442c7e6ad1b08c832f195586408c948207f36bdd986ae",
+          "ndvi_units": "adimensional",
+          "original_grid_shape": [
+            180,
+            181
+          ],
+          "display_upsampling": "nearest-neighbour 6x; no analytical resolution gain",
+          "display_grid_resolution_degrees": 0.002,
+          "map_extent": {
+            "west": -40.847,
+            "east": -40.485,
+            "south": -5.347,
+            "north": -4.987
+          }
+        }
+      ],
+      "spec_id": "SPEC-935-R1364"
+    },
+    {
+      "id": "pair_2012_2013",
+      "path": "figures/mapa_par_2012_2013_r1359.svg",
+      "sha256": "81c4290d75fac53fb65f6c6d88c11bb7356963c75024fdb6330a5dcf157b5093",
+      "width_px": 2400,
+      "height_px": 1780,
+      "year": 2012,
+      "following_year": 2013,
+      "title": "NDVI em Crateús–CE: 2012 e 2013",
+      "role": "par descritivo seco→seguinte, sem inferência causal",
+      "legend": {
+        "units": "NDVI adimensional",
+        "classes": [
+          {
+            "interval": "[-1, 0)",
+            "color": "#6b7f99"
+          },
+          {
+            "interval": "[0, 0.2)",
+            "color": "#b99a63"
+          },
+          {
+            "interval": "[0.2, 0.4)",
+            "color": "#d9c45b"
+          },
+          {
+            "interval": "[0.4, 0.6)",
+            "color": "#8fbf63"
+          },
+          {
+            "interval": "[0.6, 0.8)",
+            "color": "#3f8f4a"
+          },
+          {
+            "interval": "[0.8, 1]",
+            "color": "#1e5c34"
+          }
+        ],
+        "no_data": {
+          "label": "Sem dados",
+          "color": "#d9d9d9"
+        }
+      },
+      "source": "MODIS MOD13Q1 local; máximo anual por pixel das composições válidas (pixel_reliability 0/1); reamostragem por vizinho mais próximo para grade de 0,002°. A seleção dos anos usa precipitação anual CHIRPS ponderada pela área de interseção com a extensão projetada MODIS (R1362; p20 linear 560,790680 mm, linha de base 1991–2020), não os mapas em si. Agregação anual; não há co-registro pixel a pixel entre chuva e NDVI.",
+      "crs": "WGS 84 geográfico (EPSG:4326; grade de intercâmbio)",
+      "grid_resolution_degrees": 0.002,
+      "scale_bar": {
+        "distance_km": 5,
+        "method": "aproximada no centro da grade (~5,17° S) com passo da grade geográfica",
+        "independently_validated": false
+      },
+      "attribution": [
+        "Ujaval Gandhi",
+        "Spatial Thoughts",
+        "CC BY 4.0",
+        "Obra derivada, sem endosso."
+      ],
+      "panels": [
+        {
+          "path": "ndvi_2012_seco_panel.png",
+          "sha256": "69b180f90dd42a22403e226c51821e738a7c9506b9630c1092682600205d3ac9",
+          "width_px": 1350,
+          "height_px": 1350,
+          "source_raster": "maps/ndvi_2012_seco.tif",
+          "source_raster_sha256": "9e665f5029007a3378545641df148024537bcd0bdd850485a53d6210087967b5",
+          "source_world_file": "maps/ndvi_2012_seco.tfw",
+          "source_world_file_sha256": "fc326b504a2413b17c9442c7e6ad1b08c832f195586408c948207f36bdd986ae",
+          "ndvi_units": "adimensional",
+          "original_grid_shape": [
+            180,
+            181
+          ],
+          "display_upsampling": "nearest-neighbour 6x; no analytical resolution gain",
+          "display_grid_resolution_degrees": 0.002,
+          "map_extent": {
+            "west": -40.847,
+            "east": -40.485,
+            "south": -5.347,
+            "north": -4.987
+          }
+        },
+        {
+          "path": "ndvi_2013_seguinte_panel.png",
+          "sha256": "bf6a698bc34e283a763fa3171b61b4c59cc39b7c95ca75bbe87196204ee2913b",
+          "width_px": 1350,
+          "height_px": 1350,
+          "source_raster": "maps/ndvi_2013_seguinte.tif",
+          "source_raster_sha256": "4261d6d6b479330a87f623b19e85f7f021b064eafb50bbfa57348cee0e9168ec",
+          "source_world_file": "maps/ndvi_2013_seguinte.tfw",
+          "source_world_file_sha256": "fc326b504a2413b17c9442c7e6ad1b08c832f195586408c948207f36bdd986ae",
+          "ndvi_units": "adimensional",
+          "original_grid_shape": [
+            180,
+            181
+          ],
+          "display_upsampling": "nearest-neighbour 6x; no analytical resolution gain",
+          "display_grid_resolution_degrees": 0.002,
+          "map_extent": {
+            "west": -40.847,
+            "east": -40.485,
+            "south": -5.347,
+            "north": -4.987
+          }
+        }
+      ],
+      "spec_id": "SPEC-935-R1364"
+    },
+    {
+      "id": "pair_2013_2014",
+      "path": "figures/mapa_par_2013_2014_r1359.svg",
+      "sha256": "70b56ba237a56bc07a34b4a0ffde0a807671afd1e012dc5057b4d68e2d13c277",
+      "width_px": 2400,
+      "height_px": 1780,
+      "year": 2013,
+      "following_year": 2014,
+      "title": "NDVI em Crateús–CE: 2013 e 2014",
+      "role": "par descritivo seco→seguinte, sem inferência causal",
+      "legend": {
+        "units": "NDVI adimensional",
+        "classes": [
+          {
+            "interval": "[-1, 0)",
+            "color": "#6b7f99"
+          },
+          {
+            "interval": "[0, 0.2)",
+            "color": "#b99a63"
+          },
+          {
+            "interval": "[0.2, 0.4)",
+            "color": "#d9c45b"
+          },
+          {
+            "interval": "[0.4, 0.6)",
+            "color": "#8fbf63"
+          },
+          {
+            "interval": "[0.6, 0.8)",
+            "color": "#3f8f4a"
+          },
+          {
+            "interval": "[0.8, 1]",
+            "color": "#1e5c34"
+          }
+        ],
+        "no_data": {
+          "label": "Sem dados",
+          "color": "#d9d9d9"
+        }
+      },
+      "source": "MODIS MOD13Q1 local; máximo anual por pixel das composições válidas (pixel_reliability 0/1); reamostragem por vizinho mais próximo para grade de 0,002°. A seleção dos anos usa precipitação anual CHIRPS ponderada pela área de interseção com a extensão projetada MODIS (R1362; p20 linear 560,790680 mm, linha de base 1991–2020), não os mapas em si. Agregação anual; não há co-registro pixel a pixel entre chuva e NDVI.",
+      "crs": "WGS 84 geográfico (EPSG:4326; grade de intercâmbio)",
+      "grid_resolution_degrees": 0.002,
+      "scale_bar": {
+        "distance_km": 5,
+        "method": "aproximada no centro da grade (~5,17° S) com passo da grade geográfica",
+        "independently_validated": false
+      },
+      "attribution": [
+        "Ujaval Gandhi",
+        "Spatial Thoughts",
+        "CC BY 4.0",
+        "Obra derivada, sem endosso."
+      ],
+      "panels": [
+        {
+          "path": "ndvi_2013_seco_panel.png",
+          "sha256": "bf6a698bc34e283a763fa3171b61b4c59cc39b7c95ca75bbe87196204ee2913b",
+          "width_px": 1350,
+          "height_px": 1350,
+          "source_raster": "maps/ndvi_2013_seco.tif",
+          "source_raster_sha256": "4261d6d6b479330a87f623b19e85f7f021b064eafb50bbfa57348cee0e9168ec",
+          "source_world_file": "maps/ndvi_2013_seco.tfw",
+          "source_world_file_sha256": "fc326b504a2413b17c9442c7e6ad1b08c832f195586408c948207f36bdd986ae",
+          "ndvi_units": "adimensional",
+          "original_grid_shape": [
+            180,
+            181
+          ],
+          "display_upsampling": "nearest-neighbour 6x; no analytical resolution gain",
+          "display_grid_resolution_degrees": 0.002,
+          "map_extent": {
+            "west": -40.847,
+            "east": -40.485,
+            "south": -5.347,
+            "north": -4.987
+          }
+        },
+        {
+          "path": "ndvi_2014_seguinte_panel.png",
+          "sha256": "a4950d56f8fe01e0187f10ae322019084a6f9e2adac4ccee0732b78a5d7881a3",
+          "width_px": 1350,
+          "height_px": 1350,
+          "source_raster": "maps/ndvi_2014_seguinte.tif",
+          "source_raster_sha256": "0d8f112480f5cea1332783a05333c4b4908e9fdd587167a377df32f2526eea40",
+          "source_world_file": "maps/ndvi_2014_seguinte.tfw",
+          "source_world_file_sha256": "fc326b504a2413b17c9442c7e6ad1b08c832f195586408c948207f36bdd986ae",
+          "ndvi_units": "adimensional",
+          "original_grid_shape": [
+            180,
+            181
+          ],
+          "display_upsampling": "nearest-neighbour 6x; no analytical resolution gain",
+          "display_grid_resolution_degrees": 0.002,
+          "map_extent": {
+            "west": -40.847,
+            "east": -40.485,
+            "south": -5.347,
+            "north": -4.987
+          }
+        }
+      ],
+      "spec_id": "SPEC-935-R1364"
+    }
+  ],
+  "attribution": [
+    "Ujaval Gandhi",
+    "Spatial Thoughts",
+    "CC BY 4.0",
+    "Obra derivada, sem endosso."
+  ],
+  "limitations": [
+    "O aumento dos painéis é nearest-neighbour e não aumenta a resolução analítica.",
+    "Intervalos NDVI são simbologia de visualização, sem validação ecológica.",
+    "O mapa é uma janela local, não um mapa de limite municipal.",
+    "A barra de escala é aproximada no centro da grade; precisão geodésica não foi conferida independentemente.",
+    "A grade e o footprint não resolvem a discrepância espacial documentada em R1353."
+  ],
+  "created_at": "2026-11-29",
+  "source_revision": "R1359 map panels preserved unchanged; R1362 harmonized CHIRPS support selects the same three dry-year pairs",
+  "threshold_provenance": {
+    "audit": "../r1362/support_harmonization_audit_r1362.json",
+    "audit_sha256": "e02e6514a8c1e25edea114fe1dfdcede8e52d221f899562c7c41309e36417df4",
+    "quantile_method": "linear p20 over 1991-2020",
+    "p20_mm": 560.7906800060799,
+    "dry_years": [
+      2010,
+      2012,
+      2013
+    ],
+    "externally_validated": false
+  }
+}

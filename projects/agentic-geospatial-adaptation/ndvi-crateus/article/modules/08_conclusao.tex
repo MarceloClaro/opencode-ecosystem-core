@@ -1,0 +1,81 @@
+\section{Conclusão}
+
+Este artigo examinou a variação observada do NDVI anual máximo em Crateús--CE
+entre 2006 e 2025, com foco nos anos classificados como secos pelo limite
+empírico p20 de precipitação anual do CHIRPS. O serviço MODIS foi consultado
+para uma extensão nominal de 40\,km $\times$ 40\,km, mas os arquivos locais
+contêm 161 $\times$ 161 pixels, equivalentes a 37,297\,km por lado no plano
+sinusoidal. A série contém 20 valores anuais, com média de 0,80903; o primeiro
+valor é 0,7928 e o último é 0,8224. O limite de 545,39\,mm, derivado da linha
+de base de 1991--2020, selecionou os anos de 2010, 2012 e 2013.
+
+A resposta à pergunta de pesquisa é descritiva e tripartite. Nos três pares
+seco--seguinte, a recuperação observada em 2 casos e não observada em 1 caso:
+2010--2011 e 2013--2014 apresentaram NDVI maior no ano seguinte, enquanto
+2012--2013 apresentou variação negativa pequena. Os seis mapas mostram que a
+janela é internamente heterogênea e que a distribuição espacial das classes não
+se resume ao valor anual único. A combinação da série e das figuras permite
+caracterizar a variação observada sem transformá-la em uma regra de
+comportamento da vegetação.
+
+O agrupamento não supervisionado acrescentou uma descrição espacial: nos três
+pares seco--seguinte, as classes muito baixo e baixo perderam área e as classes
+alto e muito alto ganharam área. A classe médio perdeu 84,307\,km$^2$ em
+2010--2011 e ganhou 282,760\,km$^2$ e 221,796\,km$^2$ nos dois pares
+seguintes. Essas diferenças quantificam mudança observada na distribuição dos
+rótulos e não estabelecem causalidade.
+
+A contagem por pixel permitiu distinguir persistência de mudança de rótulo. A
+área persistente foi de 232,529\,km$^2$ em 2010--2011, 615,856\,km$^2$ em
+2012--2013 e 354,456\,km$^2$ em 2013--2014. A ordem desses valores não acompanha
+a ordem das variações da métrica anual, o que confirma que a síntese anual e a
+matriz de transição respondem perguntas distintas. As maiores transições fora
+da diagonal foram de baixo para alto em 2010--2011 e de baixo para médio nos
+outros dois pares.
+
+A análise de sensibilidade mostrou que o conjunto de anos secos muda com o
+percentil adotado: de um ano em p10 para seis anos em p30. O percentil p20
+permanece a regra principal e produz duas recuperações observadas e uma não
+observada. Os cenários p10, p15, p25 e p30 são descrições da dependência do
+resultado em relação ao corte empírico; eles não são testes de hipótese, não
+substituem a regra adotada e não estabelecem causalidade.
+
+A sensibilidade espacial R1353 elevou o p20 de 545,393\,mm na janela legada
+para 559,516\,mm quando as células CHIRPS foram ponderadas pela interseção
+com o retângulo geográfico declarado; os anos classificados permaneceram
+2010, 2012 e 2013. Isso mostra estabilidade dos rótulos apenas entre as duas
+definições testadas, não equivalência dos suportes nem validação do corte. O
+retângulo de ponderação não é a pegada exata do subset MODIS; a discrepância
+entre a solicitação nominal e a dimensão efetivamente retornada deve ser
+resolvida antes da submissão.
+
+A auditoria numérica independente reproduziu áreas, somas, deltas e matrizes a
+partir dos mesmos rasters locais, com concordância exata após arredondamento a
+três casas decimais. A checagem em Lean 4 compilou doze teoremas sobre cálculos
+exatos, com recibo local de exit code zero e hashes do fonte e do log. Esses
+procedimentos aumentam a rastreabilidade aritmética do manuscrito; não
+constituem conferência externa, avaliação de qualidade científica ou endosso.
+
+As limitações são parte da conclusão. O desenho é observacional, com apenas
+três anos secos e uma única janela espacial; não estabelece causalidade e não
+atribui a recuperação observada à chuva. As métricas da série, dos mapas e do
+agrupamento são diferentes e não foram comparadas em pé de igualdade. Os
+limiares de classe são decisões locais, e o GeoTIFF depende de arquivo
+\texttt{.tfw} externo para declarar sua transformação. A dívida de
+arredondamento entre somas anuais é explicitada e não é interpretada como
+variação física de área. Não houve conferência independente dos resultados, e
+nenhuma afirmação de qualidade editorial é feita.
+
+A verificação sobre a edição vigente da norma ABNT para trabalhos acadêmicos
+permaneceu inconclusiva: não se afirma conformidade com uma revisão ABNT 2026
+nem qualquer certificação normativa externa. A formatação adotada segue a
+implementação \textsf{abntex2} já auditada neste projeto.
+
+Como próximos passos, recomenda-se ampliar o período e a área, comparar métricas
+alternativas sobre os mesmos anos secos, estender a sensibilidade a outras
+janelas e incluir variáveis de solo e uso da terra. Tais extensões permitiriam
+avaliar se o padrão aqui descrito se mantém em outras condições, sem alterar o
+que foi efetivamente observado. A autoria de pessoas físicas ainda será
+definida pelo usuário; a geração assistida e o uso de ferramentas de IA são
+declarados explicitamente, e a atribuição da base original é preservada
+conforme a licença CC BY 4.0.

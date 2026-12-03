@@ -1,0 +1,295 @@
+\section{Resultados: precipitação e agrupamento NDVI}
+
+\subsection{Limiar e distribuição}
+
+A linha de base de 1991--2020 forneceu o vigésimo percentil de 545,392853\,mm,
+apresentado no texto como 545,39\,mm. Esse valor é o limite operacional
+adotado neste estudo: anos com precipitação anual inferior ao limite entram no
+grupo dos anos secos. A regra foi aplicada de forma idêntica a todos os anos da
+série de 2006 a 2025, sem ajustes posteriores.
+
+Na série analisada, os anos abaixo do limite são 2010 (518,729\,mm), 2012
+(299,623\,mm) e 2013 (517,978\,mm). O menor valor anual ocorreu em 2012, e o
+maior em 2009 (1186,552\,mm), seguido por 2020 (1152,199\,mm). Outros anos
+ficaram relativamente próximos ao limite sem o cruzá-lo, como 2007
+(578,149\,mm), 2014 (552,059\,mm), 2015 (567,090\,mm) e 2017 (569,032\,mm).
+Esses valores mostram que a classificação depende da posição exata do limite
+empírico e que pequenas diferenças anuais podem alterar o grupo definido como
+seco.
+
+A Tabela~\ref{tab:sensibilidade_limiar} torna explícita essa dependência ao
+recalcular o limite para cinco percentis da mesma linha de base. O percentil
+p20 permanece a regra principal; os demais são cenários descritivos. O número
+de anos classificados como secos passa de 1 em p10 para 6 em p30, e as
+  contagens de pares com $\Delta>0$ passam de 0 para 2. Nenhum desses cenários
+é interpretado como conferência da regra adotada nem como evidência de
+mecanismo.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Sensibilidade descritiva do limiar de ano seco a percentis da linha de base.}
+  \label{tab:sensibilidade_limiar}
+  \begin{tabular}{@{}lrlccc@{}}
+    \toprule
+    Percentil & Limiar (mm) & Anos secos & $\Delta>0$ & $\Delta\leq0$ & Desc. \\
+    \midrule
+    p10 & 414,768 & 2012 & 0 & 1 & 0 \\
+    p15 & 518,241 & 2012, 2013 & 1 & 1 & 0 \\
+    p20 & 545,393 & 2010, 2012, 2013 & 2 & 1 & 0 \\
+    p25 & 567,576 & 2010, 2012, 2013, 2014, 2015 & 2 & 1 & 2 \\
+    p30 & 575,414 & 2010, 2012, 2013, 2014, 2015, 2017 & 2 & 1 & 3 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{sensitivity\_r1351.json}, derivado dos 35
+  arquivos CHIRPS locais e da série de NDVI de R1342. $\Delta>0$: aumento
+  observado da métrica; $\Delta\leq0$: variação não positiva; Desc.: ano
+  seguinte fora da série ou sem valor registrado.
+\end{table}
+
+Na sensibilidade espacial R1353, a média de 9 $\times$ 9 células produziu
+p20 = 545,393\,mm, enquanto a média ponderada pelas áreas de interseção com o
+retângulo geográfico declarado produziu p20 = 559,516\,mm, diferença de
+14,123\,mm. Os dois suportes selecionaram 2010, 2012 e 2013 como anos secos
+na série 2006--2025. Em 2014, a média ponderada foi 566,223\,mm, isto é,
+6,707\,mm acima do novo corte. A coincidência dos rótulos neste período não
+torna os limiares equivalentes nem valida a classificação; o retângulo de
+ponderação não é a pegada projetada exata do subset MODIS.
+
+\subsection{Leitura conjunta descritiva}
+
+A leitura conjunta das séries de precipitação e NDVI é apresentada sem
+inferência sobre mecanismos. Nos pares 2010--2011 e 2013--2014, ao ano seco
+seguiu-se um valor maior da métrica de NDVI; no par 2012--2013, o valor do ano
+seguinte foi ligeiramente menor. Esses três resultados compõem o conjunto
+  resumido como aumento observado da métrica em dois casos e variação não
+  positiva em um, definidos apenas pela direção da diferença numérica.
+
+A precipitação do ano seguinte aos pares também varia: 2011 registrou
+890,804\,mm e 2014 registrou 552,059\,mm, ambos acima do limite, enquanto
+2013, que é o ano seguinte de 2012, permaneceu abaixo do limite com
+517,978\,mm. A coincidência entre chuva maior e NDVI maior nesses dois pares é
+uma observação, não uma explicação: o desenho não controla outras variáveis e
+não estabelece causalidade. A interpretação desses pares é desenvolvida na
+seção de discussão, onde hipóteses alternativas são mantidas em aberto.
+
+A precisão e a representatividade do produto CHIRPS para o Nordeste brasileiro
+foram avaliadas em trabalho anterior \cite{soares2024}, e a construção do
+conjunto global de precipitação é descrita por \cite{funk2015}. Essas
+referências situam a fonte de dados; elas não constituem conferência
+independente dos resultados aqui apresentados.
+
+\subsection{Clusters exploratórios e áreas por classe}
+
+A Tabela~\ref{tab:areas_clusters} apresenta as áreas estimadas para os cinco
+clusters ordenados pelo centróide de NDVI, de 2010 a 2014. Padrões de NDVI no Nordeste
+brasileiro e relações com precipitação já foram descritos em
+\cite{barbosa2006ndvine,barbosa2016rainfallveg,schucknecht2013ndvine},
+enquanto séries temporais e estimativa de cobertura vegetal são discutidas em
+\cite{tao2020mpdindvi,cui2019coverunmix} e processos de degradação em
+\cite{vicenteserrano2015degradation}. Esses trabalhos situam a interpretação
+dos agrupamentos, sem validar as classes aqui obtidas.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+\caption{Área em km$^2$ por cluster KMeans ordenado pelo centróide de NDVI, em Crateús--CE, 2010--2014.}
+  \label{tab:areas_clusters}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Cluster (centróide crescente) & 2010 & 2011 & 2012 & 2013 & 2014 \\
+    \midrule
+    C1 (menor) & 180,635 & 18,461 & 521,460 & 269,772 & 34,131 \\
+    C2 & 583,657 & 101,265 & 754,686 & 553,444 & 208,595 \\
+    C3 & 461,355 & 377,048 & 105,075 & 387,835 & 609,631 \\
+    C4 & 154,876 & 529,080 & 8,908 & 154,823 & 464,307 \\
+    C5 (maior) & 10,518 & 365,188 & 0,912 & 25,169 & 74,379 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: cálculo local sobre MODIS MOD13Q1; recibo
+  \texttt{ml\_areas\_r1350.json}. As somas anuais são 1391,041, 1391,042,
+  1391,041, 1391,043 e 1391,043\,km$^2$, respectivamente.
+\end{table}
+
+As diferenças entre anos sucessivos não são interpretadas como ganho ou perda
+física de área: elas resultam da contagem de pixels rotulados e do
+arredondamento de cada classe a 0,001\,km$^2$. A soma das cinco classes em cada
+ano varia entre 1391,041 e 1391,043\,km$^2$, embora a malha e a área da célula
+sejam as mesmas. A auditoria numérica independente reproduz essas somas e
+registra a dívida de arredondamento associada.
+
+\subsection{Diferenças de área entre clusters}
+
+A Tabela~\ref{tab:delta_clusters} decompõe, para cada par seco--seguinte, a
+variação da área de cada cluster em km$^2$ e em pontos percentuais da área
+válida do ano seco. Os clusters C1 e C2 perdem área nos três pares; C4 e C5
+ganham área; C3 perde 84,307\,km$^2$ em 2010--2011 e ganha 282,760\,km$^2$ e
+221,796\,km$^2$ nos dois pares seguintes. Os rótulos referem-se aos grupos do
+KMeans, não a classes ecológicas ou conversões de cobertura.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+\caption{Variação da área dos clusters KMeans em km$^2$ e pontos percentuais por par seco--seguinte.}
+  \label{tab:delta_clusters}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Par & Cluster & $\Delta$ (km$^2$) & $\Delta$ (p.p.) \\
+    \midrule
+    2010--2011 & C1 & $-162{,}174$ & $-11{,}658$ \\
+    2010--2011 & C2 & $-482{,}392$ & $-34{,}678$ \\
+    2010--2011 & C3 & $-84{,}307$ & $-6{,}061$ \\
+    2010--2011 & C4 & $374{,}204$ & $26{,}901$ \\
+    2010--2011 & C5 & $354{,}670$ & $25{,}497$ \\
+    \midrule
+    2012--2013 & C1 & $-251{,}688$ & $-18{,}093$ \\
+    2012--2013 & C2 & $-201{,}242$ & $-14{,}467$ \\
+    2012--2013 & C3 & $282{,}760$ & $20{,}327$ \\
+    2012--2013 & C4 & $145{,}915$ & $10{,}490$ \\
+    2012--2013 & C5 & $24{,}257$ & $1{,}744$ \\
+    \midrule
+    2013--2014 & C1 & $-235{,}641$ & $-16{,}940$ \\
+    2013--2014 & C2 & $-344{,}849$ & $-24{,}791$ \\
+    2013--2014 & C3 & $221{,}796$ & $15{,}945$ \\
+    2013--2014 & C4 & $309{,}484$ & $22{,}248$ \\
+    2013--2014 & C5 & $49{,}210$ & $3{,}538$ \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Valores em
+  p.p. calculados sobre a soma anual arredondada do ano seco. A soma algébrica
+  dos deltas é 0,001, 0,002 e 0,000\,km$^2$ nos três pares, igual à diferença
+  entre as somas anuais já arredondadas.
+\end{table}
+
+A mudança observada não é uniforme entre clusters. No par 2010--2011, as
+perdas em C1 e C2 somam $-644{,}566$\,km$^2$, enquanto os ganhos em C4 e C5
+somam $728{,}874$\,km$^2$. No par 2012--2013, C3 ganha
+$282{,}760$\,km$^2$, enquanto C5 ganha $24{,}257$\,km$^2$. No par 2013--2014,
+C4 responde por $309{,}484$\,km$^2$ do aumento. Essas decomposições descrevem
+rótulos relativos do KMeans; não indicam conversão de cobertura pela
+precipitação.
+
+\subsection{Matrizes de transição por pixel}
+
+As matrizes de transição completam a leitura anterior porque registram o destino
+de cada área na classe de origem. A Tabela~\ref{tab:transicao_pixels} resume a
+área válida, a área persistente na mesma classe e a área que mudou de rótulo.
+As Tabelas~\ref{tab:matriz_2010_2011}, \ref{tab:matriz_2012_2013} e
+\ref{tab:matriz_2013_2014} apresentam as três matrizes $5 \times 5$, em que as
+linhas indicam a classe no ano seco e as colunas indicam a classe no ano
+seguinte.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Persistência de rótulo nos pares seco--seguinte, em km$^2$.}
+  \label{tab:transicao_pixels}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Par & Área válida & Persistência & Mudança & Persistência (\%) \\
+    \midrule
+    2010--2011 & 1391,041 & 232,529 & 1158,512 & 16,716 \\
+    2012--2013 & 1391,042 & 615,856 & 775,186 & 44,273 \\
+    2013--2014 & 1391,041 & 354,456 & 1036,585 & 25,481 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Persistência é a
+  soma da diagonal da matriz; mudança é a soma fora da diagonal. Percentuais
+  calculados sobre a área válida do ano seco.
+\end{table}
+
+A persistência é maior no par 2012--2013 (615,856\,km$^2$, 44,273\% da área
+válida) e menor no par 2010--2011 (232,529\,km$^2$, 16,716\%). Essa ordem não
+coincide com a ordem das variações da métrica anual: o par com menor
+persistência teve aumento da métrica anual, e o par com maior persistência teve
+queda marginal. O resultado reforça que a métrica anual e a distribuição por
+classes capturam aspectos distintos da mesma janela observada.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Matriz de transição 2010--2011, em km$^2$; linhas: 2010, colunas: 2011.}
+  \label{tab:matriz_2010_2011}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Origem / destino & C1 & C2 & C3 & C4 & C5 \\
+    \midrule
+    C1 & 17,226 & 41,053 & 63,700 & 46,205 & 12,450 \\
+    C2 & 1,234 & 52,055 & 202,477 & 223,889 & 104,002 \\
+    C3 & 0,000 & 7,942 & 94,450 & 197,057 & 161,906 \\
+    C4 & 0,000 & 0,215 & 16,207 & 60,212 & 78,243 \\
+    C5 & 0,000 & 0,000 & 0,215 & 1,717 & 8,586 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Soma das linhas
+  e das colunas 1391,041\,km$^2$.
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Matriz de transição 2012--2013, em km$^2$; linhas: 2012, colunas: 2013.}
+  \label{tab:matriz_2012_2013}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Origem / destino & C1 & C2 & C3 & C4 & C5 \\
+    \midrule
+    C1 & 241,384 & 221,152 & 52,377 & 6,386 & 0,161 \\
+    C2 & 26,403 & 321,290 & 284,262 & 108,617 & 14,114 \\
+    C3 & 1,181 & 10,411 & 49,318 & 35,580 & 8,586 \\
+    C4 & 0,590 & 0,483 & 1,771 & 3,810 & 2,254 \\
+    C5 & 0,215 & 0,107 & 0,107 & 0,429 & 0,054 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Soma das linhas
+  e das colunas 1391,042\,km$^2$.
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Matriz de transição 2013--2014, em km$^2$; linhas: 2013, colunas: 2014.}
+  \label{tab:matriz_2013_2014}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Origem / destino & C1 & C2 & C3 & C4 & C5 \\
+    \midrule
+    C1 & 29,462 & 96,596 & 116,452 & 26,188 & 1,073 \\
+    C2 & 3,918 & 82,268 & 274,226 & 174,678 & 18,353 \\
+    C3 & 0,698 & 23,612 & 160,243 & 173,176 & 30,106 \\
+    C4 & 0,054 & 5,581 & 52,162 & 77,331 & 19,695 \\
+    C5 & 0,000 & 0,537 & 6,547 & 12,933 & 5,152 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Soma das linhas
+  e das colunas 1391,041\,km$^2$.
+\end{table}
+
+A leitura das matrizes é estritamente descritiva. Em 2010--2011, a maior
+entrada fora da diagonal é 223,889\,km$^2$, de C2 para C4; em
+2012--2013, é 284,262\,km$^2$, de C2 para C3; em 2013--2014, é
+274,226\,km$^2$, também de C2 para C3. Esses fluxos correspondem a
+mudanças de rótulo entre limiares definidos a partir do agrupamento. Como o
+modelo não observa uso do solo, fenologia ou umidade, as matrizes não explicam
+as transições e não estabelecem causalidade.

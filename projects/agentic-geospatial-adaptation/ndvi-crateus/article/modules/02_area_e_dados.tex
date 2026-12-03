@@ -1,0 +1,57 @@
+\section{Materiais e métodos}
+
+\subsection{Área de estudo e dados}
+
+\subsection{Recorte espacial e temporal}
+
+A área de estudo é uma janela centrada em Crateús, Ceará, e não corresponde ao
+limite municipal. A solicitação ao serviço MODIS especificou 20\,km para cada
+lado do centro ($-5{,}1667^\circ$, $-40{,}6667^\circ$), isto é, uma extensão
+nominal de 40\,km $\times$ 40\,km. Os metadados dos arquivos locais indicam
+161 $\times$ 161 pixels com espaçamento de 231,656358264\,m; a extensão
+calculada da malha é 37,297\,km por lado no plano sinusoidal. Portanto, 40\,km
+designa a solicitação nominal, não a dimensão exata da malha retornada. Os
+limites geográficos usados na cartografia são $-40{,}8471^\circ$ a
+$-40{,}4863^\circ$ de longitude e $-5{,}3464^\circ$ a $-4{,}9870^\circ$ de
+latitude. Eles contêm os cantos transformados do subset, mas não são sua
+pegada projetada exata. A referência espacial adotada para saída é
+SIRGAS2000/WGS84 (EPSG:4326 para intercâmbio);
+o mosaico MODIS original está em projeção sinusoidal e foi convertido por
+transformação inversa documentada no processo R1344.
+
+O período de análise da vegetação vai de 2006 a 2025. A linha de base
+climatológica da precipitação vai de 1991 a 2020. Foram consideradas 460 datas
+MODIS válidas no recorte, com 23 composições válidas por ano analisado. O
+produto MOD13Q1 fornece NDVI de 250\,m em composições de 16 dias; o CHIRPS v3
+fornece precipitação anual em malha de $0{,}05^\circ$
+\cite{funk2015,huete2002}. As propriedades radiométricas do produto MOD13Q1 e
+de índices de vegetação correlatos são descritas em
+\cite{bhandari2011mod13q1,huete1994modisindices,huete1997vicomparison}, e a
+aplicação regional do CHIRPS no Nordeste brasileiro é documentada por
+\cite{paredestrepo2017chirpsne}. Essas fontes situam os produtos; não
+conferem independentemente os valores computados neste estudo.
+
+\subsection{Proveniência e atribuição}
+
+Os arquivos foram obtidos em 28 de novembro de 2026. As URLs, os hashes
+SHA-256, os tamanhos e os códigos HTTP de cada arquivo estão registrados em
+\texttt{source\_audit.json}, no diretório do projeto. A série anual e os
+mapas foram produzidos localmente a partir desses arquivos, sem download
+adicional nesta etapa. Os metadados bibliográficos das referências foram
+consultados na API REST do Crossref no mesmo dia e consolidados em
+\texttt{reference\_audit.json}.
+
+A base didática original foi elaborada por Ujaval Gandhi, no âmbito da
+Spatial Thoughts, sob licença CC BY 4.0. Este manuscrito é uma obra derivada
+dessa base, sem endosso. A atribuição é reproduzida literalmente:
+Ujaval Gandhi, Spatial Thoughts, CC BY 4.0, Obra derivada, sem endosso.
+A inclusão dessa atribuição não implica aprovação do trabalho pela fonte original.
+
+\subsection{Artefatos reutilizados}
+
+A análise reaproveita quatro conjuntos de artefatos já gerados: a série anual
+e o resumo estatístico do ciclo R1342, o recibo de proveniência das fontes, o
+manifesto dos mapas do ciclo R1344 e a tabela anual em \texttt{ndvi\_annual.csv}.
+Nenhum valor numérico foi digitado manualmente sem conferência contra esses
+arquivos. O manifesto cartográfico tem hash SHA-256
+\texttt{7388e2c3d8e11875cba22931a261640074220a60c6d0a971b114beb5e2e93f33}.

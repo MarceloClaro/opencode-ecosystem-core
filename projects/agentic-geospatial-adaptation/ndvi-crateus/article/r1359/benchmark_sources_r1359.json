@@ -1,0 +1,104 @@
+{
+  "spec_id": "SPEC-935-R1359",
+  "search_date": "2026-11-29",
+  "selection_method": "Curadoria dirigida por DOI a partir do inventário bibliográfico R1350 e de resolução direta de páginas DOI. Não é busca sistemática, ranking de artigos ou seleção por fator de impacto.",
+  "selection_scope": [
+    "NDVI e séries MODIS no Nordeste do Brasil",
+    "variabilidade de precipitação e dinâmica da vegetação em áreas semiáridas",
+    "descrição e avaliação do produto CHIRPS no Nordeste do Brasil"
+  ],
+  "sources": [
+    {
+      "title": "A 20-year study of NDVI variability over the Northeast Region of Brazil",
+      "authors": ["H. A. Barbosa", "A. R. Huete", "W. E. Baethgen"],
+      "year": 2006,
+      "journal": "Journal of Arid Environments",
+      "volume": "67(2)",
+      "pages": "288–307",
+      "doi": "10.1016/j.jaridenv.2006.02.022",
+      "verification_status": "verified",
+      "verification_url": "https://doi.org/10.1016/j.jaridenv.2006.02.022",
+      "verification_evidence": "Auditoria local literature_audit_r1350.json registra HTTP 200, DOI ativo e metadados bibliográficos; não implica leitura integral.",
+      "role_in_benchmark": "Referência regional para contextualizar séries temporais longas de NDVI no Nordeste. O título confirma escopo regional e duração, mas os métodos/resultados não foram avaliados integralmente nesta etapa.",
+      "journal_metrics": {"status": "not_verified", "reason": "Métrica oficial atual não consultada; não usada para ordenar nem avaliar qualidade do artigo."}
+    },
+    {
+      "title": "Assessing vegetation variability and trends in north-eastern Brazil using AVHRR and MODIS NDVI time series",
+      "authors": ["A. Schucknecht", "S. Erasmi", "I. Niemeyer", "J. Matschullat"],
+      "year": 2013,
+      "journal": "European Journal of Remote Sensing",
+      "volume": "46(1)",
+      "pages": "40–59",
+      "doi": "10.5721/eujrs20134603",
+      "verification_status": "verified",
+      "verification_url": "https://doi.org/10.5721/eujrs20134603",
+      "verification_evidence": "Auditoria local literature_audit_r1350.json registra HTTP 200, DOI ativo e metadados bibliográficos. A consulta Crossref separada nesta etapa teve HTTP 429/time-out; não implica leitura integral.",
+      "role_in_benchmark": "Referência regional de séries multissensor AVHRR/MODIS e tendências; útil como contraste de escala e desenho. Não sustenta originalidade local nem valida a série deste manuscrito.",
+      "journal_metrics": {"status": "not_verified", "reason": "Métrica oficial atual não consultada; não usada para ordenar nem avaliar qualidade do artigo."}
+    },
+    {
+      "title": "Influence of rainfall variability on the vegetation dynamics over Northeastern Brazil",
+      "authors": ["H. A. Barbosa", "T. V. Lakshmi Kumar"],
+      "year": 2016,
+      "journal": "Journal of Arid Environments",
+      "volume": "124",
+      "pages": "377–387",
+      "doi": "10.1016/j.jaridenv.2015.08.015",
+      "verification_status": "verified",
+      "verification_url": "https://doi.org/10.1016/j.jaridenv.2015.08.015",
+      "verification_evidence": "Página DOI resolveu e retornou metadados em 2026-11-29; auditoria local literature_audit_r1350.json registra HTTP 200 e DOI ativo. Não implica leitura integral.",
+      "role_in_benchmark": "Referência temática de variabilidade pluviométrica e dinâmica da vegetação em escala regional; exige que o manuscrito diferencie associação descritiva de mecanismo causal.",
+      "journal_metrics": {"status": "not_verified", "reason": "Métrica oficial atual não consultada; não usada para ordenar nem avaliar qualidade do artigo."}
+    },
+    {
+      "title": "Validating CHIRPS-based satellite precipitation estimates in Northeast Brazil",
+      "authors": ["F. J. Paredes-Trejo", "H. A. Barbosa", "T. V. Lakshmi Kumar"],
+      "year": 2017,
+      "journal": "Journal of Arid Environments",
+      "volume": "139",
+      "pages": "26–40",
+      "doi": "10.1016/j.jaridenv.2016.12.009",
+      "verification_status": "verified",
+      "verification_url": "https://doi.org/10.1016/j.jaridenv.2016.12.009",
+      "verification_evidence": "Página DOI resolveu e retornou metadados bibliográficos em 2026-11-29; o conteúdo integral não foi avaliado.",
+      "role_in_benchmark": "Referência importante para avaliação de CHIRPS no Nordeste. Destaca que estudos de desempenho regional não substituem validação do suporte local e que o manuscrito atual não realiza validação pluviométrica independente.",
+      "journal_metrics": {"status": "not_verified", "reason": "Métrica oficial atual não consultada; não usada para ordenar nem avaliar qualidade do artigo."}
+    },
+    {
+      "title": "Performance of the Climate Hazards Group InfraRed Precipitation with Station data (CHIRPS) Model in the Northeast Region of Brazil",
+      "authors": ["G. S. Soares", "E. M. da Silva", "V. de P. R. da Silva", "J. H. B. da C. Campos", "M. T. Silva"],
+      "year": 2024,
+      "journal": "Revista Brasileira de Geografia Física",
+      "volume": "17(6)",
+      "pages": "4396–4408",
+      "doi": "10.26848/rbgf.v17.6.p4396-4408",
+      "verification_status": "verified",
+      "verification_url": "https://doi.org/10.26848/rbgf.v17.6.p4396-4408",
+      "verification_evidence": "Página DOI resolveu e retornou metadados bibliográficos em 2026-11-29; o conteúdo integral não foi avaliado.",
+      "role_in_benchmark": "Referência recente de avaliação regional de CHIRPS no Nordeste; serve para situar a fonte, não para transferir automaticamente erro ou desempenho para a janela de Crateús.",
+      "journal_metrics": {"status": "not_verified", "reason": "Métrica oficial atual não consultada; não usada para ordenar nem avaliar qualidade do artigo."}
+    },
+    {
+      "title": "The climate hazards infrared precipitation with stations—a new environmental record for monitoring extremes",
+      "authors": ["C. Funk", "P. Peterson", "M. Landsfeld", "D. Pedreros", "J. Verdin", "S. Shukla", "G. Husak", "J. Rowland", "L. Harrison", "A. Hoell", "J. Michaelsen"],
+      "year": 2015,
+      "journal": "Scientific Data",
+      "volume": "2",
+      "doi": "10.1038/sdata.2015.66",
+      "verification_status": "verified",
+      "verification_url": "https://doi.org/10.1038/sdata.2015.66",
+      "verification_evidence": "Página DOI resolveu e retornou metadados bibliográficos em 2026-11-29; o inventário local literature_audit_r1350.json registra DOI ativo e HTTP 200.",
+      "role_in_benchmark": "Referência de descrição do produto CHIRPS e de sua proveniência; não substitui documentação da versão local nem verificação dos valores usados.",
+      "journal_metrics": {"status": "not_verified", "reason": "Métrica oficial atual não consultada; não usada para ordenar nem avaliar qualidade do artigo."}
+    }
+  ],
+  "search_attempts_and_limits": [
+    {"source": "websearch", "status": "blocked", "detail": "HTTP 402 nas consultas amplas; não houve busca sistemática"},
+    {"source": "Crossref REST", "status": "partial", "detail": "HTTP 429 e timeouts em algumas consultas; DOIs resolvidos diretamente quando possível"},
+    {"source": "instruções editoriais MDPI Remote Sensing", "status": "blocked", "detail": "HTTP 403; não se adotaram regras de submissão de periódico específico"},
+    {"source": "métricas de periódicos", "status": "not_verified", "detail": "Nenhum JCR/CiteScore oficial vigente foi consultado; não se afirma posição, pontuação ou classificação"}
+  ],
+  "externally_validated": false,
+  "systematic_review": false,
+  "journal_ranking_asserted": false
+}

@@ -24,6 +24,23 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
+def directory_sha256(path):
+    """Fingerprint every regular snapshot file; reject symlinks and empty roots."""
+    root = Path(path).absolute()
+    if not root.is_dir() or any(node.is_symlink() for node in (root, *root.parents)):
+        raise ValueError('local model directory must be a real, non-symlink directory')
+    entries = []
+    for item in sorted(root.rglob('*')):
+        if item.is_symlink():
+            raise ValueError('model snapshot symlink not allowed')
+        if item.is_file():
+            entries.append((item.relative_to(root).as_posix(), sha256_file(item)))
+    if not entries:
+        raise ValueError('empty model snapshot')
+    payload = json.dumps(entries, ensure_ascii=False, separators=(',', ':'))
+    return hashlib.sha256(payload.encode('utf-8')).hexdigest()
+
+
 def _number(value, label):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
         raise ValueError(f'{label}: finite number required')
@@ -90,7 +107,8 @@ def translate_units(units, translator, *, src_lang='tr', tgt_lang='pt', batch_si
 class M2M100Translator:
     """Local-only adapter; construction fails before importing if files absent."""
 
-    def __init__(self, model_dir, *, cpu_threads=4):
+    @staticmethod
+    def metadata_for_path(model_dir, *, cpu_threads=4):
         if type(cpu_threads) is not int or isinstance(cpu_threads, bool) or not 1 <= cpu_threads <= 8:
             raise ValueError('cpu_threads must be an integer in [1, 8]')
         path = Path(model_dir)
@@ -101,6 +119,26 @@ class M2M100Translator:
                 or not any((path / name).is_file() for name in weights)
                 or not any((path / name).is_file() for name in tokenizer)):
             raise ValueError('local model directory incomplete; explicit files required')
+        return {'name': MODEL_NAME, 'local_dir': str(path.resolve()),
+                'snapshot_sha256': directory_sha256(path),
+                'license': MODEL_LICENSE, 'device': 'cpu',
+                'cpu_threads': cpu_threads, 'network': False}
+
+    def __init__(self, model_dir, *, cpu_threads=4, expected_snapshot_sha256=None):
+        if type(cpu_threads) is not int or isinstance(cpu_threads, bool) or not 1 <= cpu_threads <= 8:
+            raise ValueError('cpu_threads must be an integer in [1, 8]')
+        path = Path(model_dir)
+        required = ['config.json', 'tokenizer_config.json']
+        weights = ['pytorch_model.bin', 'model.safetensors', 'pytorch_model.bin.index.json']
+        tokenizer = ['sentencepiece.bpe.model', 'vocab.json', 'tokenizer.json']
+        if (not path.is_dir() or not all((path / name).is_file() for name in required)
+                or not any((path / name).is_file() for name in weights)
+                or not any((path / name).is_file() for name in tokenizer)):
+            raise ValueError('local model directory incomplete; explicit files required')
+        metadata = self.metadata_for_path(path, cpu_threads=cpu_threads)
+        if (expected_snapshot_sha256 is not None
+                and metadata['snapshot_sha256'] != expected_snapshot_sha256):
+            raise ValueError('local model snapshot changed after preflight')
         try:
             import torch
             from transformers import M2M100ForConditionalGeneration, M2M100Tokenizer
@@ -114,6 +152,7 @@ class M2M100Translator:
         self._model = M2M100ForConditionalGeneration.from_pretrained(
             str(self._path), local_files_only=True)
         self._model.eval()
+        self._metadata = metadata
 
     def translate_batch(self, texts, src_lang='tr', tgt_lang='pt',
                         *, max_new_tokens=128, num_beams=1):
@@ -137,9 +176,7 @@ class M2M100Translator:
             generated, skip_special_tokens=True)]
 
     def metadata(self):
-        return {'name': MODEL_NAME, 'local_dir': str(self._path),
-                'license': MODEL_LICENSE, 'device': 'cpu',
-                'cpu_threads': self._cpu_threads, 'network': False}
+        return dict(self._metadata)
 
 
 def translate_asr(asr_path, translator, out, *, src_lang='tr', tgt_lang='pt',

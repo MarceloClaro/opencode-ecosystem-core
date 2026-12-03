@@ -68,6 +68,9 @@ class AttentionRouter:
     """
 
     _HEAD_NAMES = ("semantic", "capability", "confidence", "load")
+    # Limiar heurístico de margem entre utilidades. Não é uma probabilidade
+    # calibrada e serve somente para recomendar revisão humana.
+    METACOGNITIVE_REVIEW_MARGIN = 0.025
     HEAD_WEIGHTS = {
         "semantic": 0.30,
         "capability": 0.35,
@@ -290,6 +293,9 @@ class AttentionRouter:
                 "utility": {},
                 "weights": dict(self._head_weights),
                 "ranking": [],
+                "metacognitive_audit": self._metacognitive_audit(
+                    empty_heads, {}, []
+                ),
             }
 
         # O índice global de tarefas não pode alterar uma decisão idêntica.
@@ -316,6 +322,7 @@ class AttentionRouter:
             final_weights.items(),
             key=lambda item: (-item[1], item[0]),
         )
+        metacognitive_audit = self._metacognitive_audit(heads, utility, ranking)
         return {
             "eligible": [agent_id for agent_id, _ in ranking],
             "excluded": excluded,
@@ -323,7 +330,241 @@ class AttentionRouter:
             "utility": utility,
             "weights": dict(self._head_weights),
             "ranking": ranking,
+            "metacognitive_audit": metacognitive_audit,
         }
+
+    def _metacognitive_audit(
+        self,
+        heads: Dict[str, Dict[str, float]],
+        utility: Dict[str, float],
+        ranking: List[Tuple[str, float]],
+    ) -> Dict[str, Any]:
+        """Audita margem e sensibilidade leave-one-head-out sem retocar o ranking.
+
+        O resultado é um sinal heurístico para supervisão, não uma medida de
+        confiança calibrada. Cada contrafactual remove uma cabeça e renormaliza
+        as demais, preservando o mesmo conjunto de candidatos.
+        """
+
+        if not ranking:
+            return {
+                "schema_version": "r1276.v1",
+                "status": "no_eligible_candidate",
+                "primary_agent_id": None,
+                "runner_up_agent_id": None,
+                "utility_margin": None,
+                "margin_threshold": self.METACOGNITIVE_REVIEW_MARGIN,
+                "leave_one_head_out": {},
+                "winner_changed_under_ablation": False,
+                "reasons": ["no_eligible_candidate"],
+                "human_review_recommended": False,
+                "confidence_calibrated": False,
+                "confidence_promoted": False,
+                "verification": "local_attention_heuristic",
+            }
+
+        primary = ranking[0][0]
+        runner_up = ranking[1][0] if len(ranking) > 1 else None
+        margin = (
+            max(0.0, float(utility[primary]) - float(utility[runner_up]))
+            if runner_up is not None
+            else None
+        )
+        counterfactuals: Dict[str, Dict[str, Any]] = {}
+        winner_changed = False
+        agent_ids = list(utility)
+        for omitted_head in self._HEAD_NAMES:
+            remaining_weight = math.fsum(
+                self._head_weights[name]
+                for name in self._HEAD_NAMES
+                if name != omitted_head
+            )
+            if remaining_weight <= 0.0:
+                counterfactuals[omitted_head] = {
+                    "winner_agent_id": None,
+                    "winner_changed": False,
+                    "status": "not_computable",
+                }
+                continue
+            counterfactual_utility = {
+                agent_id: math.fsum(
+                    self._head_weights[name] * heads[name][agent_id]
+                    for name in self._HEAD_NAMES
+                    if name != omitted_head
+                ) / remaining_weight
+                for agent_id in agent_ids
+            }
+            counterfactual_ranking = sorted(
+                counterfactual_utility.items(),
+                key=lambda item: (-item[1], item[0]),
+            )
+            counterfactual_winner = counterfactual_ranking[0][0]
+            changed = counterfactual_winner != primary
+            winner_changed = winner_changed or changed
+            counterfactual_margin = (
+                max(
+                    0.0,
+                    counterfactual_utility[counterfactual_ranking[0][0]]
+                    - counterfactual_utility[counterfactual_ranking[1][0]],
+                )
+                if len(counterfactual_ranking) > 1
+                else None
+            )
+            counterfactuals[omitted_head] = {
+                "winner_agent_id": counterfactual_winner,
+                "winner_changed": changed,
+                "utility_margin": counterfactual_margin,
+            }
+
+        reasons: List[str] = []
+        if runner_up is not None and margin <= self.METACOGNITIVE_REVIEW_MARGIN:
+            reasons.append("top_two_margin_below_heuristic_threshold")
+        if winner_changed:
+            reasons.append("winner_changes_when_attention_head_is_removed")
+        review_recommended = bool(reasons)
+        if runner_up is None:
+            status = "single_candidate"
+        else:
+            status = "review_recommended" if review_recommended else "stable_candidate"
+
+        return {
+            "schema_version": "r1276.v1",
+            "status": status,
+            "primary_agent_id": primary,
+            "runner_up_agent_id": runner_up,
+            "utility_margin": margin,
+            "margin_threshold": self.METACOGNITIVE_REVIEW_MARGIN,
+            "leave_one_head_out": counterfactuals,
+            "winner_changed_under_ablation": winner_changed,
+            "reasons": reasons,
+            "human_review_recommended": review_recommended,
+            "confidence_calibrated": False,
+            "confidence_promoted": False,
+            "verification": "local_attention_heuristic",
+        }
+
+    @classmethod
+    def validate_explanation(
+        cls,
+        explanation: Any,
+        eligible_agent_ids: List[str],
+    ) -> bool:
+        """Valida o contrato de explicação antes de o orquestrador o usar.
+
+        Adaptadores antigos ou relatórios inconsistentes continuam no caminho
+        de ``route()``; somente o esquema R1276 completo pode acionar abstenção.
+        """
+
+        if not isinstance(explanation, dict):
+            return False
+        ranking = explanation.get("ranking")
+        audit = explanation.get("metacognitive_audit")
+        eligible = list(eligible_agent_ids)
+        if not isinstance(ranking, list) or not isinstance(audit, dict):
+            return False
+        if len(ranking) != len(eligible):
+            return False
+        if not all(
+            isinstance(item, (tuple, list))
+            and len(item) == 2
+            and isinstance(item[0], str)
+            and item[0] in eligible
+            and not isinstance(item[1], bool)
+            and isinstance(item[1], (int, float))
+            and math.isfinite(float(item[1]))
+            and 0.0 <= float(item[1]) <= 1.0
+            for item in ranking
+        ):
+            return False
+        ranked_ids = [item[0] for item in ranking]
+        if len(set(ranked_ids)) != len(eligible) or set(ranked_ids) != set(eligible):
+            return False
+        if ranking and not math.isclose(
+            math.fsum(float(item[1]) for item in ranking),
+            1.0,
+            rel_tol=0.0,
+            abs_tol=1e-6,
+        ):
+            return False
+
+        status = audit.get("status")
+        human_review = audit.get("human_review_recommended")
+        expected_status = (
+            "no_eligible_candidate" if not ranking
+            else "single_candidate" if len(ranking) == 1
+            else "review_recommended" if human_review is True
+            else "stable_candidate"
+        )
+        expected_primary = ranking[0][0] if ranking else None
+        expected_runner_up = ranking[1][0] if len(ranking) > 1 else None
+        reasons = audit.get("reasons")
+        margin = audit.get("utility_margin")
+        threshold = audit.get("margin_threshold")
+        leave_one_out = audit.get("leave_one_head_out")
+        winner_changed = audit.get("winner_changed_under_ablation")
+        margin_valid = (
+            margin is None
+            if len(ranking) < 2
+            else isinstance(margin, (int, float))
+            and not isinstance(margin, bool)
+            and math.isfinite(float(margin))
+            and 0.0 <= float(margin) <= 1.0
+        )
+        threshold_valid = (
+            isinstance(threshold, (int, float))
+            and not isinstance(threshold, bool)
+            and math.isfinite(float(threshold))
+            and 0.0 <= float(threshold) <= 1.0
+        )
+        reason_state_valid = (
+            (status == "review_recommended" and bool(reasons))
+            or (status == "stable_candidate" and not reasons)
+            or status in {"single_candidate", "no_eligible_candidate"}
+        ) if isinstance(status, str) else False
+
+        if not ranking:
+            counterfactuals_valid = isinstance(leave_one_out, dict) and not leave_one_out
+            observed_winner_changed = False
+        else:
+            counterfactuals_valid = (
+                isinstance(leave_one_out, dict)
+                and set(leave_one_out) == set(cls._HEAD_NAMES)
+                and all(
+                    isinstance(result, dict)
+                    and result.get("winner_agent_id") in eligible
+                    and type(result.get("winner_changed")) is bool
+                    for result in leave_one_out.values()
+                )
+            )
+            observed_winner_changed = (
+                any(result.get("winner_changed") is True for result in leave_one_out.values())
+                if isinstance(leave_one_out, dict)
+                else False
+            )
+
+        return (
+            audit.get("schema_version") == "r1276.v1"
+            and status == expected_status
+            and type(human_review) is bool
+            and human_review is (status == "review_recommended")
+            and audit.get("primary_agent_id") == expected_primary
+            and audit.get("runner_up_agent_id") == expected_runner_up
+            and isinstance(reasons, list)
+            and all(isinstance(reason, str) for reason in reasons)
+            and reason_state_valid
+            and type(winner_changed) is bool
+            and winner_changed is observed_winner_changed
+            and (
+                not winner_changed
+                or "winner_changes_when_attention_head_is_removed" in reasons
+            )
+            and counterfactuals_valid
+            and margin_valid
+            and threshold_valid
+            and audit.get("confidence_calibrated") is False
+            and audit.get("confidence_promoted") is False
+            and audit.get("verification") == "local_attention_heuristic"
+        )
 
     # ------------------------------------------------------------------
     # Atenção combinada

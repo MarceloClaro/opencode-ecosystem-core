@@ -1,0 +1,118 @@
+\section{Cartografia comparativa dos pares}
+
+\subsection{Métrica, suporte e legenda}
+
+As Figuras~\ref{fig:par_2010_2011}--\ref{fig:par_2013_2014} apresentam os
+três pares seco--seguinte. Cada painel representa o máximo por pixel das
+composições MOD13Q1 válidas no respectivo ano, com máscara
+\texttt{pixel\_reliability} igual a 0 ou 1. Essa métrica cartográfica não é a
+métrica da série anual (maior valor entre medianas espaciais) nem a mediana
+temporal usada no agrupamento KMeans. As três representações não devem ser
+comparadas como se fossem uma única variável.
+
+Para facilitar a comparação visual, os seis mapas usam os mesmos intervalos
+de cor: $[-1,0)$, $[0,0{,}2)$, $[0{,}2,0{,}4)$, $[0{,}4,0{,}6)$,
+$[0{,}6,0{,}8)$, $[0{,}8,1]$ e sem dados. As classes são exclusivamente
+intervalos de simbologia, definidos para este estudo; não são estados
+ecológicos validados, categorias de uso/cobertura ou os cinco rótulos do
+agrupamento KMeans. O mapa não identifica água, nuvem, solo, espécies ou
+condição agronômica. A simbologia preserva as cores do conjunto cartográfico
+R1344, mas substitui rótulos ecológicos não validados por intervalos numéricos.
+
+O raster de saída tem grade geográfica de $0{,}002^\circ$ e foi reamostrado
+por vizinho mais próximo a partir dos rasters locais R1344. As imagens PNG
+foram ampliadas por vizinho mais próximo para apresentação; esse aumento não
+acrescenta resolução analítica. As coordenadas são expressas como WGS 84
+geográfico (EPSG:4326 para intercâmbio), conforme a transformação local
+documentada no pipeline R1344, sem validação geodésica independente. A barra
+gráfica de 5\,km é aproximada no centro da grade (~$5{,}17^\circ$ S); não se
+apresenta escala numérica, pois a escala varia com a latitude e a projeção.
+
+\newcommand{\ndviclass}[2]{\fcolorbox[HTML]{000000}{#1}{\rule{0pt}{1.05ex}\rule{1.05ex}{0pt}}\,\scriptsize #2}
+\newcommand{\ndvilegend}{%
+  \begin{center}\footnotesize\textbf{Legenda comum — NDVI (adimensional)}\\[-1pt]
+  \begin{tabular}{@{}llll@{}}
+    \ndviclass{6b7f99}{$-1\leq x<0$} &
+    \ndviclass{b99a63}{$0\leq x<0{,}2$} &
+    \ndviclass{d9c45b}{$0{,}2\leq x<0{,}4$} &
+    \ndviclass{8fbf63}{$0{,}4\leq x<0{,}6$} \\
+    \ndviclass{3f8f4a}{$0{,}6\leq x<0{,}8$} &
+    \ndviclass{1e5c34}{$0{,}8\leq x\leq1$} &
+    \ndviclass{d9d9d9}{Sem dados} &
+  \end{tabular}\end{center}}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(a) 2010 — ano classificado como seco}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2010_seco_panel.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(b) 2011 — ano seguinte}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2011_seguinte_panel.png}
+  \end{minipage}
+  \ndvilegend
+  \caption{NDVI por pixel no par 2010--2011. Os anos secos foram selecionados
+  pela regra empírica CHIRPS p20; a comparação é descritiva, sem atribuição
+  causal à chuva. A barra gráfica de 5\,km é aproximada no centro da grade.}
+  \label{fig:par_2010_2011}
+  {\footnotesize Fonte: MODIS MOD13Q1 local, processamento R1344/R1359; máscara
+  por pixel reliability 0/1. A grade WGS 84 de $0{,}002^\circ$ é uma
+  reamostragem e a janela não representa o limite municipal. Atribuição da
+  base didática: Ujaval Gandhi; Spatial Thoughts; CC BY 4.0; obra derivada,
+  sem endosso. Classes cartográficas não são classes ecológicas validadas.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(a) 2012 — ano classificado como seco}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2012_seco_panel.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(b) 2013 — ano seguinte}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2013_seguinte_panel.png}
+  \end{minipage}
+  \ndvilegend
+  \caption{NDVI por pixel no par 2012--2013. A variação da métrica anual foi
+  $-0{,}00200$; o mapa não é uma validação ecológica nem uma medida de causa.}
+  \label{fig:par_2012_2013}
+  {\footnotesize Fonte: MODIS MOD13Q1 local, processamento R1344/R1359; máscara
+  por pixel reliability 0/1. A grade WGS 84 de $0{,}002^\circ$ é uma
+  reamostragem e a janela não representa o limite municipal. Atribuição da
+  base didática: Ujaval Gandhi; Spatial Thoughts; CC BY 4.0; obra derivada,
+  sem endosso. Classes cartográficas não são classes ecológicas validadas.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(a) 2013 — ano classificado como seco}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2013_seco_panel.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(b) 2014 — ano seguinte}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2014_seguinte_panel.png}
+  \end{minipage}
+  \ndvilegend
+  \caption{NDVI por pixel no par 2013--2014. O ano de 2013 também aparece
+  como ano seguinte no par anterior; é a mesma observação anual, reapresentada
+  com função temporal distinta.}
+  \label{fig:par_2013_2014}
+  {\footnotesize Fonte: MODIS MOD13Q1 local, processamento R1344/R1359; máscara
+  por pixel reliability 0/1. A grade WGS 84 de $0{,}002^\circ$ é uma
+  reamostragem e a janela não representa o limite municipal. Atribuição da
+  base didática: Ujaval Gandhi; Spatial Thoughts; CC BY 4.0; obra derivada,
+  sem endosso. Classes cartográficas não são classes ecológicas validadas.}
+\end{figure}
+
+Os mapas tornam visível a heterogeneidade espacial na janela de análise, mas
+não resolvem a discrepância de suporte espacial documentada em R1353: a
+solicitação MODIS nominal foi de $40\,\mathrm{km}\times40\,\mathrm{km}$,
+enquanto os metadados da matriz nativa retornada descrevem
+$161\times161$ pixels de $231{,}656\,\mathrm{m}$, cerca de $37{,}297\,\mathrm{km}$
+por lado no plano sinusoidal. O retângulo geográfico usado na saída e na
+sensibilidade CHIRPS não é a pegada projetada exata desse subset. A escolha do
+suporte operacional deve ser resolvida antes de uma submissão; as figuras não
+devem ser interpretadas como mapa municipal nem como comparação de áreas
+ecológicas.

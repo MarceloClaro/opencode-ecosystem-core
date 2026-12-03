@@ -121,10 +121,9 @@ def test_hopper_launcher_discovery_covers_documented_defaults(monkeypatch, tmp_p
     assert rea_layers.engine_environment()["HOPPER_LAUNCHER_PATH"] == str(default)
 
 
-def test_receipt_lists_only_commercial_layers_as_pending():
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1] / "outputs" / "core-r843"
-    receipt = json.loads((root / "config-gates.json").read_text())
+def test_receipt_lists_only_commercial_layers_as_pending(versioned_text):
+    import json
+    receipt = json.loads(versioned_text("outputs/core-r843/config-gates.json"))
     commercial = {"native_ida", "native_hopper", "jeb"}
     # fail-closed: só camadas de licença/serviço comercial podem ficar pendentes
     assert set(receipt["pending"]) <= commercial

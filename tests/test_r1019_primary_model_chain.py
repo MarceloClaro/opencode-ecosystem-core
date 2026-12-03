@@ -1,4 +1,4 @@
-"""R1019 — cadeia do agente primário: Ollama Cloud → OpenAI → OpenCode Go."""
+"""R1019/R1378 — cadeia do primário com fallback gratuito OpenCode."""
 
 from __future__ import annotations
 
@@ -12,8 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PRIMARY_MODEL = "ollama-cloud/deepseek-v4.1-flash"
 EXPECTED_FALLBACKS = [
     "openai/gpt-6.1-sol",
-    "opencode-go/deepseek-v4.1-flash",
-    "opencode-go/deepseek-v4-pro",
+    "opencode/big-pickle",
 ]
 
 
@@ -29,12 +28,9 @@ def test_primary_agent_uses_ollama_cloud_head() -> None:
     assert agent.get("options", {}).get("model_economy", {}).get("head") == PRIMARY_MODEL
 
 
-def test_primary_fallbacks_prefer_openai_then_opencode_go() -> None:
+def test_primary_fallbacks_prefer_openai_then_big_pickle() -> None:
     fallbacks = primary(build_config()).get("options", {}).get("model_fallbacks", [])
-    assert fallbacks[:2] == [
-        "openai/gpt-6.1-sol",
-        "opencode-go/deepseek-v4.1-flash",
-    ]
+    assert fallbacks[:2] == ["openai/gpt-6.1-sol", "opencode/big-pickle"]
     assert EXPECTED_FALLBACKS == fallbacks
 
 

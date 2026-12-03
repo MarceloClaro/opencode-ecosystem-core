@@ -74,6 +74,8 @@ Comandos diretos:
     python3 -m marceloclaro.cli integracoes status
     python3 -m marceloclaro.cli integracoes skill <nome>
     python3 -m marceloclaro.cli integracoes handoff <artifact_id>
+    python3 -m marceloclaro.cli rea-video status
+    python3 -m marceloclaro.cli rea-video decompose <video.mp4> --out out/analise --dry-run
     python3 -m marceloclaro.cli helpdesk
     python3 -m marceloclaro.cli pesquisa "tema" [--max-papers N] [--platforms a,b] [--no-download]
     python3 -m marceloclaro.cli pesquisa-full "tema" [--question '...'] [--per-source N] [--max-pdfs N]
@@ -559,6 +561,10 @@ def main() -> int:
             from marceloclaro.rea_cli import run_rea_cli
             return run_rea_cli(sys.argv[2:], MarceloClaroOrchestrator)
 
+        if cmd == "rea-video":
+            from marceloclaro.rea_video_cli import run_rea_video_cli
+            return run_rea_video_cli(sys.argv[2:], MarceloClaroOrchestrator)
+
         if cmd == "browser":
             from marceloclaro.browser_cli import run_browser_cli
             return run_browser_cli(sys.argv[2:], MarceloClaroOrchestrator)
@@ -641,6 +647,13 @@ def main() -> int:
             from marceloclaro.library_cli import run_library_cli
 
             return run_library_cli(sys.argv[2:])
+
+        if cmd in ("memoria", "memory"):
+            # R1424: memória declarativa do usuário. Não instancia o
+            # orquestrador; importar, lembrar e esquecer exigem --execute.
+            from marceloclaro.memory_cli import run_memory_cli
+
+            return run_memory_cli(sys.argv[2:])
 
         if cmd == "fine-dados":
             from marceloclaro.library_cli import run_finetuning_cli

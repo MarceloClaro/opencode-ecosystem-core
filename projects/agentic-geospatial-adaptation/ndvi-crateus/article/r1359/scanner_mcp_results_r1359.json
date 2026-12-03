@@ -1,0 +1,176 @@
+{
+  "spec_id": "SPEC-935-R1359",
+  "generated_at": "2026-11-29",
+  "corpus_file": "corpus_r1359.txt",
+  "corpus_chars": 70421,
+  "runs": {
+    "scientific_reasoning_scan": {
+      "ok": true,
+      "result": {
+        "ok": true,
+        "result": {
+          "sri_score": 60,
+          "falsifiability_score": 100,
+          "methodology_score": 33.33,
+          "detected_fallacies": [],
+          "recommendations": [
+            "Descreva os métodos e suas limitações conforme o desenho do estudo; controle e amostragem dependem desse desenho.",
+            "Confirme a execução e a adequação dos métodos por revisão humana; a cobertura lexical não atesta rigor."
+          ],
+          "status": "moderate_rigor",
+          "score_kind": "lexical_heuristic",
+          "score_version": "R815",
+          "scientific_quality_assessed": false,
+          "risk_of_bias_assessed": false,
+          "matched_concepts": {
+            "falsifiability": [
+              "hypothesis",
+              "condition",
+              "prediction",
+              "falsification",
+              "empirical_test",
+              "measurement"
+            ],
+            "methodology": [
+              "design",
+              "baseline"
+            ]
+          },
+          "negated_concepts": {
+            "falsifiability": [
+              "hypothesis",
+              "falsification",
+              "empirical_test",
+              "measurement"
+            ],
+            "methodology": [
+              "design"
+            ]
+          },
+          "limitations": [
+            "Scores e status são faixas de uma heurística lexical; não medem qualidade científica nem validade clínica.",
+            "Negação local, aliases e gatilhos não interpretam todo o contexto, citações, desenhos de estudo ou evidências.",
+            "A ausência de gatilhos não demonstra ausência de falácias; a presença de termos não demonstra execução dos métodos.",
+            "Esta triagem não realiza PROBAST+AI e não substitui avaliação estruturada de risco de viés e revisão humana."
+          ],
+          "authority": {
+            "scope": "lexical_triage_only",
+            "scientific_certification": false,
+            "publication_allowed": false,
+            "confidence_promotion_allowed": false,
+            "can_request_review": true,
+            "policy_changes_allowed": false
+          },
+          "triage": {
+            "version": "R990",
+            "status": "screened_no_trigger",
+            "findings": [],
+            "findings_total": 0,
+            "asserted_trigger_count": 0,
+            "truncated": false,
+            "input_sha256": "4470c9a872c6b160fff99c1785b442c49be22f5759cdf62e7e030b2d35b55868",
+            "normalized_sha256": "4c61842cc29bbff48a845de1c8f9b94d231a29de7caee91e3951ae8109019077",
+            "quote_detection": "single_line_double_quotes_heuristic",
+            "human_review_required": true
+          }
+        }
+      }
+    },
+    "super_rigor_audit": {
+      "ok": true,
+      "result": {
+        "ok": true,
+        "result": {
+          "excellence_score": 55,
+          "passed": false,
+          "score_kind": "lexical_heuristic_composite",
+          "authority": {
+            "scope": "lexical_triage_only",
+            "scientific_certification": false,
+            "publication_allowed": false,
+            "confidence_promotion_allowed": false,
+            "can_request_review": true,
+            "policy_changes_allowed": false
+          },
+          "human_review_required": true,
+          "external_validation": false,
+          "scientific_rigor": {
+            "sri_score": 60,
+            "falsifiability_score": 100,
+            "methodology_score": 33.33,
+            "detected_fallacies": [],
+            "recommendations": [
+              "Descreva os métodos e suas limitações conforme o desenho do estudo; controle e amostragem dependem desse desenho.",
+              "Confirme a execução e a adequação dos métodos por revisão humana; a cobertura lexical não atesta rigor."
+            ],
+            "status": "moderate_rigor",
+            "score_kind": "lexical_heuristic",
+            "score_version": "R815",
+            "scientific_quality_assessed": false,
+            "risk_of_bias_assessed": false,
+            "matched_concepts": {
+              "falsifiability": [
+                "hypothesis",
+                "condition",
+                "prediction",
+                "falsification",
+                "empirical_test",
+                "measurement"
+              ],
+              "methodology": [
+                "design",
+                "baseline"
+              ]
+            },
+            "negated_concepts": {
+              "falsifiability": [
+                "hypothesis",
+                "falsification",
+                "empirical_test",
+                "measurement"
+              ],
+              "methodology": [
+                "design"
+              ]
+            },
+            "limitations": [
+              "Scores e status são faixas de uma heurística lexical; não medem qualidade científica nem validade clínica.",
+              "Negação local, aliases e gatilhos não interpretam todo o contexto, citações, desenhos de estudo ou evidências.",
+              "A ausência de gatilhos não demonstra ausência de falácias; a presença de termos não demonstra execução dos métodos.",
+              "Esta triagem não realiza PROBAST+AI e não substitui avaliação estruturada de risco de viés e revisão humana."
+            ],
+            "authority": {
+              "scope": "lexical_triage_only",
+              "scientific_certification": false,
+              "publication_allowed": false,
+              "confidence_promotion_allowed": false,
+              "can_request_review": true,
+              "policy_changes_allowed": false
+            },
+            "triage": {
+              "version": "R990",
+              "status": "screened_no_trigger",
+              "findings": [],
+              "findings_total": 0,
+              "asserted_trigger_count": 0,
+              "truncated": false,
+              "input_sha256": "4470c9a872c6b160fff99c1785b442c49be22f5759cdf62e7e030b2d35b55868",
+              "normalized_sha256": "4c61842cc29bbff48a845de1c8f9b94d231a29de7caee91e3951ae8109019077",
+              "quote_detection": "single_line_double_quotes_heuristic",
+              "human_review_required": true
+            }
+          },
+          "diagnostic_summary": {
+            "noological_coverage_pct": 50,
+            "teleological_gaps": 0
+          },
+          "status": "requires_refinement",
+          "recommendations": [
+            "Descreva os métodos e suas limitações conforme o desenho do estudo; controle e amostragem dependem desse desenho.",
+            "Confirme a execução e a adequação dos métodos por revisão humana; a cobertura lexical não atesta rigor."
+          ]
+        }
+      }
+    }
+  }
+}

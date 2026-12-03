@@ -77,8 +77,13 @@ class BrowserBridge:
             missing.append("Node executável")
         if executable is None:
             missing.append("Chromium instalado no runtime")
-        if importlib.util.find_spec("mcp") is None:
-            missing.append("SDK MCP Python")
+        for module, label in (
+            ("mcp", "SDK MCP Python"),
+            ("anyio", "AnyIO Python"),
+            ("sniffio", "Sniffio Python"),
+        ):
+            if importlib.util.find_spec(module) is None:
+                missing.append(label)
         return {"operation": "status", "status": "completed" if not missing else "unavailable",
                 "success": not missing, "available": not missing, "verification": "installation_only",
                 "browser_executed": False, "externally_validated": False,

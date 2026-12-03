@@ -1,0 +1,362 @@
+{
+  "area": {
+    "center_lat": -5.1667,
+    "center_lon": -40.6667,
+    "half_km": 20.0,
+    "lat_max": -4.987,
+    "lat_min": -5.346,
+    "lon_max": -40.486,
+    "lon_min": -40.847
+  },
+  "attribution": [
+    "Ujaval Gandhi",
+    "Spatial Thoughts",
+    "CC BY 4.0",
+    "Obra derivada, sem endosso."
+  ],
+  "class_note": "limiares adotados neste estudo; não são norma certificada do IBGE/INPE",
+  "classes": [
+    {
+      "color": "#6b7f99",
+      "index": 0,
+      "label": "Água / nuvem / sem vegetação",
+      "lower": -1.0,
+      "upper": 0.0
+    },
+    {
+      "color": "#b99a63",
+      "index": 1,
+      "label": "Solo exposto / vegetação esparcida",
+      "lower": 0.0,
+      "upper": 0.2
+    },
+    {
+      "color": "#d9c45b",
+      "index": 2,
+      "label": "Vegetação baixa",
+      "lower": 0.2,
+      "upper": 0.4
+    },
+    {
+      "color": "#8fbf63",
+      "index": 3,
+      "label": "Vegetação moderada",
+      "lower": 0.4,
+      "upper": 0.6
+    },
+    {
+      "color": "#3f8f4a",
+      "index": 4,
+      "label": "Vegetação densa",
+      "lower": 0.6,
+      "upper": 0.8
+    },
+    {
+      "color": "#1e5c34",
+      "index": 5,
+      "label": "Vegetação muito densa",
+      "lower": 0.8,
+      "upper": 1.0
+    },
+    {
+      "color": "#d9d9d9",
+      "index": 6,
+      "label": "Sem dados / máscara de qualidade",
+      "lower": null,
+      "upper": null
+    }
+  ],
+  "crs": "SIRGAS2000/WGS84 (EPSG:4326 para intercâmbio)",
+  "externally_validated": false,
+  "limitations": [
+    "Mapa observacional: Não estabelece causa nem atribui recuperação à chuva.",
+    "sem validação externa, sem nota, sem Qualis e sem aceite editorial.",
+    "Não usar para navegação; precisão cartográfica não comprovada.",
+    "GeoTIFF escrito por OpenCV não contém geotag embutido; o .tfw declara o affine."
+  ],
+  "pairs": [
+    [
+      2010,
+      2011
+    ],
+    [
+      2012,
+      2013
+    ],
+    [
+      2013,
+      2014
+    ]
+  ],
+  "per_year": [
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": 2011,
+      "role": "ano seco",
+      "slug": "2010_seco",
+      "source_files": [
+        "A2010001_250m_16_days_NDVI.json.gz",
+        "A2010017_250m_16_days_NDVI.json.gz",
+        "A2010033_250m_16_days_NDVI.json.gz",
+        "A2010049_250m_16_days_NDVI.json.gz",
+        "A2010065_250m_16_days_NDVI.json.gz",
+        "A2010081_250m_16_days_NDVI.json.gz",
+        "A2010097_250m_16_days_NDVI.json.gz",
+        "A2010113_250m_16_days_NDVI.json.gz",
+        "A2010129_250m_16_days_NDVI.json.gz",
+        "A2010145_250m_16_days_NDVI.json.gz",
+        "A2010161_250m_16_days_NDVI.json.gz",
+        "A2010177_250m_16_days_NDVI.json.gz",
+        "A2010193_250m_16_days_NDVI.json.gz",
+        "A2010209_250m_16_days_NDVI.json.gz",
+        "A2010225_250m_16_days_NDVI.json.gz",
+        "A2010241_250m_16_days_NDVI.json.gz",
+        "A2010257_250m_16_days_NDVI.json.gz",
+        "A2010273_250m_16_days_NDVI.json.gz",
+        "A2010289_250m_16_days_NDVI.json.gz",
+        "A2010305_250m_16_days_NDVI.json.gz",
+        "A2010321_250m_16_days_NDVI.json.gz",
+        "A2010337_250m_16_days_NDVI.json.gz",
+        "A2010353_250m_16_days_NDVI.json.gz"
+      ],
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2010
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": null,
+      "role": "ano seguinte",
+      "slug": "2011_seguinte",
+      "source_files": [
+        "A2011001_250m_16_days_NDVI.json.gz",
+        "A2011017_250m_16_days_NDVI.json.gz",
+        "A2011033_250m_16_days_NDVI.json.gz",
+        "A2011049_250m_16_days_NDVI.json.gz",
+        "A2011065_250m_16_days_NDVI.json.gz",
+        "A2011081_250m_16_days_NDVI.json.gz",
+        "A2011097_250m_16_days_NDVI.json.gz",
+        "A2011113_250m_16_days_NDVI.json.gz",
+        "A2011129_250m_16_days_NDVI.json.gz",
+        "A2011145_250m_16_days_NDVI.json.gz",
+        "A2011161_250m_16_days_NDVI.json.gz",
+        "A2011177_250m_16_days_NDVI.json.gz",
+        "A2011193_250m_16_days_NDVI.json.gz",
+        "A2011209_250m_16_days_NDVI.json.gz",
+        "A2011225_250m_16_days_NDVI.json.gz",
+        "A2011241_250m_16_days_NDVI.json.gz",
+        "A2011257_250m_16_days_NDVI.json.gz",
+        "A2011273_250m_16_days_NDVI.json.gz",
+        "A2011289_250m_16_days_NDVI.json.gz",
+        "A2011305_250m_16_days_NDVI.json.gz",
+        "A2011321_250m_16_days_NDVI.json.gz",
+        "A2011337_250m_16_days_NDVI.json.gz",
+        "A2011353_250m_16_days_NDVI.json.gz"
+      ],
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2011
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": 2013,
+      "role": "ano seco",
+      "slug": "2012_seco",
+      "source_files": [
+        "A2012001_250m_16_days_NDVI.json.gz",
+        "A2012017_250m_16_days_NDVI.json.gz",
+        "A2012033_250m_16_days_NDVI.json.gz",
+        "A2012049_250m_16_days_NDVI.json.gz",
+        "A2012065_250m_16_days_NDVI.json.gz",
+        "A2012081_250m_16_days_NDVI.json.gz",
+        "A2012097_250m_16_days_NDVI.json.gz",
+        "A2012113_250m_16_days_NDVI.json.gz",
+        "A2012129_250m_16_days_NDVI.json.gz",
+        "A2012145_250m_16_days_NDVI.json.gz",
+        "A2012161_250m_16_days_NDVI.json.gz",
+        "A2012177_250m_16_days_NDVI.json.gz",
+        "A2012193_250m_16_days_NDVI.json.gz",
+        "A2012209_250m_16_days_NDVI.json.gz",
+        "A2012225_250m_16_days_NDVI.json.gz",
+        "A2012241_250m_16_days_NDVI.json.gz",
+        "A2012257_250m_16_days_NDVI.json.gz",
+        "A2012273_250m_16_days_NDVI.json.gz",
+        "A2012289_250m_16_days_NDVI.json.gz",
+        "A2012305_250m_16_days_NDVI.json.gz",
+        "A2012321_250m_16_days_NDVI.json.gz",
+        "A2012337_250m_16_days_NDVI.json.gz",
+        "A2012353_250m_16_days_NDVI.json.gz"
+      ],
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2012
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": 2014,
+      "role": "ano seco",
+      "slug": "2013_seco",
+      "source_files": [
+        "A2013001_250m_16_days_NDVI.json.gz",
+        "A2013017_250m_16_days_NDVI.json.gz",
+        "A2013033_250m_16_days_NDVI.json.gz",
+        "A2013049_250m_16_days_NDVI.json.gz",
+        "A2013065_250m_16_days_NDVI.json.gz",
+        "A2013081_250m_16_days_NDVI.json.gz",
+        "A2013097_250m_16_days_NDVI.json.gz",
+        "A2013113_250m_16_days_NDVI.json.gz",
+        "A2013129_250m_16_days_NDVI.json.gz",
+        "A2013145_250m_16_days_NDVI.json.gz",
+        "A2013161_250m_16_days_NDVI.json.gz",
+        "A2013177_250m_16_days_NDVI.json.gz",
+        "A2013193_250m_16_days_NDVI.json.gz",
+        "A2013209_250m_16_days_NDVI.json.gz",
+        "A2013225_250m_16_days_NDVI.json.gz",
+        "A2013241_250m_16_days_NDVI.json.gz",
+        "A2013257_250m_16_days_NDVI.json.gz",
+        "A2013273_250m_16_days_NDVI.json.gz",
+        "A2013289_250m_16_days_NDVI.json.gz",
+        "A2013305_250m_16_days_NDVI.json.gz",
+        "A2013321_250m_16_days_NDVI.json.gz",
+        "A2013337_250m_16_days_NDVI.json.gz",
+        "A2013353_250m_16_days_NDVI.json.gz"
+      ],
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2013
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": null,
+      "role": "ano seguinte",
+      "slug": "2013_seguinte",
+      "source_files": [
+        "A2013001_250m_16_days_NDVI.json.gz",
+        "A2013017_250m_16_days_NDVI.json.gz",
+        "A2013033_250m_16_days_NDVI.json.gz",
+        "A2013049_250m_16_days_NDVI.json.gz",
+        "A2013065_250m_16_days_NDVI.json.gz",
+        "A2013081_250m_16_days_NDVI.json.gz",
+        "A2013097_250m_16_days_NDVI.json.gz",
+        "A2013113_250m_16_days_NDVI.json.gz",
+        "A2013129_250m_16_days_NDVI.json.gz",
+        "A2013145_250m_16_days_NDVI.json.gz",
+        "A2013161_250m_16_days_NDVI.json.gz",
+        "A2013177_250m_16_days_NDVI.json.gz",
+        "A2013193_250m_16_days_NDVI.json.gz",
+        "A2013209_250m_16_days_NDVI.json.gz",
+        "A2013225_250m_16_days_NDVI.json.gz",
+        "A2013241_250m_16_days_NDVI.json.gz",
+        "A2013257_250m_16_days_NDVI.json.gz",
+        "A2013273_250m_16_days_NDVI.json.gz",
+        "A2013289_250m_16_days_NDVI.json.gz",
+        "A2013305_250m_16_days_NDVI.json.gz",
+        "A2013321_250m_16_days_NDVI.json.gz",
+        "A2013337_250m_16_days_NDVI.json.gz",
+        "A2013353_250m_16_days_NDVI.json.gz"
+      ],
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2013
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": null,
+      "role": "ano seguinte",
+      "slug": "2014_seguinte",
+      "source_files": [
+        "A2014001_250m_16_days_NDVI.json.gz",
+        "A2014017_250m_16_days_NDVI.json.gz",
+        "A2014033_250m_16_days_NDVI.json.gz",
+        "A2014049_250m_16_days_NDVI.json.gz",
+        "A2014065_250m_16_days_NDVI.json.gz",
+        "A2014081_250m_16_days_NDVI.json.gz",
+        "A2014097_250m_16_days_NDVI.json.gz",
+        "A2014113_250m_16_days_NDVI.json.gz",
+        "A2014129_250m_16_days_NDVI.json.gz",
+        "A2014145_250m_16_days_NDVI.json.gz",
+        "A2014161_250m_16_days_NDVI.json.gz",
+        "A2014177_250m_16_days_NDVI.json.gz",
+        "A2014193_250m_16_days_NDVI.json.gz",
+        "A2014209_250m_16_days_NDVI.json.gz",
+        "A2014225_250m_16_days_NDVI.json.gz",
+        "A2014241_250m_16_days_NDVI.json.gz",
+        "A2014257_250m_16_days_NDVI.json.gz",
+        "A2014273_250m_16_days_NDVI.json.gz",
+        "A2014289_250m_16_days_NDVI.json.gz",
+        "A2014305_250m_16_days_NDVI.json.gz",
+        "A2014321_250m_16_days_NDVI.json.gz",
+        "A2014337_250m_16_days_NDVI.json.gz",
+        "A2014353_250m_16_days_NDVI.json.gz"
+      ],
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2014
+    }
+  ],
+  "resolution_deg": 0.002,
+  "slots": [
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": 2011,
+      "role": "ano seco",
+      "slug": "2010_seco",
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2010
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": null,
+      "role": "ano seguinte",
+      "slug": "2011_seguinte",
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2011
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": 2013,
+      "role": "ano seco",
+      "slug": "2012_seco",
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2012
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": 2014,
+      "role": "ano seco",
+      "slug": "2013_seco",
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2013
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": null,
+      "role": "ano seguinte",
+      "slug": "2013_seguinte",
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2013
+    },
+    {
+      "metric": "maximum value composite por pixel",
+      "next_year": null,
+      "role": "ano seguinte",
+      "slug": "2014_seguinte",
+      "valid_dates": 23,
+      "valid_pixels": 25921,
+      "year": 2014
+    }
+  ],
+  "spec_id": "SPEC-935-R1344",
+  "years": [
+    2010,
+    2011,
+    2012,
+    2013,
+    2014
+  ]
+}

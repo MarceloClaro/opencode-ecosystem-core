@@ -8,7 +8,8 @@ def run_rea_cli(argv: list[str], orchestrator_factory: Callable[..., Any]) -> in
     parser = argparse.ArgumentParser(prog="marceloclaro rea", description="REA local coordenado")
     parser.add_argument("operation", nargs="?", default="status",
                         choices=("status", "catalog", "session", "layers", "layer",
-                                 "analyze", "analyze_binary", "setup", "inspect", "explain", "site", "agent"))
+                                 "analyze", "analyze_binary", "setup", "inspect", "explain", "site", "agent",
+                                 "configure"))
     parser.add_argument("path", nargs="?", help="Caminho local da aplicação, binário ou artefato")
     parser.add_argument("--layer", help="Camada REA a inspecionar (ver operação layers)")
     parser.add_argument("--encoding", choices=("raw", "hex"),
@@ -24,10 +25,34 @@ def run_rea_cli(argv: list[str], orchestrator_factory: Callable[..., Any]) -> in
     parser.add_argument("--port", type=int, default=8767, help="Porta loopback do site de instruções")
     parser.add_argument("--check", action="store_true", help="Confere configuração efetiva do agente sem executar inferência")
     parser.add_argument("--prompt", help="Mensagem para o cliente de agente local; sem mensagem abre interface interativa")
+    parser.add_argument("--set", action="append", metavar="NOME=VALOR",
+                        help="configure: grava valor validado de camada em operator-layers.json (repetível)")
+    parser.add_argument("--unset", action="append", metavar="NOME",
+                        help="configure: remove variável da configuração do operador (repetível)")
     try:
-        args = parser.parse_args(argv)
+        # R1426: dois posicionais opcionais intercalados com opções exigem a análise
+        # intercalada; parse_args consumia `path` vazio logo após `operation`.
+        args = parser.parse_intermixed_args(argv)
         if (args.check or args.prompt is not None) and args.operation != "agent":
             parser.error("--check/--prompt somente são permitidos em agent")
+        if (args.set or args.unset) and args.operation != "configure":
+            parser.error("--set/--unset somente são permitidos em configure")
+        if args.operation == "configure":
+            if args.path is not None:
+                parser.error("configure não aceita caminho posicional; use --set NOME=VALOR")
+            if not (args.set or args.unset):
+                parser.error("configure exige --set NOME=VALOR ou --unset NOME")
+            values: dict[str, str] = {}
+            for item in args.set or []:
+                name, separator, value = item.partition("=")
+                if not separator or not name or not value:
+                    parser.error(f"--set exige NOME=VALOR: {item!r}")
+                values[name] = value
+            primary = orchestrator_factory(auto_load_agents=False)
+            report = primary.rea_configure_action(
+                {"operation": "configure", "set": values, "unset": list(args.unset or [])})
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0 if report.get("success") is True else 1
         if args.operation == "layer":
             if args.layer is None or args.path is None:
                 parser.error("layer exige --layer e caminho")

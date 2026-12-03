@@ -1,0 +1,1308 @@
+%% R1359 — revisão aditiva do artigo IMRAD observacional de Crateús-CE.
+%% Único ponto de compilação. Compilar neste diretório:
+%%   pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+%% Nenhuma afirmação de submissão, revisão por pares, nota ou endosso externo.
+
+\documentclass[article,11pt,oneside,a4paper]{abntex2}
+
+% Auditoria deterministica: objetos PDF nao comprimidos permitem contar paginas.
+\pdfcompresslevel=0
+\pdfobjcompresslevel=0
+
+\input{modules/00_preamulo.tex}
+
+\title{Variação observada do NDVI e classes cartográficas em Crateús--CE, 2006--2025}
+\tituloestrangeiro{Observed NDVI variation and cartographic classes in Crateús, Ceará, Brazil, 2006--2025}
+\author{Marcelo Claro Laranjeira\thanks{ORCID: \href{https://orcid.org/0000-0001-8996-2887}{0000-0001-8996-2887}; e-mail: \texttt{marceloclaro@gmail.com}.}}
+\date{}
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+\maketitle
+
+\begin{center}\smaller
+\textbf{Situação}: versão de trabalho R1359; não submetida a periódico e sem revisão externa independente.
+
+\textbf{Identificação e disponibilidade}: artefatos locais em \texttt{projects/agentic-geospatial-adaptation/ndvi-crateus/}.
+
+\textbf{Autoria}: identificação e contato fornecidos pelo usuário; afiliação não informada.
+
+\textbf{Declaração de geração}: elaboração assistida por ferramentas de IA; a responsabilidade pelo conteúdo deve ser revisada e confirmada pelo autor.
+\end{center}
+
+\begin{resumoumacoluna}
+Este estudo descreve valores anuais de NDVI em uma janela centrada em Crateús--CE entre 2006 e 2025, com dados locais MODIS MOD13Q1 e precipitação CHIRPS. Estudos prévios abordam variabilidade de NDVI e relações chuva--vegetação no Nordeste em escalas regionais; a busca realizada nesta etapa não foi sistemática e não permite afirmar ausência de estudos locais ou novidade bibliográfica. A série utiliza o maior valor entre medianas espaciais das composições válidas; para os mapas, calcula-se um máximo anual por pixel. O p20 de precipitação da linha de base CHIRPS 1991--2020, na janela legada 9 $\times$ 9, foi 545,393\,mm e selecionou 2010, 2012 e 2013; uma sensibilidade sobre o retângulo geográfico declarado gerou p20 de 559,516\,mm e os mesmos anos. Os suportes espaciais não são equivalentes: o retângulo não corresponde à pegada projetada exata dos pixels MODIS. Nos três pares seco--seguinte, a métrica anual aumentou em dois e diminuiu em um. O agrupamento KMeans é exploratório, sem validação de campo. O estudo oferece uma descrição local e cartográfica; não demonstra um gap publicado, causalidade, recuperação ecológica ou generalização regional.
+
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Palavras-chave}: NDVI. MOD13Q1. CHIRPS. Crateús. Seca. Sensoriamento remoto.
+\end{resumoumacoluna}
+
+\renewcommand{\resumoname}{Abstract}
+\begin{resumoumacoluna}
+\begin{otherlanguage*}{english}
+This study describes annual NDVI values in a local window centered on Crateús, Ceará, Brazil, from 2006 to 2025, using local MODIS MOD13Q1 and CHIRPS data. Previous studies address NDVI variability and rainfall–vegetation relations across Northeast Brazil at regional scales; the search undertaken here was not systematic and cannot establish the absence of local studies or a bibliographic novelty claim. The annual series uses the greatest value among spatial medians of valid composites, whereas maps use annual per-pixel maxima. The CHIRPS p20 threshold for the 1991–2020 baseline was 545.393\,mm in the legacy 9 $\times$ 9 window, selecting 2010, 2012 and 2013; a sensitivity calculation over the declared geographic rectangle yielded p20 = 559.516\,mm and selected the same years. The spatial supports are not equivalent: the rectangle is not the exact projected MODIS pixel footprint. Across the three dry–following-year pairs, the annual metric increased twice and decreased once. KMeans classes are exploratory and were not field-validated. This study contributes a local descriptive and cartographic account; it does not demonstrate a published gap, causation, ecological recovery or regional generalizability.
+
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Keywords}: NDVI. MOD13Q1. CHIRPS. Crateús. Drought. Remote sensing.
+\end{otherlanguage*}
+\end{resumoumacoluna}
+
+\textual
+
+\input{modules/01_introducao.tex}
+\input{modules/02_area_e_dados.tex}
+\input{modules/03_metodo.tex}
+\input{modules/04_resultados_ndvi.tex}
+\input{modules/05_resultados_chirps.tex}
+\input{modules/06_mapas_r1359.tex}
+\input{modules/07_discussao.tex}
+\input{modules/08_conclusao_r1359.tex}
+\input{modules/09_referencias.tex}
+
+\end{document}
+
+%% R1345 — módulo 00: preâmbulo, pacotes e configurações do manuscrito.
+%% Este arquivo é includado por main.tex antes dos metadados e do \begin{document}.
+%
+% Nota de estrutura: como este módulo é carregado no preâmbulo, ele não contém
+% um comando \section ativo. A sequência de seções começa em 01_introducao.tex
+% e termina em 09_referencias.tex, todas includadas por main.tex.
+
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{float}
+
+% A classe abntex2 já carrega hyperref; aqui apenas configuramos o que foi
+% carregado pela classe, antes de abntex2cite, evitando conflito de opções.
+\usepackage[alf]{abntex2cite}
+
+\graphicspath{{../../maps/}{figures/}}
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+\SingleSpacing
+\frenchspacing
+
+\hypersetup{
+  hidelinks,
+  hypertexnames=false,
+  pdftitle={Variação observada do NDVI e classes cartográficas em Crateús-CE},
+  pdfauthor={Marcelo Claro Laranjeira},
+  pdfsubject={Análise observacional com MODIS MOD13Q1 e CHIRPS v3.0, 2006--2025},
+  pdfcreator={OpenCode Ecosystem Core -- abnTeX2},
+  pdfkeywords={NDVI; CHIRPS; MOD13Q1; Crateús; seca; sensoriamento remoto}
+}
+
+\newcommand{\studyarea}{janela retangular nominal de 40\,km $\times$ 40\,km centrada em $-5{,}1667^\circ$, $-40{,}6667^\circ$}
+\newcommand{\ndvimetric}{NDVI anual máximo entre medianas espaciais das composições válidas}
+\newcommand{\cartometric}{máximo por pixel das composições válidas}
+
+\section{Introdução}
+
+A vegetação do semiárido nordestino responde a regimes de precipitação
+altamente variáveis, e índices espectrais derivados de sensores orbitais são
+empregados há décadas para descrever essa variação \cite{tucker1979}. O
+índice de vegetação por diferença normalizada (NDVI) continua sendo uma das
+medidas mais utilizadas para acompanhar a condição da cobertura vegetal,
+inclusive em produtos do sensor MODIS \cite{huete2002}. Em áreas secas, a
+leitura do NDVI exige cuidado adicional: a resposta espectral combina sinal da
+vegetação, do solo exposto e da atmosfera, e séries temporais curtas podem
+confundir variabilidade sazonal com mudança persistente \cite{fayech2020}.
+
+Estudos prévios sobre o Nordeste brasileiro analisam variabilidade de NDVI e
+dinâmica da vegetação em escalas regionais, com séries multitemporais e
+associação temática com a variabilidade da precipitação
+\cite{barbosa2006ndvine,barbosa2016rainfallveg,schucknecht2013ndvine}. A
+documentação do CHIRPS e avaliações de seu desempenho regional também fornecem
+contexto para a escolha do produto
+\cite{funk2015,paredestrepo2017chirpsne,soares2024}. Essas obras são
+referências de contexto e método; não validam os valores locais, as classes
+nem o limiar empregados aqui.
+
+No Ceará, estimativas de precipitação por satélite calibradas por estações
+são empregadas em estudos climáticos e agrícolas; a avaliação regional do
+produto CHIRPS já foi documentada para o Nordeste brasileiro
+\cite{soares2024}. A disponibilidade de séries anuais longas permite
+caracterizar anos com precipitação abaixo de um limiar empírico e descrever a
+variação do índice no ano seguinte. Um aumento de NDVI não deve ser denominado
+recuperação ecológica sem validação independente; sua associação temporal com
+precipitação não estabelece causa, pois manejo do solo, fenologia e ruído de
+sensor são explicações alternativas possíveis.
+
+Este artigo examina a variação observada do NDVI em uma janela local centrada
+em Crateús--CE entre 2006 e 2025, com atenção aos anos classificados como secos por um limiar
+empírico derivado da distribuição de precipitação anual do CHIRPS no período
+de 1991--2020. A pergunta de pesquisa é: qual é a variação observada do NDVI
+anual máximo nessa área nos anos secos e nos anos imediatamente seguintes?
+O objetivo é descrever a série, quantificar as diferenças nos pares anuais e
+apresentar mapas comparáveis para os três pares selecionados. A pergunta é
+descritiva; não há hipótese causal.
+
+O conjunto de fontes consultado nesta revisão é uma seleção de conveniência,
+não uma revisão sistemática: não foram obtidos resultados consistentes de
+busca em bases amplas, nem foram avaliados integralmente todos os textos. Por
+isso, não se afirma uma lacuna publicada comprovada nem originalidade exclusiva
+para Crateús. A lacuna mitigável neste manuscrito é operacional e local: tornar
+explícitas as definições da métrica, do corte de seca, dos diferentes suportes
+espaciais e da simbologia dos mapas, oferecendo uma descrição rastreável dos
+três pares observados. Permanecem sem resposta as causas das variações, a
+validação ecológica das classes e a generalização para outras áreas. A
+contribuição é descritiva e cartográfica, sem inferência causal, conferência
+independente ou afirmação de qualidade editorial. O manuscrito adota a
+estrutura IMRAD: Introdução, Materiais e métodos, Resultados, Discussão e
+Conclusão.
+
+\section{Materiais e métodos}
+
+\subsection{Área de estudo e dados}
+
+\subsection{Recorte espacial e temporal}
+
+A área de estudo é uma janela centrada em Crateús, Ceará, e não corresponde ao
+limite municipal. A solicitação ao serviço MODIS especificou 20\,km para cada
+lado do centro ($-5{,}1667^\circ$, $-40{,}6667^\circ$), isto é, uma extensão
+nominal de 40\,km $\times$ 40\,km. Os metadados dos arquivos locais indicam
+161 $\times$ 161 pixels com espaçamento de 231,656358264\,m; a extensão
+calculada da malha é 37,297\,km por lado no plano sinusoidal. Portanto, 40\,km
+designa a solicitação nominal, não a dimensão exata da malha retornada. Os
+limites geográficos usados na cartografia são $-40{,}8471^\circ$ a
+$-40{,}4863^\circ$ de longitude e $-5{,}3464^\circ$ a $-4{,}9870^\circ$ de
+latitude. Eles contêm os cantos transformados do subset, mas não são sua
+pegada projetada exata. A grade cartográfica de saída usa coordenadas
+geográficas WGS 84 (EPSG:4326 para intercâmbio), com espaçamento de
+$0{,}002^\circ$. A transformação parte da projeção sinusoidal MODIS e da
+aproximação esférica usada no pipeline R1344; a atribuição do CRS e a
+transformação não foram validadas geodeticamente de forma independente.
+
+O período de análise da vegetação vai de 2006 a 2025. A linha de base
+climatológica da precipitação vai de 1991 a 2020. Foram consideradas 460 datas
+MODIS válidas no recorte, com 23 composições válidas por ano analisado. O
+produto MOD13Q1 fornece NDVI de 250\,m em composições de 16 dias; o CHIRPS v3
+fornece precipitação anual em malha de $0{,}05^\circ$
+\cite{funk2015,huete2002}. As propriedades radiométricas do produto MOD13Q1 e
+de índices de vegetação correlatos são descritas em
+\cite{bhandari2011mod13q1,huete1994modisindices,huete1997vicomparison}, e a
+aplicação regional do CHIRPS no Nordeste brasileiro é documentada por
+\cite{paredestrepo2017chirpsne}. Essas fontes situam os produtos; não
+conferem independentemente os valores computados neste estudo.
+
+\subsection{Proveniência e atribuição}
+
+Os arquivos foram obtidos em 28 de novembro de 2026. As URLs, os hashes
+SHA-256, os tamanhos e os códigos HTTP de cada arquivo estão registrados em
+\texttt{source\_audit.json}, no diretório do projeto. A série anual e os
+mapas foram produzidos localmente a partir desses arquivos, sem download
+adicional nesta etapa. Os metadados bibliográficos das referências foram
+consultados na API REST do Crossref no mesmo dia e consolidados em
+\texttt{reference\_audit.json}.
+
+A base didática original foi elaborada por Ujaval Gandhi, no âmbito da
+Spatial Thoughts, sob licença CC BY 4.0. Este manuscrito é uma obra derivada
+dessa base, sem endosso. A atribuição é reproduzida literalmente:
+Ujaval Gandhi, Spatial Thoughts, CC BY 4.0, Obra derivada, sem endosso.
+A inclusão dessa atribuição não implica aprovação do trabalho pela fonte original.
+
+\subsection{Artefatos reutilizados}
+
+A análise reaproveita a série anual e o resumo estatístico do ciclo R1342, o
+recibo de proveniência das fontes, o manifesto dos mapas do ciclo R1344 e a
+tabela anual em \texttt{ndvi\_annual.csv}. A revisão R1359 acrescenta seis
+painéis raster, organizados em três figuras pareadas, e um manifesto de hashes
+próprio. Nenhum valor numérico foi digitado manualmente sem conferência contra
+os arquivos de origem. O manifesto cartográfico R1344 tem hash SHA-256
+\texttt{7388e2c3d8e11875cba22931a261640074220a60c6d0a971b114beb5e2e93f33}.
+
+\subsection{Procedimentos de análise}
+
+\subsection{Classificação dos anos secos}
+
+A precipitação anual do CHIRPS foi extraída para o recorte em cada ano da
+linha de base de 1991 a 2020. Adotou-se como limiar empírico o vigésimo
+percentil (quantil $0{,}2$) dessa distribuição, igual a 545,392853\,mm,
+reportado no texto como 545,39\,mm. Um ano da série de análise foi classificado
+como seco quando sua precipitação anual ficou abaixo desse limiar. Essa regra é
+uma decisão metodológica deste estudo: não é uma definição oficial de seca e
+não deve ser generalizada para outras regiões sem recalibração. A escolha do
+percentil segue a lógica de caracterizar a cauda seca da distribuição local de
+precipitação \cite{soares2024}.
+
+A janela CHIRPS foi reconstruída a partir do georreferenciamento dos próprios
+GeoTIFF locais: origem $-120^\circ$, $35^\circ$, passo de $0{,}05^\circ$ e
+malha de $1900 \times 1720$ linhas e colunas. As linhas 799 a 807 e as colunas
+1583 a 1591, em índices de base zero, formam uma janela de $9 \times 9$
+pixels. A média em precisão dupla desses 81 valores reproduz os 20 registros
+de precipitação de \texttt{analysis\_summary.json} com diferença menor que
+$10^{-9}$\,mm. Nenhum valor de precipitação foi digitado manualmente: a série
+usada na classificação é a média espacial da janela, calculada sobre os 35
+arquivos anuais de 1991 a 2025 já presentes no projeto.
+
+Como sensibilidade de suporte, calculou-se também a média das células CHIRPS
+ponderada pela área esférica de sua interseção com o retângulo geográfico
+declarado para a janela. Das 81 células da janela legada, 64 intersectam esse
+retângulo; a ponderação assume precipitação constante dentro de cada célula e
+não reamostra o raster. Esse retângulo contém os cantos transformados do subset
+MODIS, mas não é a pegada projetada exata dos seus 161 $\times$ 161 pixels,
+cujo lado calculado é 37,297\,km ante uma solicitação nominal de 40\,km. Há
+dois suportes espaciais diferentes. Assim, a segunda série é uma sensibilidade
+ao suporte geográfico declarado, não uma harmonização perfeita entre
+resoluções ou grades. O p20 recalculado e os anos selecionados são reportados
+na seção de resultados; a regra legada permanece identificada separadamente.
+
+\subsection{Composição e mascaramento do NDVI}
+
+Para cada ano de 2006 a 2025, as composições MOD13Q1 de 16 dias disponíveis
+no recorte foram lidas dos arquivos locais. Os pixels com
+\texttt{pixel\_reliability} diferente de 0 ou 1 foram descartados. A métrica
+da série anual adotada no ciclo R1342 foi o maior valor entre as medianas
+espaciais das composições válidas, denominada aqui \ndvimetric. Cada ano
+conteve 23 datas válidas. A contagem total de pixels válidos por composição
+variou ao longo da série e está registrada em \texttt{ndvi\_annual.csv}.
+
+Para os mapas, adotou-se uma métrica distinta: o \cartometric\ entre as
+composições válidas de cada ano, calculado uma vez por ano único e reutilizado
+pelos papéis de mapa que compartilham o mesmo ano. Assim, o valor mostrado nas
+figuras não é necessariamente igual ao valor da série anual, e as duas medidas
+não podem ser comparadas diretamente sem essa ressalva.
+
+\subsection{Agrupamento exploratório de NDVI}
+
+Para obter classes exploratórias de NDVI sem rótulos prévios, calculou-se a
+mediana temporal por pixel das composições válidas de 2010 a 2014, com
+\texttt{pixel\_reliability} em $\{0,1\}$ e valor de preenchimento $-3000$
+descartado. Sobre os valores válidos agrupados ajustou-se um modelo KMeans com
+cinco agrupamentos, semente 42 e dez reinicializações
+\cite{han2023kmeans}; o agrupamento difuso espacial é uma alternativa
+documentada, não empregada aqui \cite{ji2022fcm}. Usos de NDVI e precipitação
+em contexto semiárido também orientaram a escolha da agregação
+\cite{dutta2018chirpsndvi}. Os centróides foram ordenados e os limites de
+classe foram definidos pelos pontos médios entre centróides consecutivos, com
+limites externos além da amplitude observada. A área de cada nível foi obtida
+pela contagem de pixels multiplicada pela área da célula de
+231,656358264\,m de lado, igual a 0,053664668\,km$^2$ após arredondamento
+para nove casas decimais.
+
+Os centróides ordenados, em NDVI, são $0{,}300722$, $0{,}364588$,
+$0{,}422620$, $0{,}487112$ e $0{,}580583$. Os quatro limites internos são as
+frações exatas $66531/200000$, $98401/250000$, $227433/500000$ e
+$213539/400000$, que correspondem a $0{,}332655$, $0{,}393604$,
+$0{,}454866$ e $0{,}5338475$. O último valor é reportado como $0{,}533848$
+apenas na apresentação decimal; o cálculo emprega a fração exata.
+
+O conjunto ajustado contém 129.605 observações pixel-ano: 25.921 pixels em
+cada uma das cinco medianas anuais. Como as mesmas posições espaciais podem
+contribuir em anos distintos, esse total não representa observações espaciais
+independentes. O número de classes $k=5$ foi fixado no procedimento anterior,
+sem comparação sistemática de $k$; não houve validação em campo. O silhouette
+registrado é 0,523529, calculado em uma amostra de 6.481 valores, e é usado
+somente como diagnóstico interno do agrupamento, não como evidência de validade
+ecológica nem como critério suficiente para escolher $k$.
+
+Os rótulos ordenados dos cinco agrupamentos são descrições relativas dos
+centróides de NDVI dentro da janela e do período analisados; não identificam
+solo, cobertura ou condição agronômica. A atribuição de nomes aos agrupamentos
+é uma leitura interpretativa do modelo, sem conferência em campo. O recibo
+\texttt{ml\_areas\_r1350.json} registra
+parâmetros, hashes dos insumos, centróides, limites, áreas e transições, de
+modo que o cálculo possa ser repetido com os mesmos arquivos.
+
+\subsection{Comparação de pares e limites inferenciais}
+
+Para cada ano seco, comparou-se o NDVI do ano seco com o do ano seguinte. A
+variação foi calculada como $\Delta = \mathrm{NDVI}_{t+1} - \mathrm{NDVI}_{t}$.
+Quando $\Delta > 0$, o par foi registrado como aumento observado da métrica;
+quando $\Delta \leq 0$, como variação não positiva. Essa classificação descreve
+somente a direção da diferença numérica observada, não recuperação ecológica.
+O desenho é observacional e
+não estabelece causalidade: não há grupo de controle, randomização ou modelo
+que permita atribuir a diferença à precipitação. Explicações alternativas não foram
+testadas e permanecem possíveis. Os resultados são, portanto, hipóteses
+descritivas para investigação futura, não conclusões sobre mecanismos.
+
+Para tornar a proposição passível de exame sem converter o desenho em
+experimento, registra-se a proposição descritiva avaliada: no conjunto
+observado de três pares seco--seguinte, a direção de $\Delta$ não é uniforme.
+A previsão mensurável correspondente é que ao menos um par apresente
+$\Delta \leq 0$ quando a regra de classificação e a métrica \ndvimetric\ forem
+mantidas. O critério de refutação é explícito: se, com os mesmos insumos e a
+mesma regra, os três pares apresentassem $\Delta > 0$, a proposição seria
+refutada. Uma análise com outro percentil ou outra métrica constituiria
+pergunta distinta, não refutação direta deste resultado. Esse exercício
+delimita o alcance descritivo do estudo e não acrescenta mecanismo causal.
+
+\subsection{Auditoria numérica independente}
+
+A auditoria numérica independente foi executada por um segundo procedimento,
+implementado em \texttt{build\_r1351\_numeric\_audit.py}, que relê os mesmos
+arquivos MODIS comprimidos e reconstrói as medianas anuais por pixel sem chamar
+o ajuste KMeans. Os limites já registrados no recibo R1350 são reaproveitados
+como constantes auditadas; a rotulação por \texttt{digitize} é aplicada a cada
+ano e as contagens são convertidas em área pela mesma área de célula. O
+resultado é confrontado com \texttt{ml\_areas\_r1350.json} campo a campo:
+áreas por classe, somas anuais, deltas em km$^2$ e deltas em pontos
+percentuais. A concordância é exata após o arredondamento a três casas
+decimais adotado no recibo original.
+
+A auditoria também registra a dívida de arredondamento. As somas anuais ficam
+entre 1391,041 e 1391,043\,km$^2$, embora o número de pixels válidos seja o
+mesmo em todos os anos; a diferença de até 0,002\,km$^2$ advém apenas do
+arredondamento das áreas por classe a 0,001\,km$^2$. A soma algébrica dos
+deltas de um par é igual à diferença entre as somas anuais já arredondadas:
+$0{,}001$, $0{,}002$ e $0{,}000$\,km$^2$, respectivamente. Nenhuma dessas
+diferenças é interpretada como ganho ou perda física de área.
+
+\subsection{Matriz de transição por pixel}
+
+A matriz de transição por pixel registra, para cada par seco--seguinte, quanta
+área permanece na mesma classe e quanta área migra de uma classe $i$ para uma
+classe $j$. Formalmente, $M_{ij} = n_{ij} \cdot a$, em que $n_{ij}$ é a contagem
+de pixels com rótulo $i$ no primeiro ano e rótulo $j$ no ano seguinte, e $a$
+é a área da célula. A soma da linha $i$ reproduz a área da classe $i$ no
+primeiro ano, e a soma da coluna $j$ reproduz a área da classe $j$ no ano
+seguinte, dentro da tolerância de arredondamento. A soma da diagonal fornece a
+área de persistência de rótulo; a soma fora da diagonal fornece a área que
+mudou de classe. Essas quantidades descrevem a distribuição observada dos
+rótulos e não estabelecem causalidade: a matriz não identifica por que um pixel
+mudou de classe.
+
+\subsection{Análise de sensibilidade}
+
+A análise de sensibilidade recombina a mesma série CHIRPS com percentis
+alternativos da linha de base: p10, p15, p20, p25 e p30. Para cada limiar, os
+anos da série de 2006 a 2025 com precipitação menor que o limite são listados
+e contados segundo a regra observacional de R1342: $\Delta>0$, $\Delta\leq0$
+ou sem valor para o ano seguinte. O percentil p20 permanece a regra principal do
+estudo; os demais são cenários descritivos que mostram o quanto o conjunto de
+anos rotulados depende do corte escolhido. A mudança no conjunto de anos não é
+teste de hipótese e não estabelece causalidade.
+
+\subsection{Verificação formal em Lean 4}
+
+A verificação formal em Lean 4 foi empregada apenas para cálculos exatos já
+presentes na auditoria numérica: a área da célula como fração racional, o
+arredondamento para nove casas, os quatro pontos médios entre centróides, as
+cinco somas anuais, as três somas de deltas e a conversão de um delta em pontos
+percentuais. Doze teoremas nomeados com o prefixo \texttt{crateus\_} foram
+compilados localmente com Lean 4.36.0 e Mathlib, sem \texttt{sorry},
+\texttt{admit} ou \texttt{axiom}. O recibo
+\texttt{lean\_proof\_receipt\_r1351.json} registra o comando executado, os
+hashes do fonte e do log, a contagem de provas e o código de saída zero. Essa
+checagem é feita pelo compilador local; ela não é conferência externa, nota
+editorial ou endosso.
+
+A Tabela~\ref{tab:verificacoes_lean} relaciona cada identificador verificado
+ao objeto calculado. A tabela não acrescenta resultado novo: ela apenas torna
+explícita a correspondência entre o enunciado formal e o campo do recibo
+numérico.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Identificadores formais e cálculos auditados em Lean 4.}
+  \label{tab:verificacoes_lean}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Identificador & Objeto exato verificado \\
+    \midrule
+    \texttt{crateus\_cell\_area\_exact} & $(231656358264/10^9)^2/10^6 = 838510442564667517089/15625000000000000000000$ \\
+    \texttt{crateus\_cell\_area\_rounded} & $0{,}053664668 \leq a < 0{,}053664669$ \\
+    \texttt{crateus\_boundary\_midpoints} & Quatro pontos médios entre centróides \\
+    \texttt{crateus\_sum\_areas\_2010} & Soma das cinco classes em 2010 \\
+    \texttt{crateus\_sum\_areas\_2011} & Soma das cinco classes em 2011 \\
+    \texttt{crateus\_sum\_areas\_2012} & Soma das cinco classes em 2012 \\
+    \texttt{crateus\_sum\_areas\_2013} & Soma das cinco classes em 2013 \\
+    \texttt{crateus\_sum\_areas\_2014} & Soma das cinco classes em 2014 \\
+    \texttt{crateus\_delta\_2010\_2011} & Soma dos deltas igual a $1/1000$ \\
+    \texttt{crateus\_delta\_2012\_2013} & Soma dos deltas igual a $1/500$ \\
+    \texttt{crateus\_delta\_2013\_2014} & Soma dos deltas igual a zero \\
+    \texttt{crateus\_percentage\_points} & $(-251688/1000)/(1391041/1000)\cdot100 = -25168800/1391041$ \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{lean/crateus\_r1351.lean}, log de compilação e \texttt{numeric\_audit\_r1351.json}.
+\end{table}
+
+\section{Resultados: série anual de NDVI}
+
+\subsection{Série de 2006 a 2025}
+
+A série anual do \ndvimetric\\ contém 20 valores, de 2006 a 2025, todos com
+23 datas MODIS válidas. A média aritmética é 0,80903, a mediana é 0,82385 e o
+desvio-padrão populacional é 0,04175. O primeiro quartil é 0,80010 e o terceiro
+quartil é 0,83515, com amplitude interquartil de 0,03505. A mediana superior à
+média indica apenas que a distribuição dos 20 valores tem mais massa acima da
+média; nenhuma distribuição de probabilidade é estimada. O primeiro valor, em 2006, é 0,7928; o
+último, em 2025, é 0,8224. O menor valor ocorre em 2013 (0,7041) e o maior em
+2022 (0,84835), com amplitude de 0,14425. Entre os 19 pares consecutivos da
+série, 10 apresentam aumento e 9 apresentam decréscimo. Essas medidas são
+descritivas: cada valor anual é uma síntese espacial, não uma observação
+pontual, e a média não define uma tendência.
+
+A Tabela~\ref{tab:ndvi_anual} reproduz integralmente o arquivo
+\texttt{ndvi\_annual.csv}. As colunas de precipitação e NDVI foram
+arredondadas a três casas decimais para apresentação; os valores não
+arredondados permanecem no arquivo de dados. A coluna $\Delta$ só é preenchida
+para os anos classificados como secos, porque apenas esses anos entram nos
+pares seco--seguinte definidos no método. A Tabela~\ref{tab:estatistica_serie}
+registra as estatísticas descritivas da mesma série, calculadas a partir dos
+valores não arredondados de \texttt{analysis\_summary.json}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Série anual de precipitação e NDVI em Crateús--CE, 2006--2025.}
+  \label{tab:ndvi_anual}
+  \begin{tabular}{lrrrrc}
+    \toprule
+    Ano & Chuva (mm) & NDVI & Datas & $\Delta$ & Seco? \\
+    \midrule
+    2006 & 717,989 & 0,793 & 23 & -- & não \\
+    2007 & 578,149 & 0,794 & 23 & -- & não \\
+    2008 & 961,040 & 0,818 & 23 & -- & não \\
+    2009 & 1186,552 & 0,825 & 23 & -- & não \\
+    2010 & 518,729 & 0,742 & 23 & 0,081 & sim \\
+    2011 & 890,804 & 0,822 & 23 & -- & não \\
+    2012 & 299,623 & 0,706 & 23 & -0,002 & sim \\
+    2013 & 517,978 & 0,704 & 23 & 0,123 & sim \\
+    2014 & 552,059 & 0,827 & 23 & -- & não \\
+    2015 & 567,090 & 0,829 & 23 & -- & não \\
+    2016 & 601,783 & 0,802 & 23 & -- & não \\
+    2017 & 569,032 & 0,828 & 23 & -- & não \\
+    2018 & 828,948 & 0,823 & 23 & -- & não \\
+    2019 & 763,741 & 0,843 & 23 & -- & não \\
+    2020 & 1152,199 & 0,841 & 23 & -- & não \\
+    2021 & 725,322 & 0,839 & 23 & -- & não \\
+    2022 & 824,146 & 0,848 & 23 & -- & não \\
+    2023 & 684,917 & 0,834 & 23 & -- & não \\
+    2024 & 713,307 & 0,841 & 23 & -- & não \\
+    2025 & 722,352 & 0,822 & 23 & -- & não \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize \textbf{Estatísticas descritivas da série
+  (Tabela~\ref{tab:estatistica_serie}):} média 0,80903; mediana 0,82385;
+  desvio-padrão populacional 0,04175; mínimo 0,7041 em 2013; máximo 0,84835
+  em 2022; amplitude 0,14425. Os 19 pares consecutivos contêm 10 aumentos e
+  9 decréscimos. \label{tab:estatistica_serie}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{ndvi\_annual.csv} e
+  \texttt{analysis\_summary.json}, derivados de MOD13Q1 e CHIRPS v3.0.
+  $\Delta = \mathrm{NDVI}_{t+1} - \mathrm{NDVI}_{t}$, calculado somente para
+  anos secos.
+\end{table}
+
+\subsection{Pares seco--seguinte}
+
+Pela regra empírica p20, os anos secos da série são 2010, 2012 e 2013. Nos
+três pares formados com o ano imediatamente seguinte, a métrica anual aumentou
+em 2 casos e apresentou variação não positiva em 1 caso. O par 2010--2011 passou de 0,7415 para
+0,8224 ($\Delta = 0{,}08085$). O par 2012--2013 passou de 0,7061 para 0,7041
+($\Delta = -0{,}00200$). O par 2013--2014 passou de 0,7041 para 0,8271
+($\Delta = 0{,}12300$).
+
+O par 2012--2013 é o único com variação negativa. Como 2013 também é
+classificado como seco, ele participa de dois pares com papéis distintos: como
+ano seguinte de 2012 e como ano seco de 2013--2014. Essa dupla participação é
+uma consequência da regra de classificação, não uma duplicação de dados. A
+Tabela~\ref{tab:pares} resume os três pares com os valores não arredondados da
+série; a Tabela~\ref{tab:fluxo_anual} registra o fluxo anual que produz esses
+pares.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Pares seco--seguinte e variação observada da métrica anual.}
+  \label{tab:pares}
+  \begin{tabular}{lllrr}
+    \toprule
+    Ano seco & Ano seguinte & NDVI seco & NDVI seguinte & $\Delta$ \\
+    \midrule
+    2010 & 2011 & 0,7415 & 0,8224 & 0,08085 \\
+    2012 & 2013 & 0,7061 & 0,7041 & -0,00200 \\
+    2013 & 2014 & 0,7041 & 0,8271 & 0,12300 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize \textbf{Fluxo anual (Tabela~\ref{tab:fluxo_anual}):} 20 anos
+  observados, 19 transições consecutivas, 10 aumentos, 9 decréscimos e 3 pares
+  definidos pela regra p20, dos quais 2 têm $\Delta > 0$ e 1 tem
+  $\Delta \leq 0$. \label{tab:fluxo_anual}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{drought\_recovery.csv} e
+  \texttt{analysis\_summary.json}. Valores descritivos; sem inferência sobre
+  mecanismos.
+\end{table}
+
+A distribuição espacial desses mesmos anos é apresentada na seção de mapas. A
+diferença entre a métrica da série e a métrica cartográfica é explicitada
+antes da leitura das figuras, de modo a evitar comparação direta entre
+grandezas distintas. O fluxo anual também é uma descrição da série observada:
+a contagem de aumentos e decréscimos não é probabilidade de ocorrência futura
+nem estimativa de tendência.
+
+\section{Resultados: precipitação e agrupamento NDVI}
+
+\subsection{Limiar e distribuição}
+
+A linha de base de 1991--2020 forneceu o vigésimo percentil de 545,392853\,mm,
+apresentado no texto como 545,39\,mm. Esse valor é o limite operacional
+adotado neste estudo: anos com precipitação anual inferior ao limite entram no
+grupo dos anos secos. A regra foi aplicada de forma idêntica a todos os anos da
+série de 2006 a 2025, sem ajustes posteriores.
+
+Na série analisada, os anos abaixo do limite são 2010 (518,729\,mm), 2012
+(299,623\,mm) e 2013 (517,978\,mm). O menor valor anual ocorreu em 2012, e o
+maior em 2009 (1186,552\,mm), seguido por 2020 (1152,199\,mm). Outros anos
+ficaram relativamente próximos ao limite sem o cruzá-lo, como 2007
+(578,149\,mm), 2014 (552,059\,mm), 2015 (567,090\,mm) e 2017 (569,032\,mm).
+Esses valores mostram que a classificação depende da posição exata do limite
+empírico e que pequenas diferenças anuais podem alterar o grupo definido como
+seco.
+
+A Tabela~\ref{tab:sensibilidade_limiar} torna explícita essa dependência ao
+recalcular o limite para cinco percentis da mesma linha de base. O percentil
+p20 permanece a regra principal; os demais são cenários descritivos. O número
+de anos classificados como secos passa de 1 em p10 para 6 em p30, e as
+  contagens de pares com $\Delta>0$ passam de 0 para 2. Nenhum desses cenários
+é interpretado como conferência da regra adotada nem como evidência de
+mecanismo.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Sensibilidade descritiva do limiar de ano seco a percentis da linha de base.}
+  \label{tab:sensibilidade_limiar}
+  \begin{tabular}{@{}lrlccc@{}}
+    \toprule
+    Percentil & Limiar (mm) & Anos secos & $\Delta>0$ & $\Delta\leq0$ & Desc. \\
+    \midrule
+    p10 & 414,768 & 2012 & 0 & 1 & 0 \\
+    p15 & 518,241 & 2012, 2013 & 1 & 1 & 0 \\
+    p20 & 545,393 & 2010, 2012, 2013 & 2 & 1 & 0 \\
+    p25 & 567,576 & 2010, 2012, 2013, 2014, 2015 & 2 & 1 & 2 \\
+    p30 & 575,414 & 2010, 2012, 2013, 2014, 2015, 2017 & 2 & 1 & 3 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{sensitivity\_r1351.json}, derivado dos 35
+  arquivos CHIRPS locais e da série de NDVI de R1342. $\Delta>0$: aumento
+  observado da métrica; $\Delta\leq0$: variação não positiva; Desc.: ano
+  seguinte fora da série ou sem valor registrado.
+\end{table}
+
+Na sensibilidade espacial R1353, a média de 9 $\times$ 9 células produziu
+p20 = 545,393\,mm, enquanto a média ponderada pelas áreas de interseção com o
+retângulo geográfico declarado produziu p20 = 559,516\,mm, diferença de
+14,123\,mm. Os dois suportes selecionaram 2010, 2012 e 2013 como anos secos
+na série 2006--2025. Em 2014, a média ponderada foi 566,223\,mm, isto é,
+6,707\,mm acima do novo corte. A coincidência dos rótulos neste período não
+torna os limiares equivalentes nem valida a classificação; o retângulo de
+ponderação não é a pegada projetada exata do subset MODIS.
+
+\subsection{Leitura conjunta descritiva}
+
+A leitura conjunta das séries de precipitação e NDVI é apresentada sem
+inferência sobre mecanismos. Nos pares 2010--2011 e 2013--2014, ao ano seco
+seguiu-se um valor maior da métrica de NDVI; no par 2012--2013, o valor do ano
+seguinte foi ligeiramente menor. Esses três resultados compõem o conjunto
+  resumido como aumento observado da métrica em dois casos e variação não
+  positiva em um, definidos apenas pela direção da diferença numérica.
+
+A precipitação do ano seguinte aos pares também varia: 2011 registrou
+890,804\,mm e 2014 registrou 552,059\,mm, ambos acima do limite, enquanto
+2013, que é o ano seguinte de 2012, permaneceu abaixo do limite com
+517,978\,mm. A coincidência entre chuva maior e NDVI maior nesses dois pares é
+uma observação, não uma explicação: o desenho não controla outras variáveis e
+não estabelece causalidade. A interpretação desses pares é desenvolvida na
+seção de discussão, onde hipóteses alternativas são mantidas em aberto.
+
+A precisão e a representatividade do produto CHIRPS para o Nordeste brasileiro
+foram avaliadas em trabalho anterior \cite{soares2024}, e a construção do
+conjunto global de precipitação é descrita por \cite{funk2015}. Essas
+referências situam a fonte de dados; elas não constituem conferência
+independente dos resultados aqui apresentados.
+
+\subsection{Clusters exploratórios e áreas por classe}
+
+A Tabela~\ref{tab:areas_clusters} apresenta as áreas estimadas para os cinco
+clusters ordenados pelo centróide de NDVI, de 2010 a 2014. Padrões de NDVI no Nordeste
+brasileiro e relações com precipitação já foram descritos em
+\cite{barbosa2006ndvine,barbosa2016rainfallveg,schucknecht2013ndvine},
+enquanto séries temporais e estimativa de cobertura vegetal são discutidas em
+\cite{tao2020mpdindvi,cui2019coverunmix} e processos de degradação em
+\cite{vicenteserrano2015degradation}. Esses trabalhos situam a interpretação
+dos agrupamentos, sem validar as classes aqui obtidas.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+\caption{Área em km$^2$ por cluster KMeans ordenado pelo centróide de NDVI, em Crateús--CE, 2010--2014.}
+  \label{tab:areas_clusters}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Cluster (centróide crescente) & 2010 & 2011 & 2012 & 2013 & 2014 \\
+    \midrule
+    C1 (menor) & 180,635 & 18,461 & 521,460 & 269,772 & 34,131 \\
+    C2 & 583,657 & 101,265 & 754,686 & 553,444 & 208,595 \\
+    C3 & 461,355 & 377,048 & 105,075 & 387,835 & 609,631 \\
+    C4 & 154,876 & 529,080 & 8,908 & 154,823 & 464,307 \\
+    C5 (maior) & 10,518 & 365,188 & 0,912 & 25,169 & 74,379 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: cálculo local sobre MODIS MOD13Q1; recibo
+  \texttt{ml\_areas\_r1350.json}. As somas anuais são 1391,041, 1391,042,
+  1391,041, 1391,043 e 1391,043\,km$^2$, respectivamente.
+\end{table}
+
+As diferenças entre anos sucessivos não são interpretadas como ganho ou perda
+física de área: elas resultam da contagem de pixels rotulados e do
+arredondamento de cada classe a 0,001\,km$^2$. A soma das cinco classes em cada
+ano varia entre 1391,041 e 1391,043\,km$^2$, embora a malha e a área da célula
+sejam as mesmas. A auditoria numérica independente reproduz essas somas e
+registra a dívida de arredondamento associada.
+
+\subsection{Diferenças de área entre clusters}
+
+A Tabela~\ref{tab:delta_clusters} decompõe, para cada par seco--seguinte, a
+variação da área de cada cluster em km$^2$ e em pontos percentuais da área
+válida do ano seco. Os clusters C1 e C2 perdem área nos três pares; C4 e C5
+ganham área; C3 perde 84,307\,km$^2$ em 2010--2011 e ganha 282,760\,km$^2$ e
+221,796\,km$^2$ nos dois pares seguintes. Os rótulos referem-se aos grupos do
+KMeans, não a classes ecológicas ou conversões de cobertura.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+\caption{Variação da área dos clusters KMeans em km$^2$ e pontos percentuais por par seco--seguinte.}
+  \label{tab:delta_clusters}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Par & Cluster & $\Delta$ (km$^2$) & $\Delta$ (p.p.) \\
+    \midrule
+    2010--2011 & C1 & $-162{,}174$ & $-11{,}658$ \\
+    2010--2011 & C2 & $-482{,}392$ & $-34{,}678$ \\
+    2010--2011 & C3 & $-84{,}307$ & $-6{,}061$ \\
+    2010--2011 & C4 & $374{,}204$ & $26{,}901$ \\
+    2010--2011 & C5 & $354{,}670$ & $25{,}497$ \\
+    \midrule
+    2012--2013 & C1 & $-251{,}688$ & $-18{,}093$ \\
+    2012--2013 & C2 & $-201{,}242$ & $-14{,}467$ \\
+    2012--2013 & C3 & $282{,}760$ & $20{,}327$ \\
+    2012--2013 & C4 & $145{,}915$ & $10{,}490$ \\
+    2012--2013 & C5 & $24{,}257$ & $1{,}744$ \\
+    \midrule
+    2013--2014 & C1 & $-235{,}641$ & $-16{,}940$ \\
+    2013--2014 & C2 & $-344{,}849$ & $-24{,}791$ \\
+    2013--2014 & C3 & $221{,}796$ & $15{,}945$ \\
+    2013--2014 & C4 & $309{,}484$ & $22{,}248$ \\
+    2013--2014 & C5 & $49{,}210$ & $3{,}538$ \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Valores em
+  p.p. calculados sobre a soma anual arredondada do ano seco. A soma algébrica
+  dos deltas é 0,001, 0,002 e 0,000\,km$^2$ nos três pares, igual à diferença
+  entre as somas anuais já arredondadas.
+\end{table}
+
+A mudança observada não é uniforme entre clusters. No par 2010--2011, as
+perdas em C1 e C2 somam $-644{,}566$\,km$^2$, enquanto os ganhos em C4 e C5
+somam $728{,}874$\,km$^2$. No par 2012--2013, C3 ganha
+$282{,}760$\,km$^2$, enquanto C5 ganha $24{,}257$\,km$^2$. No par 2013--2014,
+C4 responde por $309{,}484$\,km$^2$ do aumento. Essas decomposições descrevem
+rótulos relativos do KMeans; não indicam conversão de cobertura pela
+precipitação.
+
+\subsection{Matrizes de transição por pixel}
+
+As matrizes de transição completam a leitura anterior porque registram o destino
+de cada área na classe de origem. A Tabela~\ref{tab:transicao_pixels} resume a
+área válida, a área persistente na mesma classe e a área que mudou de rótulo.
+As Tabelas~\ref{tab:matriz_2010_2011}, \ref{tab:matriz_2012_2013} e
+\ref{tab:matriz_2013_2014} apresentam as três matrizes $5 \times 5$, em que as
+linhas indicam a classe no ano seco e as colunas indicam a classe no ano
+seguinte.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Persistência de rótulo nos pares seco--seguinte, em km$^2$.}
+  \label{tab:transicao_pixels}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Par & Área válida & Persistência & Mudança & Persistência (\%) \\
+    \midrule
+    2010--2011 & 1391,041 & 232,529 & 1158,512 & 16,716 \\
+    2012--2013 & 1391,042 & 615,856 & 775,186 & 44,273 \\
+    2013--2014 & 1391,041 & 354,456 & 1036,585 & 25,481 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Persistência é a
+  soma da diagonal da matriz; mudança é a soma fora da diagonal. Percentuais
+  calculados sobre a área válida do ano seco.
+\end{table}
+
+A persistência é maior no par 2012--2013 (615,856\,km$^2$, 44,273\% da área
+válida) e menor no par 2010--2011 (232,529\,km$^2$, 16,716\%). Essa ordem não
+coincide com a ordem das variações da métrica anual: o par com menor
+persistência teve aumento da métrica anual, e o par com maior persistência teve
+queda marginal. O resultado reforça que a métrica anual e a distribuição por
+classes capturam aspectos distintos da mesma janela observada.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Matriz de transição 2010--2011, em km$^2$; linhas: 2010, colunas: 2011.}
+  \label{tab:matriz_2010_2011}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Origem / destino & C1 & C2 & C3 & C4 & C5 \\
+    \midrule
+    C1 & 17,226 & 41,053 & 63,700 & 46,205 & 12,450 \\
+    C2 & 1,234 & 52,055 & 202,477 & 223,889 & 104,002 \\
+    C3 & 0,000 & 7,942 & 94,450 & 197,057 & 161,906 \\
+    C4 & 0,000 & 0,215 & 16,207 & 60,212 & 78,243 \\
+    C5 & 0,000 & 0,000 & 0,215 & 1,717 & 8,586 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Soma das linhas
+  e das colunas 1391,041\,km$^2$.
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Matriz de transição 2012--2013, em km$^2$; linhas: 2012, colunas: 2013.}
+  \label{tab:matriz_2012_2013}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Origem / destino & C1 & C2 & C3 & C4 & C5 \\
+    \midrule
+    C1 & 241,384 & 221,152 & 52,377 & 6,386 & 0,161 \\
+    C2 & 26,403 & 321,290 & 284,262 & 108,617 & 14,114 \\
+    C3 & 1,181 & 10,411 & 49,318 & 35,580 & 8,586 \\
+    C4 & 0,590 & 0,483 & 1,771 & 3,810 & 2,254 \\
+    C5 & 0,215 & 0,107 & 0,107 & 0,429 & 0,054 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Soma das linhas
+  e das colunas 1391,042\,km$^2$.
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Matriz de transição 2013--2014, em km$^2$; linhas: 2013, colunas: 2014.}
+  \label{tab:matriz_2013_2014}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Origem / destino & C1 & C2 & C3 & C4 & C5 \\
+    \midrule
+    C1 & 29,462 & 96,596 & 116,452 & 26,188 & 1,073 \\
+    C2 & 3,918 & 82,268 & 274,226 & 174,678 & 18,353 \\
+    C3 & 0,698 & 23,612 & 160,243 & 173,176 & 30,106 \\
+    C4 & 0,054 & 5,581 & 52,162 & 77,331 & 19,695 \\
+    C5 & 0,000 & 0,537 & 6,547 & 12,933 & 5,152 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{numeric\_audit\_r1351.json}. Soma das linhas
+  e das colunas 1391,041\,km$^2$.
+\end{table}
+
+A leitura das matrizes é estritamente descritiva. Em 2010--2011, a maior
+entrada fora da diagonal é 223,889\,km$^2$, de C2 para C4; em
+2012--2013, é 284,262\,km$^2$, de C2 para C3; em 2013--2014, é
+274,226\,km$^2$, também de C2 para C3. Esses fluxos correspondem a
+mudanças de rótulo entre limiares definidos a partir do agrupamento. Como o
+modelo não observa uso do solo, fenologia ou umidade, as matrizes não explicam
+as transições e não estabelecem causalidade.
+
+\section{Cartografia comparativa dos pares}
+
+\subsection{Métrica, suporte e legenda}
+
+As Figuras~\ref{fig:par_2010_2011}--\ref{fig:par_2013_2014} apresentam os
+três pares seco--seguinte. Cada painel representa o máximo por pixel das
+composições MOD13Q1 válidas no respectivo ano, com máscara
+\texttt{pixel\_reliability} igual a 0 ou 1. Essa métrica cartográfica não é a
+métrica da série anual (maior valor entre medianas espaciais) nem a mediana
+temporal usada no agrupamento KMeans. As três representações não devem ser
+comparadas como se fossem uma única variável.
+
+Para facilitar a comparação visual, os seis mapas usam os mesmos intervalos
+de cor: $[-1,0)$, $[0,0{,}2)$, $[0{,}2,0{,}4)$, $[0{,}4,0{,}6)$,
+$[0{,}6,0{,}8)$, $[0{,}8,1]$ e sem dados. As classes são exclusivamente
+intervalos de simbologia, definidos para este estudo; não são estados
+ecológicos validados, categorias de uso/cobertura ou os cinco rótulos do
+agrupamento KMeans. O mapa não identifica água, nuvem, solo, espécies ou
+condição agronômica. A simbologia preserva as cores do conjunto cartográfico
+R1344, mas substitui rótulos ecológicos não validados por intervalos numéricos.
+
+O raster de saída tem grade geográfica de $0{,}002^\circ$ e foi reamostrado
+por vizinho mais próximo a partir dos rasters locais R1344. As imagens PNG
+foram ampliadas por vizinho mais próximo para apresentação; esse aumento não
+acrescenta resolução analítica. As coordenadas são expressas como WGS 84
+geográfico (EPSG:4326 para intercâmbio), conforme a transformação local
+documentada no pipeline R1344, sem validação geodésica independente. A barra
+gráfica de 5\,km é aproximada no centro da grade (~$5{,}17^\circ$ S); não se
+apresenta escala numérica, pois a escala varia com a latitude e a projeção.
+
+\newcommand{\ndviclass}[2]{\fcolorbox[HTML]{000000}{#1}{\rule{0pt}{1.05ex}\rule{1.05ex}{0pt}}\,\scriptsize #2}
+\newcommand{\ndvilegend}{%
+  \begin{center}\footnotesize\textbf{Legenda comum — NDVI (adimensional)}\\[-1pt]
+  \begin{tabular}{@{}llll@{}}
+    \ndviclass{6b7f99}{$-1\leq x<0$} &
+    \ndviclass{b99a63}{$0\leq x<0{,}2$} &
+    \ndviclass{d9c45b}{$0{,}2\leq x<0{,}4$} &
+    \ndviclass{8fbf63}{$0{,}4\leq x<0{,}6$} \\
+    \ndviclass{3f8f4a}{$0{,}6\leq x<0{,}8$} &
+    \ndviclass{1e5c34}{$0{,}8\leq x\leq1$} &
+    \ndviclass{d9d9d9}{Sem dados} &
+  \end{tabular}\end{center}}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(a) 2010 — ano classificado como seco}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2010_seco_panel.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(b) 2011 — ano seguinte}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2011_seguinte_panel.png}
+  \end{minipage}
+  \ndvilegend
+  \caption{NDVI por pixel no par 2010--2011. Os anos secos foram selecionados
+  pela regra empírica CHIRPS p20; a comparação é descritiva, sem atribuição
+  causal à chuva. A barra gráfica de 5\,km é aproximada no centro da grade.}
+  \label{fig:par_2010_2011}
+  {\footnotesize Fonte: MODIS MOD13Q1 local, processamento R1344/R1359; máscara
+  por pixel reliability 0/1. A grade WGS 84 de $0{,}002^\circ$ é uma
+  reamostragem e a janela não representa o limite municipal. Atribuição da
+  base didática: Ujaval Gandhi; Spatial Thoughts; CC BY 4.0; obra derivada,
+  sem endosso. Classes cartográficas não são classes ecológicas validadas.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(a) 2012 — ano classificado como seco}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2012_seco_panel.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(b) 2013 — ano seguinte}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2013_seguinte_panel.png}
+  \end{minipage}
+  \ndvilegend
+  \caption{NDVI por pixel no par 2012--2013. A variação da métrica anual foi
+  $-0{,}00200$; o mapa não é uma validação ecológica nem uma medida de causa.}
+  \label{fig:par_2012_2013}
+  {\footnotesize Fonte: MODIS MOD13Q1 local, processamento R1344/R1359; máscara
+  por pixel reliability 0/1. A grade WGS 84 de $0{,}002^\circ$ é uma
+  reamostragem e a janela não representa o limite municipal. Atribuição da
+  base didática: Ujaval Gandhi; Spatial Thoughts; CC BY 4.0; obra derivada,
+  sem endosso. Classes cartográficas não são classes ecológicas validadas.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(a) 2013 — ano classificado como seco}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2013_seco_panel.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \textbf{(b) 2014 — ano seguinte}\\[-1pt]
+    \includegraphics[width=\linewidth]{ndvi_2014_seguinte_panel.png}
+  \end{minipage}
+  \ndvilegend
+  \caption{NDVI por pixel no par 2013--2014. O ano de 2013 também aparece
+  como ano seguinte no par anterior; é a mesma observação anual, reapresentada
+  com função temporal distinta.}
+  \label{fig:par_2013_2014}
+  {\footnotesize Fonte: MODIS MOD13Q1 local, processamento R1344/R1359; máscara
+  por pixel reliability 0/1. A grade WGS 84 de $0{,}002^\circ$ é uma
+  reamostragem e a janela não representa o limite municipal. Atribuição da
+  base didática: Ujaval Gandhi; Spatial Thoughts; CC BY 4.0; obra derivada,
+  sem endosso. Classes cartográficas não são classes ecológicas validadas.}
+\end{figure}
+
+Os mapas tornam visível a heterogeneidade espacial na janela de análise, mas
+não resolvem a discrepância de suporte espacial documentada em R1353: a
+solicitação MODIS nominal foi de $40\,\mathrm{km}\times40\,\mathrm{km}$,
+enquanto os metadados da matriz nativa retornada descrevem
+$161\times161$ pixels de $231{,}656\,\mathrm{m}$, cerca de $37{,}297\,\mathrm{km}$
+por lado no plano sinusoidal. O retângulo geográfico usado na saída e na
+sensibilidade CHIRPS não é a pegada projetada exata desse subset. A escolha do
+suporte operacional deve ser resolvida antes de uma submissão; as figuras não
+devem ser interpretadas como mapa municipal nem como comparação de áreas
+ecológicas.
+
+\section{Discussão}
+
+\subsection{Leitura dos três pares}
+
+A série analisada permite descrever três transições associadas aos anos
+classificados como secos. Em 2010--2011 e 2013--2014, o NDVI anual máximo foi
+maior no ano seguinte; em 2012--2013, foi marginalmente menor. O padrão
+observado é heterogêneo: dois aumentos de magnitude diferente e uma pequena
+queda. As diferenças numéricas são $0{,}08085$, $-0{,}00200$ e $0{,}12300$.
+A heterogeneidade é coerente com a literatura que destaca a sensibilidade do
+NDVI à variabilidade climática em áreas semiáridas \cite{fayech2020} e com a
+advertência de que o índice combina respostas de vegetação e solo
+\cite{tucker1979,huete2002}. Essa coerência temática não é conferência dos
+valores locais obtidos aqui.
+
+O par 2012--2013 merece atenção porque 2013 é simultaneamente o ano seguinte
+de um par e o ano seco do par seguinte. O valor de 2013 é menor que o de 2012,
+mas o valor de 2014 é maior que o de 2013. A leitura encadeada mostra que a
+classificação binária de ano seco não determina a direção da mudança no ano
+seguinte: a mesma condição de precipitação abaixo do limite aparece seguida
+por aumentos em dois casos e por uma queda em um caso. Esses três resultados
+não sustentam uma regularidade temporal estável.
+
+A magnitude da queda em 2012--2013 é pequena em comparação com os aumentos,
+mas não deve ser descartada por essa razão. Com apenas três pares, a direção
+observada não pode ser resumida em uma média com significado inferencial. A
+proposição descritiva registrada no método -- a direção de $\Delta$ não é
+uniforme -- é examinada diretamente pela presença de um par com
+$\Delta \leq 0$. O critério de refutação também é direto: se os três pares
+tivessem $\Delta > 0$ com os mesmos insumos e a mesma métrica, a proposição
+seria refutada. Nesse exercício não se estabelece causalidade.
+
+\subsection{Leitura dos clusters exploratórios de NDVI}
+
+O agrupamento não supervisionado introduz uma camada espacial que a métrica
+anual única não contém. Nos três pares seco--seguinte, os clusters C1 e C2
+diminuem de área e C4 e C5 aumentam. C3 apresenta comportamento misto: perda de
+84,307\,km$^2$ em 2010--2011 e ganhos de 282,760\,km$^2$ e 221,796\,km$^2$ em
+2012--2013 e 2013--2014. Essa redistribuição descreve mudanças nos rótulos do
+agrupamento, não uma medida de recuperação ecológica validada em campo. O
+modelo não identifica tipos de cobertura ou uso da terra.
+
+As variações entre clusters não são proporcionais. Em 2010--2011, os ganhos em
+C4 ($374{,}204$\,km$^2$) e C5 ($354{,}670$\,km$^2$) superam as perdas em C1 e
+C2 ($-162{,}174$ e $-482{,}392$\,km$^2$), enquanto C3 também perde área. Em
+2012--2013, C3 tem o maior ganho ($282{,}760$\,km$^2$), e o ganho de C5 é
+$24{,}257$\,km$^2$. Em 2013--2014, C4 responde pelo maior ganho,
+$309{,}484$\,km$^2$. Essa distribuição heterogênea mostra que a direção
+agregada da métrica anual não descreve, por si mesma, a trajetória dos
+agrupamentos de NDVI.
+
+A comparação com a série R1342 exige cautela: aquela usa o maior valor entre
+medianas espaciais anuais, os mapas R1344 usam o máximo por pixel e o
+agrupamento usa a mediana temporal por pixel. Direções diferentes entre essas
+métricas seriam esperáveis e não indicariam contradição. Com três pares e uma
+única janela, o resultado delimita uma descrição local; não há base para
+generalizar a resposta da vegetação a outras regiões ou para atribuir a
+mudança observada a uma causa específica.
+
+\subsection{Matrizes de transição e persistência}
+
+As matrizes por pixel deslocam o foco da área final para o destino da área de
+origem. A persistência de rótulo é de 232,529\,km$^2$ em 2010--2011,
+615,856\,km$^2$ em 2012--2013 e 354,456\,km$^2$ em 2013--2014, ou 16,716\%,
+44,273\% e 25,481\% da área válida do respectivo ano seco. A ordem não acompanha
+a ordem das variações da métrica anual: o par com menor persistência
+(2010--2011) apresentou aumento de 0,08085 na métrica, e o par com maior
+persistência (2012--2013) apresentou queda de 0,00200. Essa divergência é
+esperada porque a métrica anual resume uma distribuição espacial em um número,
+enquanto a matriz conserva a correspondência por pixel.
+
+As entradas fora da diagonal concentram a mudança observada. Em 2010--2011, a
+maior transição é de C2 para C4, com 223,889\,km$^2$; em 2012--2013 e
+2013--2014, as maiores transições são de C2 para C3, com 284,262 e
+274,226\,km$^2$, respectivamente. Em 2012--2013, 241,384\,km$^2$ permanecem
+em C1, 221,152\,km$^2$ passam de C1 para C2 e 52,377\,km$^2$ de C1 para C3.
+Esses números descrevem mudanças de rótulo do agrupamento; não identificam
+processos de uso da terra, fenologia ou umidade que possam tê-los produzido.
+
+A soma das linhas e das colunas difere em até 0,002\,km$^2$ entre pares por
+causa do arredondamento das áreas por classe a 0,001\,km$^2$. Essa dívida é
+registrada explicitamente na auditoria numérica e não é interpretada como
+ganho ou perda física de área. A coerência entre linhas, colunas e somas
+anuais é uma checagem interna de contabilidade espacial, não uma inferência
+sobre o mecanismo que gerou as transições.
+
+\subsection{Sensibilidade da classificação}
+
+A sensibilidade a cinco percentis mostra que o conjunto de anos rotulados como
+secos depende do corte adotado. Com p10, apenas 2012 é seco e não há aumento
+da métrica nesse par. Com p15, entram 2012 e 2013, com um aumento e uma
+variação não positiva. Com p20, a regra principal do estudo seleciona 2010,
+2012 e 2013, com dois aumentos da métrica e uma variação não positiva. Com
+p25 e p30, os anos secos passam a cinco e seis, respectivamente,
+e surgem casos desconhecidos porque o ano seguinte está fora da série de 2006 a
+2025 ou não possui valor registrado na regra de R1342.
+
+Os limiares variam de 414,768\,mm em p10 a 575,414\,mm em p30. O limiar de
+p20 está entre eles, em 545,393\,mm na série local reconstruída. A mudança no
+número de anos selecionados não é uma falha da regra principal: ela é uma
+consequência esperada de escolher um quantil empírico sobre uma distribuição
+com anos próximos ao corte, como 2014 e 2015. O exercício indica que a
+classificação é uma decisão metodológica explícita e que a interpretação dos
+três pares depende dessa decisão.
+
+Os cenários alternativos não são testes de hipótese e não estabelecem
+causalidade. Eles não substituem a regra p20, não elevam a confiança no
+resultado principal e não produzem uma estimativa de probabilidade de aumento
+futuro do NDVI. O que eles oferecem é uma descrição da dependência entre
+limiar, conjunto de anos e contagem observacional de pares com $\Delta>0$.
+
+A análise R1353 examinou uma segunda decisão espacial sem substituir a regra
+legada. O p20 passou de 545,393\,mm na janela CHIRPS de 9 $\times$ 9 para
+559,516\,mm na média ponderada pelas interseções com o retângulo geográfico
+declarado, diferença de 14,123\,mm, mas os anos secos permaneceram 2010, 2012 e 2013. Essa estabilidade
+dos rótulos vale somente para duas definições de suporte, uma área e um período;
+ela não demonstra equivalência entre os produtos nem valida o limiar empírico.
+O retângulo contém os cantos transformados do subset MODIS, mas não coincide
+com sua pegada projetada. Além disso, a solicitação nominal de 40\,km por lado
+retornou uma malha de 161 $\times$ 161 pixels, com 37,297\,km por lado no
+plano sinusoidal. Essa diferença precisa ser mantida explícita e resolvida na
+definição espacial antes de uma submissão, sem reinterpretar os recibos
+anteriores.
+
+\subsection{Auditoria numérica e checagem formal}
+
+A auditoria numérica independente recalculou áreas, somas, deltas e matrizes
+sem invocar o ajuste KMeans, reaproveitando apenas os limites já registrados no
+recibo R1350. A concordância com o recibo original é exata após o
+arredondamento a três casas decimais. As somas anuais ficam entre 1391,041 e
+1391,043\,km$^2$, e as somas dos deltas são 0,001, 0,002 e 0,000\,km$^2$.
+Essas diferenças são consistentes com a contabilidade de classes arredondadas
+e não representam variação física da área da janela.
+
+A checagem formal em Lean 4 incide sobre cálculos exatos: a área da célula como
+fração racional, o intervalo de arredondamento para nove casas, os quatro
+pontos médios entre centróides, as cinco somas anuais, as três somas de deltas
+e a conversão de um delta em pontos percentuais. Doze teoremas com prefixo
+\texttt{crateus\_} foram compilados localmente com exit code zero, sem
+\texttt{sorry}, \texttt{admit} ou \texttt{axiom}. O recibo registra hashes do
+fonte e do log, o que permite repetir a checagem com o mesmo compilador.
+
+Essa checagem aumenta a rastreabilidade aritmética dos números relatados, mas
+não avalia a qualidade do desenho observacional, a precisão dos sensores ou a
+adequação do limiar empírico. Ela não é conferência externa, nota editorial ou
+endosso. Da mesma forma, a auditoria numérica é um segundo cálculo local sobre
+os mesmos insumos; ela não cria uma fonte independente de dados.
+
+\subsection{Hipóteses não testadas}
+
+Diversas explicações alternativas permanecem compatíveis com os dados
+observados. A fenologia da vegetação nativa pode deslocar o pico de verde
+dentro do ano e alterar o valor da métrica anual sem mudança na cobertura
+permanente. A composição de máximo valor por pixel, usada nos mapas, tende a
+reter observações de melhor condição espectral; já a métrica da série resume
+medianas espaciais e pode responder de forma distinta a nuvens e a pixels de
+baixa qualidade. A distribuição espacial das classes nos mapas mostra
+heterogeneidade interna no subset MODIS efetivamente retornado (161 $\times$
+161 pixels, 37,297\,km por lado), o que reforça a cautela ao resumir a área
+em um único número.
+
+A precipitação anual é apenas um resumo do regime hídrico. A distribuição
+intra-anual, o intervalo entre eventos e a umidade do solo anterior ao período
+de crescimento não foram analisados. Práticas de uso do solo, corte, queima e
+eventual revegetação de pastagens também não foram observadas. Como essas variáveis não
+foram medidas, o estudo não estabelece causalidade: ele registra a direção das
+diferenças e mantém as hipóteses em aberto.
+
+A escolha de cinco agrupamentos e da semente 42 também é uma decisão de
+modelagem. Ela foi fixada no recibo R1350 e mantida congelada neste ciclo para
+que a auditoria numérica pudesse reaproveitar os mesmos limites. Não foi feita
+comparação com outros números de agrupamentos, e nenhuma medida interna foi
+convertida em evidência de que cinco seja o número ótimo para a região. Essa
+limitação é metodológica e não altera os valores observados. O silhouette de
+0,523529, calculado sobre amostra de 6.481 valores, descreve separação interna
+na amostra; não valida as cinco classes como estados ecológicos e não corrige a
+repetição de posições espaciais entre os 129.605 valores pixel-ano agrupados.
+
+\subsection{Comparação com fontes e limites}
+
+A fonte de precipitação tem desempenho avaliado para o Nordeste brasileiro
+\cite{soares2024}, e a base CHIRPS foi descrita em detalhe por \cite{funk2015}.
+Essas referências apoiam a escolha do produto, mas não substituem conferência
+local dos valores. O recibo de proveniência registra URLs, datas de acesso e
+hashes SHA-256 de todos os arquivos utilizados, o que permite repetir o
+processamento com os mesmos insumos. A repetição determinística local não
+equivale a revisão por outras pessoas.
+
+A janela espacial é pequena e o período de 20 anos inclui apenas três anos
+secos pela regra adotada. Com três pares, não há base para estimar tendência,
+sazonalidade de longo prazo ou probabilidade de aumento futuro do NDVI. A série também é
+sensível ao número de composições válidas por ano, ainda que todas as contagens
+observadas sejam 23. Por fim, os limiares de classe dos mapas são decisões
+deste estudo e não representam uma norma externa.
+
+\subsection{Delimitação conceitual dos agrupamentos}
+
+Os cinco grupos C1--C5 são ordenados pelos centróides ajustados sobre a
+mediana temporal por pixel de 2010 a 2014 e pelos pontos médios entre
+centróides consecutivos. Esses rótulos representam posições relativas dentro
+da distribuição local de NDVI, não propriedades medidas diretamente no terreno
+nem categorias de solo, cobertura, uso ou condição agronômica. Nenhum grupo foi
+conferido por observação de campo.
+
+Essa delimitação evita duas leituras indevidas. A primeira seria tratar as
+classes como categorias fixas de cobertura, quando os limites dependem do
+ajuste realizado sobre esta janela e este período. A segunda seria interpretar
+a mudança de rótulo de um pixel como mudança de uso da terra; o modelo observa
+apenas o valor espectral resumido e não distingue causas possíveis. A matriz de
+transição quantifica a primeira ideia como redistribuição observada de rótulos,
+mas não autoriza a segunda interpretação.
+
+A ordem dos grupos é uma consequência da ordenação dos centróides, não uma
+hierarquia ecológica validada. Os pontos médios entre centróides foram
+calculados como frações exatas e posteriormente arredondados apenas para
+apresentação. A checagem formal em Lean 4 incide sobre essas frações e sobre a
+área da célula, verificando que os limites e as conversões usados no texto
+correspondem ao recibo numérico. A checagem é aritmética: ela não avalia se os
+grupos são interpretáveis como estados da vegetação.
+
+Por fim, a comparação entre métricas deve permanecer explícita. A série anual
+usa o maior valor entre medianas espaciais, os mapas usam o máximo por pixel e
+o agrupamento usa a mediana temporal por pixel. Quando duas dessas medidas
+apontam direções diferentes, o resultado é uma consequência das definições,
+não uma contradição entre artefatos. Manter as definições separadas é parte do
+rigor interpretativo deste estudo e evita que um número único substitua a
+distribuição espacial que o originou.
+
+\subsection{Síntese integrada e implicações}
+
+A leitura integrada combinou a série anual de NDVI, as áreas por cluster e as
+matrizes de transição por pixel. Essas três camadas
+mostram que a direção da métrica anual e a redistribuição dos rótulos não são
+redutíveis uma à outra; as matrizes mostram que a persistência varia
+entre pares e não acompanha a direção da métrica anual. A sensibilidade ao
+percentil acrescenta que o próprio conjunto de pares depende da regra de
+classificação. Essas camadas são descrições complementares de uma mesma janela
+observacional.
+
+Uma extensão natural seria ampliar a janela espacial e o período, comparar o
+impacto de diferentes métricas sobre os mesmos anos secos e incluir variáveis
+de umidade do solo e de uso do solo. Também seria útil estender a checagem a
+outros números de agrupamentos e a outras janelas CHIRPS, mantendo os atuais
+recibos como base de comparação. Essas etapas permitiriam transformar as
+hipóteses descritivas aqui levantadas em perguntas mais delimitadas, sem
+alterar o que foi efetivamente observado neste estudo.
+
+\section{Conclusão}
+
+O estudo descreveu a variação do NDVI em uma janela local centrada em
+Crateús--CE, entre 2006 e 2025, combinando MODIS MOD13Q1, CHIRPS e sínteses
+espaciais. Pela regra empírica p20 da linha de base CHIRPS 1991--2020, foram
+classificados como secos 2010, 2012 e 2013. Nos três pares anuais, a métrica
+NDVI aumentou em dois casos (2010--2011 e 2013--2014) e variou ligeiramente
+para baixo em um (2012--2013). A resposta à pergunta é descritiva: a direção
+da variação não foi uniforme. O aumento do índice não constitui, por si só,
+recuperação ecológica, e o desenho não atribui qualquer diferença à
+precipitação.
+
+O agrupamento exploratório acrescentou uma descrição de rótulos espaciais
+relativos ao NDVI. As diferenças entre clusters e as matrizes de transição
+mostram que a síntese anual, o máximo por pixel dos mapas e a mediana temporal
+por pixel respondem a perguntas distintas. Os clusters C1--C5 não foram
+validados em campo e não identificam classes de cobertura, uso da terra ou
+condições agronômicas. As três figuras pareadas tornam explícitos os intervalos
+numéricos da simbologia, a categoria sem dados, a grade de coordenadas, a
+orientação e uma barra de escala aproximada, sem rotular estados ecológicos.
+
+O estudo mitiga uma lacuna operacional local ao reunir série, regra de
+classificação e mapas pareados com métricas e limites mais explícitos. A
+seleção bibliográfica consultada inclui estudos regionais sobre variabilidade
+de NDVI e desempenho do CHIRPS no Nordeste, mas não resulta de busca
+sistemática e não demonstra que inexistam estudos locais de Crateús. Portanto,
+não se afirma uma lacuna publicada comprovada, originalidade exclusiva ou
+generalização para o semiárido.
+
+Uma limitação espacial relevante permanece aberta: a solicitação nominal
+MODIS de $40\,\mathrm{km}\times40\,\mathrm{km}$ retornou uma matriz nativa
+$161\times161$ de pixels de $231{,}656\,\mathrm{m}$, cerca de
+$37{,}297\,\mathrm{km}$ por lado no plano sinusoidal. O retângulo geográfico
+declarado na cartografia e na sensibilidade CHIRPS não coincide com a pegada
+projetada exata desse subset. A diferença entre os dois limiares p20
+(545,393\,mm na janela CHIRPS legada e 559,516\,mm no retângulo ponderado)
+e a estabilidade dos anos classificados valem somente para as definições
+testadas; não demonstram equivalência dos suportes. A delimitação operacional
+deve ser escolhida e harmonizada antes de uma submissão. A barra gráfica
+cartográfica é aproximada e a transformação geográfica não recebeu validação
+geodésica independente.
+
+Como próximos passos, são necessários: busca bibliográfica reproduzível em
+bases adequadas e síntese crítica dos textos integrais; escolha explícita do
+suporte espacial e recomputação harmonizada autorizada; avaliação de
+estabilidade do KMeans para alternativas plausíveis, sem rotulagem ecológica
+não validada; depósito de dados e código em repositório persistente, se as
+licenças permitirem; conferência das instruções do periódico-alvo; e revisão
+externa independente. Até essas etapas, esta versão é um manuscrito de
+trabalho, não uma submissão pronta nem uma nota ou classificação editorial.
+
+A autoria identificada para esta versão é Marcelo Claro Laranjeira, com ORCID
+0000-0001-8996-2887 e e-mail \texttt{marceloclaro@gmail.com}, informações
+fornecidas pelo usuário. A afiliação não foi informada; a correspondência do
+perfil público ORCID não pôde ser confirmada nesta etapa. A atribuição da base
+didática original permanece: Ujaval Gandhi, Spatial Thoughts, CC BY 4.0, obra
+derivada, sem endosso. O uso de ferramentas de IA é declarado; o autor deve
+revisar e confirmar a versão final e a responsabilidade pelo conteúdo.
+
+\section{Referências}
+
+\subsection{Critérios de inclusão e rastreabilidade}
+
+As obras citadas situam quatro componentes do estudo: a precipitação CHIRPS
+\cite{funk2015,soares2024,paredestrepo2017chirpsne}; a origem e as propriedades
+do NDVI/MODIS
+\cite{tucker1979,huete2002,huete1994modisindices,huete1997vicomparison,bhandari2011mod13q1};
+as relações entre séries espectrais, precipitação, seca e vegetação em contextos
+semiáridos \cite{fayech2020,almalki2022coverreview,klisch2016droughtndvi,xie2021droughtdindices,chang2021vegdrought,bageshree2022multidrought,barbosa2006ndvine,barbosa2016rainfallveg,schucknecht2013ndvine,tao2020mpdindvi,dutta2018chirpsndvi,lacouture2020recovery,vicenteserrano2015degradation};
+e agrupamento e estimativa de cobertura
+\cite{han2023kmeans,ji2022fcm,cui2019coverunmix}. A bibliografia é uma seleção
+de trabalhos já identificados no projeto e não resulta de revisão sistemática.
+Nesta revisão foram conferidos os metadados nas páginas DOI de Barbosa et al.
+(2006), Barbosa e Lakshmi Kumar (2016), Schucknecht et al. (2013),
+Paredes-Trejo et al. (2017) e Soares et al. (2024). Essa conferência
+bibliográfica não substitui leitura integral, avaliação metodológica ou síntese
+exaustiva da literatura, e não prova ausência de trabalhos locais.
+
+Os insumos e recibos disponíveis nesta versão são arquivos locais do projeto:
+35 rasters anuais CHIRPS, subconjuntos MODIS, código de processamento e
+auditorias com hashes. Não foi definido repositório público ou DOI para dados e
+código, nem se afirma disponibilidade aberta do pacote. A redistribuição dos
+insumos permanece sujeita aos termos de suas fontes. Os recibos locais
+documentam proveniência e operações executadas, mas não equivalem a validação
+externa, revisão por pares ou garantia de reprodução em outro ambiente.
+
+\bibliography{references}

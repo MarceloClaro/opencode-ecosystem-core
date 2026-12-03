@@ -328,6 +328,16 @@ coordena a análise com origem e evidências. Na CLI, use
 `rea analyze /caminho/absoluto/app`. Consulte [REA no Core](docs/REA.md)
 para catálogo, disponibilidade e instalação identificada.
 
+## Analisar vídeos com rea-video
+
+Use `.venv/bin/python -m marceloclaro.cli rea-video status` para conferir presença
+sem executar o programa externo. `summary out/ref/breakdown.json` resume um
+pacote existente; `decompose video.mp4 --out out/ref --dry-run` planeja a análise
+e `--yes` autoriza o processamento local. A instalação externa não é automática.
+VLM/modelos opcionais e geração paga ficam desativados. A mesma entrada está no
+MCP como `ecosystem_rea_video`, sempre sob MarceloClaro.
+Consulte [rea-video no Core](docs/REA_VIDEO.md) para contrato, licença e limites.
+
 ## MCP local Tiangong (HDR/RSIR/VRP)
 
 O servidor `tiangong-hdr` roda por stdio e não acessa rede, credenciais ou

@@ -1,0 +1,198 @@
+\section{Mapas dos pares seco--seguinte}
+
+\subsection{Conjunto cartográfico e métrica}
+
+O conjunto cartográfico é composto por seis papéis de mapa, produzidos no
+ciclo R1344 a partir dos mesmos arquivos MODIS locais da série. Os slugs dos
+mapas são \texttt{2010\_seco}, \texttt{2011\_seguinte}, \texttt{2012\_seco},
+\texttt{2013\_seco}, \texttt{2013\_seguinte} e \texttt{2014\_seguinte}. Cada
+slug identifica um papel com título próprio; o ano de 2013 aparece em dois
+papéis, um como ano seco e outro como ano seguinte, com funções argumentativas
+distintas.
+
+A métrica cartográfica é o \cartometric\ das composições válidas de cada ano.
+Essa métrica difere da métrica da série anual, que adota o maior valor entre
+as medianas espaciais das composições. Consequentemente, o valor associado a
+um mapa não deve ser comparado diretamente ao valor da
+Tabela~\ref{tab:ndvi_anual}. A diferença é metodológica e está declarada no
+método; ela não indica divergência entre artefatos.
+
+A referência espacial de saída é SIRGAS2000/WGS84 (EPSG:4326 para intercâmbio),
+com resolução de $0{,}002^\circ$. O GeoTIFF gerado por OpenCV não contém
+geotag embutido; o arquivo \texttt{.tfw} associado declara a transformação
+affine. Os arquivos \texttt{.svg} contêm título, legenda, norte, escala, grade,
+atribuição e limitações. A escala e a precisão cartográfica não foram objeto
+de conferência independente, e as figuras não são adequadas para navegação.
+
+\subsection{Metadados e rastreabilidade}
+
+A Tabela~\ref{tab:metadados_mapas} fixa a correspondência entre cada papel de
+mapa, seu ano e sua função no par seco--seguinte. Os prefixos de hash permitem
+localizar o artefato integral no manifesto cartográfico, que registra os
+hashes SHA-256 completos dos arquivos \texttt{.png}, \texttt{.tif},
+\texttt{.tfw} e \texttt{.svg}. O mesmo manifesto declara 120 lotes e 920
+arquivos MODIS como insumos do processo R1344, sem inclusão de rasters
+sintéticos ou de nova fonte geoespacial.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Metadados dos seis papéis de mapa e hashes abreviados das imagens.}
+  \label{tab:metadados_mapas}
+  \begin{tabular}{@{}lllrl@{}}
+    \toprule
+    Slug & Papel & Ano & SHA-256 (12) & Observação \\
+    \midrule
+    \texttt{2010\_seco} & Ano seco & 2010 & e429922e5b90 & Início do par 2010--2011 \\
+    \texttt{2011\_seguinte} & Ano seguinte & 2011 & 21333fc5e741 & Fim do par 2010--2011 \\
+    \texttt{2012\_seco} & Ano seco & 2012 & 9e673c982004 & Início do par 2012--2013 \\
+    \texttt{2013\_seco} & Ano seco & 2013 & 313409afedc4 & Início do par 2013--2014 \\
+    \texttt{2013\_seguinte} & Ano seguinte & 2013 & 313409afedc4 & Mesma imagem, papel distinto \\
+    \texttt{2014\_seguinte} & Ano seguinte & 2014 & e3f6e05b0ddc & Fim do par 2013--2014 \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{maps\_manifest.json}, identificador
+  7388e2c3d8e11875cba22931a261640074220a60c6d0a971b114beb5e2e93f33. A
+  repetição do hash em 2013 indica reutilização do mesmo ano com funções
+  argumentativas diferentes, não duplicação de observação.
+\end{table}
+
+\subsection{Legenda e classes}
+
+A legenda adota sete classes: ``Água / nuvem / sem vegetação'' ($-1{,}0$ a
+$0{,}0$), ``Solo exposto / vegetação esparcida'' ($0{,}0$ a $0{,}2$),
+``Vegetação baixa'' ($0{,}2$ a $0{,}4$), ``Vegetação moderada'' ($0{,}4$ a
+$0{,}6$), ``Vegetação densa'' ($0{,}6$ a $0{,}8$), ``Vegetação muito densa''
+($0{,}8$ a $1{,}0$) e ``Sem dados / máscara de qualidade''.
+Esses são limiares adotados neste estudo; não são norma certificada do IBGE ou
+do INPE. A classe
+de sem dados é mantida separada para não confundir ausência de observação com
+vegetação esparcida.
+
+Esses limiares cartográficos são distintos dos cinco limites usados no
+agrupamento KMeans, que derivam de centróides estimados sobre a mediana temporal
+por pixel. Por essa razão, a leitura visual das figuras não deve ser
+transformada em contagem das classes de vigor da
+Tabela~\ref{tab:areasvigor}. As duas representações são complementares e
+respondem a perguntas diferentes dentro do mesmo desenho observacional.
+
+Os sete limiares cartográficos descritos acima derivam do máximo por pixel das
+composições válidas. Os cinco clusters KMeans das Tabelas~\ref{tab:areasvigor} e
+\ref{tab:percentuais_clusters} derivam da mediana temporal por pixel. Essas duas
+métricas não são diretamente comparáveis: a legenda cartográfica não calcula
+clusters de vigor, e os percentuais a seguir não descrevem as cores do mapa.
+
+
+\subsection{Percentual dos clusters por classe}
+
+A Tabela~\ref{tab:percentuais_clusters} converte as áreas dos cinco clusters em
+percentual da área válida de cada ano. Os percentuais descrevem a composição
+observada da área estudada; não estabelecem mecanismo nem comparam o vigor das
+classes entre si.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Percentual dos clusters de vigor por classe e ano em rela\c{c}\~{a}o \`{a} \'area v\'alida anual.}
+  \label{tab:percentuais_clusters}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Classe & 2010 & 2011 & 2012 & 2013 & 2014 \\
+    \midrule
+    Muito baixo & 12,986\,\% & 1,327\,\% & 37,487\,\% & 19,394\,\% & 2,454\,\% \\
+    Baixo & 41,958\,\% & 7,280\,\% & 54,253\,\% & 39,786\,\% & 14,996\,\% \\
+    Médio & 33,166\,\% & 27,105\,\% & 7,554\,\% & 27,881\,\% & 43,825\,\% \\
+    Alto & 11,134\,\% & 38,035\,\% & 0,640\,\% & 11,130\,\% & 33,378\,\% \\
+    Muito alto & 0,756\,\% & 26,253\,\% & 0,066\,\% & 1,809\,\% & 5,347\,\% \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: cálculo local sobre \texttt{ml\_areas\_r1350.json};
+  recibo SHA-256 \texttt{94894621ade89dfe6f0ca011d57cfed58d8a2f299ce2e57864a41fd5056915db}.
+  As somas anuais são 1391,041, 1391,042, 1391,041, 1391,043 e
+  1391,043\,km$^2$. Arredondamento a 0,001\,km$^2$ nas áreas e a 0,001 ponto
+  percentual nos percentuais.
+\end{table}
+
+\subsection{Figuras}
+
+As Figuras~\ref{fig:2010_seco} a \ref{fig:2014_seguinte} mostram a
+distribuição espacial da cobertura vegetal nos anos dos três pares. A leitura
+é estritamente visual e descritiva: as figuras mostram onde as classes ocorrem,
+não por que ocorrem. Não estabelecem causalidade nem atribuem a recuperação
+observada na série à precipitação.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.66\linewidth]{ndvi_2010_seco.png}
+  \caption{Ano seco de 2010 (\texttt{2010\_seco}): máximo por pixel das composições válidas.}
+  \label{fig:2010_seco}
+  {\footnotesize Legenda dos clusters -- ano 2010, área válida 1391,041\,km$^2$: Muito baixo 12,986\,\% (180,635\,km$^2$); Baixo 41,958\,\% (583,657\,km$^2$); Médio 33,166\,\% (461,355\,km$^2$); Alto 11,134\,\% (154,876\,km$^2$); Muito alto 0,756\,\% (10,518\,km$^2$).}
+  {\footnotesize Fonte: MODIS MOD13Q1; processamento local R1344.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.66\linewidth]{ndvi_2011_seguinte.png}
+  \caption{Ano seguinte de 2010 (\texttt{2011\_seguinte}): máximo por pixel das composições válidas.}
+  \label{fig:2011_seguinte}
+  {\footnotesize Legenda dos clusters -- ano 2011, área válida 1391,042\,km$^2$: Muito baixo 1,327\,\% (18,461\,km$^2$); Baixo 7,280\,\% (101,265\,km$^2$); Médio 27,105\,\% (377,048\,km$^2$); Alto 38,035\,\% (529,080\,km$^2$); Muito alto 26,253\,\% (365,188\,km$^2$).}
+  {\footnotesize Fonte: MODIS MOD13Q1; processamento local R1344.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.66\linewidth]{ndvi_2012_seco.png}
+  \caption{Ano seco de 2012 (\texttt{2012\_seco}): máximo por pixel das composições válidas.}
+  \label{fig:2012_seco}
+  {\footnotesize Legenda dos clusters -- ano 2012, área válida 1391,041\,km$^2$: Muito baixo 37,487\,\% (521,460\,km$^2$); Baixo 54,253\,\% (754,686\,km$^2$); Médio 7,554\,\% (105,075\,km$^2$); Alto 0,640\,\% (8,908\,km$^2$); Muito alto 0,066\,\% (0,912\,km$^2$).}
+  {\footnotesize Fonte: MODIS MOD13Q1; processamento local R1344.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.66\linewidth]{ndvi_2013_seco.png}
+  \caption{Ano seco de 2013 (\texttt{2013\_seco}): máximo por pixel das composições válidas.}
+  \label{fig:2013_seco}
+  {\footnotesize Legenda dos clusters -- ano 2013, área válida 1391,043\,km$^2$: Muito baixo 19,394\,\% (269,772\,km$^2$); Baixo 39,786\,\% (553,444\,km$^2$); Médio 27,881\,\% (387,835\,km$^2$); Alto 11,130\,\% (154,823\,km$^2$); Muito alto 1,809\,\% (25,169\,km$^2$).}
+  {\footnotesize Fonte: MODIS MOD13Q1; processamento local R1344.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.66\linewidth]{ndvi_2013_seguinte.png}
+  \caption{Ano seguinte de 2012 (\texttt{2013\_seguinte}): o mesmo ano de 2013 reapresentado com papel distinto na sequência do par.}
+  \label{fig:2013_seguinte}
+  {\footnotesize Legenda dos clusters -- ano 2013, área válida 1391,043\,km$^2$: Muito baixo 19,394\,\% (269,772\,km$^2$); Baixo 39,786\,\% (553,444\,km$^2$); Médio 27,881\,\% (387,835\,km$^2$); Alto 11,130\,\% (154,823\,km$^2$); Muito alto 1,809\,\% (25,169\,km$^2$).}
+  {\footnotesize Fonte: MODIS MOD13Q1; processamento local R1344.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.66\linewidth]{ndvi_2014_seguinte.png}
+  \caption{Ano seguinte de 2013 (\texttt{2014\_seguinte}): máximo por pixel das composições válidas.}
+  \label{fig:2014_seguinte}
+  {\footnotesize Legenda dos clusters -- ano 2014, área válida 1391,043\,km$^2$: Muito baixo 2,454\,\% (34,131\,km$^2$); Baixo 14,996\,\% (208,595\,km$^2$); Médio 43,825\,\% (609,631\,km$^2$); Alto 33,378\,\% (464,307\,km$^2$); Muito alto 5,347\,\% (74,379\,km$^2$).}
+  {\footnotesize Fonte: MODIS MOD13Q1; processamento local R1344.}
+\end{figure}
+
+A comparação visual entre papéis consecutivos é qualitativa. Para quantificar
+a redistribuição observada, usa-se a Tabela~\ref{tab:transicao_pixels} e as
+matrizes da seção anterior, que contabilizam a área por rótulo e a persistência
+de classe. A convergência entre descrição visual e contagem por pixel é uma
+conferência interna de coerência entre artefatos; ela não é confirmação
+externa nem prova de mecanismo.
+
+O manifesto cartográfico consolida hashes e metadados dos seis papéis e registra
+o identificador
+\texttt{7388e2c3d8e11875cba22931a261640074220a60c6d0a971b114beb5e2e93f33}.
+A atribuição da base original --
+Ujaval Gandhi, Spatial Thoughts, CC BY 4.0, Obra derivada, sem endosso.
+-- é mantida nos arquivos cartográficos e repetida neste manuscrito.
+As ressalvas completas, incluindo a ausência de geotag
+embutido no GeoTIFF, estão no manifesto e não são omitidas nas figuras.

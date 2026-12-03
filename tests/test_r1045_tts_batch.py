@@ -10,15 +10,31 @@ def api():
 
 def test_build_units_maps_cluster_translation_and_voice():
     m = api()
+    from integrations import dubbing_batch, dubbing_review
+    source1 = {'source_text': 'a', 'start_source': 0.0, 'end_source': 2.0}
+    source2 = {'source_text': 'b', 'start_source': 2.0, 'end_source': 3.0}
+    translation1 = {**source1, 'translated_text': 'Bom dia.'}
+    translation2 = {**source2, 'translated_text': 'Até logo.'}
+    def review(stage, subject):
+        return {'status': 'reviewed', 'reviewer': 'fixture', 'evidence': 'fixture',
+                'subject_sha256': dubbing_batch.digest(subject)}
     prepared = {'units': [
-        {'id': 'U1', 'start_part': 0.0, 'end_part': 2.0, 'source_text': 'a'},
-        {'id': 'U2', 'start_part': 2.0, 'end_part': 3.0, 'source_text': 'b'}]}
+        {'id': 'U1', **source1, 'start_part': 0.0, 'end_part': 2.0,
+         'crosses_boundary': False,
+         'source_review': review('source', source1)},
+        {'id': 'U2', **source2, 'start_part': 2.0, 'end_part': 3.0,
+         'crosses_boundary': False,
+         'source_review': review('source', source2)}]}
     assignment = {'units': [
         {'id': 'U1', 'cluster': 0, 'blocked': False},
         {'id': 'U2', 'cluster': 1, 'blocked': False}]}
     translation = {'units': [
-        {'id': 'U1', 'translated_text': 'Bom dia.'},
-        {'id': 'U2', 'translated_text': 'Até logo.'}]}
+        {'id': 'U1', 'translated_text': 'Bom dia.',
+         'translation_review': review('translation', translation1),
+         'intent_review': review('intent', {**translation1, 'character_id': 'char_auto_01'})},
+        {'id': 'U2', 'translated_text': 'Até logo.',
+         'translation_review': review('translation', translation2),
+         'intent_review': review('intent', {**translation2, 'character_id': 'char_auto_02'})}]}
     registry = {'characters': {
         'char_auto_01': {'cluster': 0, 'reference': 'r1.wav', 'sha256': 'a' * 64},
         'char_auto_02': {'cluster': 1, 'reference': 'r2.wav', 'sha256': 'b' * 64}}}

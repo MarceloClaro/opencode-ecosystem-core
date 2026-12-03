@@ -228,7 +228,11 @@ def preflight(stage, payload):
                 if u.get('crosses_boundary') is not False:
                     blockers.append(f'{uid}:boundary_review_pending')
                 if stage == 'tts':
-                    target = {**source, 'translated_text': u.get('translated_text')}
+                    locale = u.get('target_locale')
+                    if locale != 'pt-BR':
+                        blockers.append(f'{uid}:target_locale_invalid')
+                    target = {**source, 'translated_text': u.get('translated_text'),
+                              'target_locale': locale}
                     if not review_bound(u.get('translation_review'), target):
                         blockers.append(f'{uid}:translation_review_pending')
                     voice = payload.get('voices', {}).get(u.get('character_id'))

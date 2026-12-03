@@ -1,0 +1,3109 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Ujaval Gandhi" />
+
+
+<title>Agentic Coding for Geospatial (Full Course)</title>
+
+<script src="site_libs/header-attrs-2.10/header-attrs.js"></script>
+<script src="site_libs/jquery-1.11.3/jquery.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet" />
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+<style>
+.copy-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 4px 8px;
+  font-size: 18px;
+  background: #969696;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+}
+
+.copy-btn:hover {
+  opacity: 1;
+}
+
+.copy-btn.copied {
+  background: #636363;
+}
+
+pre {
+  position: relative;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Find all code blocks
+  const codeBlocks = document.querySelectorAll('pre code');
+  
+  codeBlocks.forEach(function(codeBlock) {
+    const pre = codeBlock.parentElement;
+    
+    // Create copy button
+    const button = document.createElement('button');
+    button.className = 'copy-btn';
+    button.textContent = '⎘';
+    
+    // Add button to pre element
+    pre.appendChild(button);
+    
+    // Add click event
+    button.addEventListener('click', function() {
+      // Create temporary textarea to copy text
+      const textarea = document.createElement('textarea');
+      textarea.value = codeBlock.textContent;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      
+      // Update button text
+      button.textContent = 'Copied!';
+      button.classList.add('copied');
+      
+      // Reset button after 2 seconds
+      setTimeout(function() {
+        button.textContent = '⎘';
+        button.classList.remove('copied');
+      }, 2000);
+    });
+  });
+});
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PDGF11RK4Z"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-PDGF11RK4Z');
+</script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+
+<style type="text/css">
+  code {
+    white-space: pre;
+  }
+  .sourceCode {
+    overflow: visible;
+  }
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    for (var j = 0; j < rules.length; j++) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") continue;
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') continue;
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark it active
+  menuAnchor.tab('show');
+
+  // if it's got a parent navbar menu mark it active as well
+  menuAnchor.closest('li.dropdown').addClass('active');
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before {
+  content: "";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "&#xe258;";
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Courses</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="http://spatialthoughts.com">Back to Main Site</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="#">Back to Top</a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Agentic Coding for Geospatial (Full
+Course)</h1>
+<h3 class="subtitle">A practical guide to using AI coding agents for
+real-world geospatial problems.</h3>
+<h4 class="author">Ujaval Gandhi</h4>
+
+</div>
+
+<div id="TOC">
+<ul>
+<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
+<li><a href="#get-the-data-package" id="toc-get-the-data-package">Get
+the Data Package</a></li>
+<li><a href="#get-the-presentations" id="toc-get-the-presentations">Get
+the Presentations</a></li>
+<li><a href="#get-the-course-videos" id="toc-get-the-course-videos">Get
+the Course Videos</a>
+<ul>
+<li><a href="#youtube" id="toc-youtube">YouTube</a></li>
+<li><a href="#vimeo" id="toc-vimeo">Vimeo</a></li>
+</ul></li>
+<li><a href="#installation-and-preparation"
+id="toc-installation-and-preparation">Installation and Preparation</a>
+<ul>
+<li><a href="#sign-up-for-github" id="toc-sign-up-for-github">Sign up
+for GitHub</a></li>
+<li><a href="#install-git-and-github-cli"
+id="toc-install-git-and-github-cli">Install Git and GitHub CLI</a></li>
+<li><a href="#install-conda-and-set-up-an-environment"
+id="toc-install-conda-and-set-up-an-environment">Install Conda and Set
+up an Environment</a></li>
+<li><a href="#install-visual-studio-code"
+id="toc-install-visual-studio-code">Install Visual Studio Code</a></li>
+<li><a href="#install-claude-code" id="toc-install-claude-code">Install
+Claude Code</a></li>
+<li><a href="#install-obsidian" id="toc-install-obsidian">Install
+Obsidian</a></li>
+<li><a href="#sign-up-for-openrouteservice-api"
+id="toc-sign-up-for-openrouteservice-api">Sign up for OpenRouteService
+API</a></li>
+<li><a href="#install-qgis" id="toc-install-qgis">Install QGIS</a></li>
+</ul></li>
+<li><a href="#get-familiar-with-the-terminal"
+id="toc-get-familiar-with-the-terminal">Get Familiar with the
+Terminal</a></li>
+<li><a href="#agentic-coding-basics" id="toc-agentic-coding-basics">1.
+Agentic Coding Basics</a>
+<ul>
+<li><a href="#introduction-to-agentic-coding"
+id="toc-introduction-to-agentic-coding">1.1 Introduction to Agentic
+Coding</a></li>
+<li><a href="#setting-up-your-agent" id="toc-setting-up-your-agent">1.2
+Setting up your Agent</a></li>
+<li><a href="#exploratory-data-analysis-eda"
+id="toc-exploratory-data-analysis-eda">1.3 Exploratory Data Analysis
+(EDA)</a></li>
+<li><a href="#data-cleaning-and-spatial-analysis-mapping-crime-hotspots"
+id="toc-data-cleaning-and-spatial-analysis-mapping-crime-hotspots">1.4
+Data Cleaning and Spatial Analysis (Mapping Crime Hotspots)</a></li>
+<li><a href="#useful-commands" id="toc-useful-commands">Useful
+Commands</a></li>
+</ul></li>
+<li><a href="#building-complex-workflows"
+id="toc-building-complex-workflows">2. Building Complex Workflows</a>
+<ul>
+<li><a href="#using-web-apis-network-analysis-and-route-optimization"
+id="toc-using-web-apis-network-analysis-and-route-optimization">2.1
+Using Web APIs (Network Analysis and Route Optimization)</a></li>
+<li><a href="#using-claude-code-in-vs-code"
+id="toc-using-claude-code-in-vs-code">2.2 Using Claude Code in VS
+Code</a></li>
+<li><a href="#building-notebooks" id="toc-building-notebooks">2.3
+Building Notebooks</a></li>
+<li><a href="#interactive-data-analysis"
+id="toc-interactive-data-analysis">2.4 Interactive Data
+Analysis</a></li>
+<li><a href="#validation-and-export" id="toc-validation-and-export">2.5
+Validation and Export</a></li>
+</ul></li>
+<li><a href="#assignment" id="toc-assignment">Assignment</a></li>
+<li><a href="#building-an-ai-second-brain"
+id="toc-building-an-ai-second-brain">3. Building an AI Second Brain</a>
+<ul>
+<li><a href="#setting-up-your-personal-knowledge-base"
+id="toc-setting-up-your-personal-knowledge-base">3.1 Setting up your
+Personal Knowledge Base</a></li>
+<li><a href="#populating-notes-with-obsidian"
+id="toc-populating-notes-with-obsidian">3.2 Populating Notes with
+Obsidian</a></li>
+<li><a href="#publishing-your-notes-website"
+id="toc-publishing-your-notes-website">3.3 Publishing Your Notes
+Website</a></li>
+<li><a href="#useful-resources" id="toc-useful-resources">Useful
+Resources</a></li>
+</ul></li>
+<li><a href="#agent-skills" id="toc-agent-skills">4. Agent Skills</a>
+<ul>
+<li><a href="#installing-a-skill" id="toc-installing-a-skill">4.1
+Installing a Skill</a></li>
+<li><a href="#using-a-skill-earth-embeddings-research"
+id="toc-using-a-skill-earth-embeddings-research">4.2 Using a Skill
+(Earth Embeddings Research)</a></li>
+<li><a href="#using-a-skill-qgis-plugin-design"
+id="toc-using-a-skill-qgis-plugin-design">4.3 Using a Skill (QGIS Plugin
+Design)</a></li>
+<li><a href="#creating-a-skill-cloud-optimized-geotiffs"
+id="toc-creating-a-skill-cloud-optimized-geotiffs">4.4 Creating a Skill
+(Cloud-Optimized GeoTIFFs)</a></li>
+<li><a href="#useful-skills" id="toc-useful-skills">Useful
+Skills</a></li>
+</ul></li>
+<li><a href="#using-mcp-servers" id="toc-using-mcp-servers">5. Using MCP
+Servers</a>
+<ul>
+<li><a href="#using-the-nasa-earthdata-mcp-server"
+id="toc-using-the-nasa-earthdata-mcp-server">5.1 Using the NASA
+Earthdata MCP Server</a></li>
+<li><a href="#using-the-qgis-mcp-server"
+id="toc-using-the-qgis-mcp-server">5.2 Using the QGIS MCP
+Server</a></li>
+<li><a href="#setting-up-project-instructions"
+id="toc-setting-up-project-instructions">5.3 Setting up Project
+Instructions</a></li>
+<li><a
+href="#spatial-analysis-with-qgis-mcp-server-qgis-multicriteria-overlay"
+id="toc-spatial-analysis-with-qgis-mcp-server-qgis-multicriteria-overlay">5.4
+Spatial Analysis with QGIS MCP Server (QGIS Multicriteria
+Overlay)</a></li>
+<li><a href="#sensitivity-analysis-with-qgis-models"
+id="toc-sensitivity-analysis-with-qgis-models">5.5 Sensitivity Analysis
+with QGIS Models</a></li>
+<li><a href="#useful-mcp-servers" id="toc-useful-mcp-servers">Useful MCP
+Servers</a></li>
+</ul></li>
+<li><a href="#geoai" id="toc-geoai">6. GeoAI</a>
+<ul>
+<li><a href="#configuring-the-colab-mcp-server"
+id="toc-configuring-the-colab-mcp-server">6.1 Configuring the Colab MCP
+Server</a></li>
+<li><a href="#building-notebooks-in-the-cloud"
+id="toc-building-notebooks-in-the-cloud">6.2 Building Notebooks in the
+Cloud</a></li>
+<li><a href="#connecting-to-a-gpu" id="toc-connecting-to-a-gpu">6.3
+Connecting to a GPU</a></li>
+<li><a href="#using-deep-learning-models-building-detection"
+id="toc-using-deep-learning-models-building-detection">6.4 Using Deep
+Learning Models (Building Detection)</a></li>
+<li><a href="#using-openaerialmap-imagery"
+id="toc-using-openaerialmap-imagery">6.5 Using OpenAerialMap
+Imagery</a></li>
+</ul></li>
+<li><a href="#data-credits" id="toc-data-credits">Data Credits</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+<li><a href="#license" id="toc-license">License</a></li>
+</ul>
+</div>
+
+<div style="page-break-after: always;"></div>
+<hr />
+<p><img src="images/spatial_thoughts_logo.png" width="250pt" style="display: block; margin: auto;" /></p>
+<hr />
+<div style="page-break-after: always;"></div>
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>This course covers agentic coding workflows specializing in
+geospatial data science. You will get hands-on experience setting up
+your agent and understand how to use skills and MCP servers to augment
+domain-specific capabilities. We cover best practices for using coding
+agents to rapidly solve complex problems - grounded in established
+science and human-in-the-loop validation. We cover hands-on examples
+using Claude Code - including crime hotspot mapping, route optimization,
+and object detection from aerial imagery. You will also learn how to use
+agents to manage a personal knowledge base and create a website that
+automatically updates with new information.</p>
+<p><a
+href="https://www.youtube.com/watch?v=kcWgSHY2Csk&amp;list=PLfWnVpmgYrCA&amp;index=1"
+target="_blank"><img
+src="https://img.youtube.com/vi/kcWgSHY2Csk/mqdefault.jpg"
+alt="Watch the video" /></a></p>
+<p><a
+href="https://www.youtube.com/watch?v=kcWgSHY2Csk&amp;list=PLfWnVpmgYrCA&amp;index=1"
+target="_blank">Watch the Video ↗</a></p>
+<p><a
+href="https://docs.google.com/presentation/d/1gQV_YIBTE_o8ziY0Oza-BX8BOmvATfPq6vHaC4_cNKI/edit?usp=sharing"
+target="_blank">Google Slides ↗</a> <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Introduction.pdf"
+target="_blank">PDF ↗</a></p>
+</div>
+<div id="get-the-data-package" class="section level1">
+<h1>Get the Data Package</h1>
+<p>The code examples and reference materials used in this course are
+supplied to you in the <code>agentic_coding_geospatial.zip</code> file.
+Unzip this file to a directory - preferably to the
+<code>&lt;home folder&gt;/Desktop/agentic_coding_geospatial/</code>
+folder.</p>
+<p>Download <a
+href="https://github.com/spatialthoughts/courses/releases/download/data/agentic_coding_geospatial.zip"
+target="_blank">agentic_coding_geospatial.zip</a>.</p>
+<blockquote>
+<p>Note: Certification and Support are only available for participants
+in our paid instructor-led classes.</p>
+</blockquote>
+</div>
+<div id="get-the-presentations" class="section level1">
+<h1>Get the Presentations</h1>
+<p>The presentations used in this course are available as Google Slides
+and PDF.</p>
+<ul>
+<li>Introduction and Course Overview: <a
+href="https://docs.google.com/presentation/d/1gQV_YIBTE_o8ziY0Oza-BX8BOmvATfPq6vHaC4_cNKI/edit?usp=sharing"
+target="_blank">Google Slides</a> | <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Introduction.pdf"
+target="_blank">PDF</a></li>
+<li>Introduction to Agentic Coding: <a
+href="https://docs.google.com/presentation/d/1iRaSLeWlBHvqVOyt5BSy2gkpDyhYlCQi-7P1XgN1p7M/edit?usp=sharing"
+target="_blank">Google Slides</a> | <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Introduction_to_Agentic_Coding.pdf"
+target="_blank">PDF</a></li>
+<li>Mapping Crime Hotspots: <a
+href="https://docs.google.com/presentation/d/1QQ8xg4sUDbYMx8D9VXLCBN0Ox57-R_rTv4pfF8iDQGY/edit?usp=sharing"
+target="_blank">Google Slides</a> | <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Mapping_Crime_Hotspots.pdf"
+target="_blank">PDF</a></li>
+<li>Network Analysis and Route Optimization: <a
+href="https://docs.google.com/presentation/d/1qF0D-697kSUbosBGBZkNYfQ7sn4pxcvGI53OpWs9dGE/edit?usp=sharing"
+target="_blank">Google Slides</a> | <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Network_Analysis_and_Route_Optimization.pdf"
+target="_blank">PDF</a></li>
+<li>Building an AI Second Brain: <a
+href="https://docs.google.com/presentation/d/1w2N_7FtX4v9nHJoX-se3rLw-KcbfKepEhr9b6Lk7wPI/edit?usp=sharing"
+target="_blank">Google Slides</a> | <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Personal_Knowledge_Base.pdf"
+target="_blank">PDF</a></li>
+<li>Agent Skills: <a
+href="https://docs.google.com/presentation/d/18zyVBK70rY-mv0tiZwKQqRO6pY1A4762HAYrJCVKCjk/edit?usp=sharing"
+target="_blank">Google Slides</a> | <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Using_Skills.pdf"
+target="_blank">PDF</a></li>
+<li>Using MCP Servers: <a
+href="https://docs.google.com/presentation/d/1uaxad3a4VE9AqHTUwyfiSqUIEch9kJeAzN6n27FlFj4/edit?usp=sharing"
+target="_blank">Google Slides</a> | <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Using_MCP_Servers.pdf"
+target="_blank">PDF</a></li>
+<li>GeoAI: <a
+href="https://docs.google.com/presentation/d/15vWZLJmcAAc_66IkVfVuh31NmpzwxhV7s33coDDM-B4/edit?usp=sharing"
+target="_blank">Google Slides</a> | <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_GeoAI_Basics.pdf"
+target="_blank">PDF</a></li>
+</ul>
+</div>
+<div id="get-the-course-videos" class="section level1">
+<h1>Get the Course Videos</h1>
+<p>The course is accompanied by a set of videos covering all the
+modules. These videos are recorded from our live instructor-led classes
+and are edited to make them easier to consume for self-study. We have 2
+versions of the videos:</p>
+<div id="youtube" class="section level2">
+<h2>YouTube</h2>
+<p>We have created a YouTube Playlist with videos for each module to
+enable effective online-learning. <a
+href="https://www.youtube.com/playlist?list=PLfWnVpmgYrCA"
+target="_blank">Access the YouTube Playlist ↗</a></p>
+</div>
+<div id="vimeo" class="section level2">
+<h2>Vimeo</h2>
+<p>We are also making the module videos available on Vimeo. These videos
+can be downloaded for offline learning. <a
+href="https://vimeo.com/showcase/12514542" target="_blank">Access the
+Vimeo Playlist ↗</a></p>
+</div>
+</div>
+<div id="installation-and-preparation" class="section level1">
+<h1>Installation and Preparation</h1>
+<div id="sign-up-for-github" class="section level2">
+<h2>Sign up for GitHub</h2>
+<p>Visit <a href="https://github.com/" target="_blank">GitHub.com</a>
+and create a free account. If you already have an account, skip this
+step.</p>
+</div>
+<div id="install-git-and-github-cli" class="section level2">
+<h2>Install Git and GitHub CLI</h2>
+<p>Follow our <a href="install-git-github.html" target="_blank">Git and
+GitHub CLI Installation Guide</a> to install and configure Git and
+GitHub CLI.</p>
+</div>
+<div id="install-conda-and-set-up-an-environment"
+class="section level2">
+<h2>Install Conda and Set up an Environment</h2>
+<p>We will use conda to install the required Python packages and manage
+local development environments.</p>
+<p>Follow our step-by-step <a href="install-conda.html"
+target="_blank">Conda Installation Guide</a> to install Miniconda for
+your operating system. Once you have a working conda installation,
+follow the steps below.</p>
+<ol style="list-style-type: decimal">
+<li><em>(Windows users)</em>: Search for Anaconda Powershell Prompt and
+launch it. <em>(Mac/Linux users)</em>: Launch a Terminal window. Run the
+following commands to create a fresh environment and activate it.</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">--name</span> claude_code_workshop <span class="at">-y</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="ex">conda</span> activate claude_code_workshop</span></code></pre></div>
+<ol start="2" style="list-style-type: decimal">
+<li>Now your environment is ready. We will install the required packages
+from <code>conda-forge</code>.</li>
+</ol>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="ex">conda</span> install <span class="at">-c</span> conda-forge pandas geopandas matplotlib jupyterlab rioxarray gdal rio-cogeo ipykernel uv</span></code></pre></div>
+<p>Your local development environment is now ready.</p>
+</div>
+<div id="install-visual-studio-code" class="section level2">
+<h2>Install Visual Studio Code</h2>
+<p>We recommend Visual Studio Code (VS Code) editor for this course.</p>
+<p>Follow our step-by-step <a href="install-vscode.html"
+target="_blank">Visual Studio Code Installation Guide</a> to install and
+configure VS Code on your system. Make sure to complete the steps to set
+VS Code as your default editor.</p>
+</div>
+<div id="install-claude-code" class="section level2">
+<h2>Install Claude Code</h2>
+<p>Follow our step-by-step <a href="install-claude-code.html"
+target="_blank">Claude Code Installation Guide</a> to install and
+configure Claude Code on your system.</p>
+<p><em>Note that you will need a Claude Pro subscription (or higher) to
+use Claude Code. The concepts apply to any coding agent, but the
+hands-on exercises are built around Claude Code, and commands and
+workflows differ a lot from one agent to the next. Having a Claude
+subscription lets you follow along step by step. Once you’ve learned the
+fundamentals of agentic coding, you will be able to use any coding agent
+of your choice (Codex, Copilot, OpenCode, etc.).</em></p>
+</div>
+<div id="install-obsidian" class="section level2">
+<h2>Install Obsidian</h2>
+<p><a href="https://obsidian.md/" target="_blank">Obsidian</a> is a free
+app for creating and managing notes. We will be using Obsidian for
+setting up your personal knowledge base using Claude. Visit <a
+href="https://obsidian.md/download" target="_blank">Obsidian
+Download</a> page and install Obsidian for your platform.</p>
+</div>
+<div id="sign-up-for-openrouteservice-api" class="section level2">
+<h2>Sign up for OpenRouteService API</h2>
+<p><a href="https://openrouteservice.org/"
+target="_blank">OpenRouteService (ORS)</a> provides a free API for
+routing, distance matrix, geocoding, route optimization etc. using
+OpenStreetMap data. To obtain an API key, visit the <a
+href="https://account.heigit.org/signup" target="_blank">HeiGIT Sign Up
+page</a> and create an account. Once your account is activated, you can
+visit the <a href="https://account.heigit.org/manage/key"
+target="_blank">Dashboard</a> and copy the long string displayed under
+<em>Basic Key</em>.</p>
+</div>
+<div id="install-qgis" class="section level2">
+<h2>Install QGIS</h2>
+<p>We will configure and use the QGIS MCP server to allow Claude Code to
+use QGIS directly. Please follow our <a href="install-qgis-ltr.html"
+target="_blank">QGIS-LTR Installation Guide</a> to install QGIS. If you
+already have a recent QGIS version (<code>3.40+</code> or
+<code>4.0+</code>) installed on your computer, you can skip this
+step.</p>
+</div>
+</div>
+<div id="get-familiar-with-the-terminal" class="section level1">
+<h1>Get Familiar with the Terminal</h1>
+<p>Our primary interface for this course will be the Terminal. We will
+now cover basic terminal commands that will help you get comfortable
+with the environment.</p>
+<p><em>(Windows users)</em>: Search for Anaconda Powershell Prompt and
+launch it. <em>(Mac/Linux users)</em>: Launch a Terminal window.</p>
+<p>The following are some of the common terminal commands we will need
+to browse and manage files.</p>
+<table>
+<colgroup>
+<col width="23%" />
+<col width="48%" />
+<col width="28%" />
+</colgroup>
+<thead>
+<tr>
+<th align="left"><strong>Command</strong></th>
+<th align="left"><strong>Description</strong></th>
+<th align="left"><strong>Example</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>cd</code></td>
+<td align="left">Change directory</td>
+<td align="left"><code>cd Desktop</code></td>
+</tr>
+<tr>
+<td align="left"><code>cd ..</code></td>
+<td align="left">Change to the parent directory</td>
+<td align="left"><code>cd ..</code></td>
+</tr>
+<tr>
+<td align="left"><code>ls</code></td>
+<td align="left">List files in the current directory</td>
+<td align="left"><code>ls</code></td>
+</tr>
+<tr>
+<td align="left"><code>rm</code></td>
+<td align="left">Delete a file</td>
+<td align="left"><code>rm test.txt</code></td>
+</tr>
+<tr>
+<td align="left"><code>rm -R</code></td>
+<td align="left">Delete a directory (Mac/Linux)</td>
+<td align="left"><code>rm -R test</code></td>
+</tr>
+<tr>
+<td align="left"><code>rm -Recurse</code></td>
+<td align="left">Delete a directory (Windows)</td>
+<td align="left"><code>rm -Recurse test</code></td>
+</tr>
+<tr>
+<td align="left"><code>mkdir</code></td>
+<td align="left">Create a directory</td>
+<td align="left"><code>mkdir test</code></td>
+</tr>
+<tr>
+<td align="left"><code>cat</code></td>
+<td align="left">Print the contents of a file</td>
+<td align="left"><code>cat test.txt</code></td>
+</tr>
+<tr>
+<td align="left"><code>clear</code></td>
+<td align="left">Clear screen</td>
+<td align="left"><code>clear</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="agentic-coding-basics" class="section level1">
+<h1>1. Agentic Coding Basics</h1>
+<div id="introduction-to-agentic-coding" class="section level2">
+<h2>1.1 Introduction to Agentic Coding</h2>
+<p><a
+href="https://docs.google.com/presentation/d/1iRaSLeWlBHvqVOyt5BSy2gkpDyhYlCQi-7P1XgN1p7M/edit?usp=sharing"
+target="_blank"><img
+src="images/agentic_coding_geospatial/agentic_coding.png" width="400"
+alt="View Presentation" /></a></p>
+<p><a
+href="https://docs.google.com/presentation/d/1iRaSLeWlBHvqVOyt5BSy2gkpDyhYlCQi-7P1XgN1p7M/edit?usp=sharing"
+target="_blank">Google Slides ↗</a> <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Introduction_to_Agentic_Coding.pdf"
+target="_blank">PDF ↗</a></p>
+</div>
+<div id="setting-up-your-agent" class="section level2">
+<h2>1.2 Setting up your Agent</h2>
+<p>A good practice is to always set up a <a
+href="https://code.claude.com/docs/en/memory"
+target="_blank">CLAUDE.md</a> file for your project. This file contains
+instructions and rules to be followed when working inside the project
+directory. If you already have a directory with some code or have cloned
+a Git repository, Claude Code can automatically create the
+<code>CLAUDE.md</code> file using the <code>/init</code> command. Here
+we are starting with a blank project, so we will create a new
+<code>CLAUDE.md</code> file with instructions.</p>
+<ol style="list-style-type: decimal">
+<li>We will first navigate to the project directory and start Claude
+Code. <em>(Windows users)</em>: Search for Anaconda Powershell Prompt
+and launch it. <em>(Mac/Linux users)</em>: Launch a Terminal window. Use
+the <code>cd</code> command to change the current working directory to
+the project directory.</li>
+</ol>
+<p><em>Windows</em></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="bu">cd</span> Desktop<span class="dt">\a</span>gentic_coding_geospatial</span></code></pre></div>
+<p><em>Mac/Linux</em></p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="bu">cd</span> Desktop/agentic_coding_geospatial</span></code></pre></div>
+<p><img src="images/agentic_coding_geospatial/init1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Once you are inside the project folder, launch Claude Code by
+entering the following command. The first time you start Claude Code
+inside a directory, there will be a security notification. You can
+choose <strong>Yes, I trust this folder</strong>.</li>
+</ol>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="ex">claude</span></span></code></pre></div>
+<p><img src="images/agentic_coding_geospatial/init2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Invoke the <code>/memory</code> command to set up the project
+<code>CLAUDE.md</code></li>
+</ol>
+<pre><code>/memory</code></pre>
+<p><img src="images/agentic_coding_geospatial/init3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Select <strong>Project instructions</strong> and press
+<em>Enter</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/init4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Your default editor (Visual Studio Code) will now open with a new
+<code>CLAUDE.md</code> file. Paste the following content and save the
+file. Close the file once saved.</li>
+</ol>
+<pre><code># CLAUDE.md
+
+## Geospatial Stack Preferences
+
+- Prefer Python-based approaches
+- Use existing packages instead of building solutions from scratch
+- My preference for geospatial packages are below
+  - Pandas for tabular data
+  - GeoPandas for vector geospatial data
+  - XArray ecosystem (rioxarray, xarray-spatial etc) for raster geospatial data
+  - Scikit-learn for Machine Learning
+  - GeoAI (geoai-py) for Deep Learning
+  - Matplotlib/Folium/Lonboard for data visualization in notebooks
+
+## Other Preferences
+
+- Write code that is simple to understand and explain
+- Always install python packages in a conda environment. Never install anything in the base environment. Ask the user for confirmation on their preferred conda environment before installing anything.
+- Do not use emojis</code></pre>
+<p><img src="images/agentic_coding_geospatial/init5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>Make sure you now have a <code>CLAUDE.md</code> file in your
+<code>&lt;home folder&gt;/Desktop/agentic_coding_geospatial/</code>
+folder.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/init6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>You can also use the <code>/context</code> command to check if the
+file contents have been loaded into the current context.</li>
+</ol>
+<blockquote>
+<p>Note: Learn more about <a
+href="https://code.claude.com/docs/en/best-practices#manage-context-aggressively"
+target="_blank">Managing Context</a></p>
+</blockquote>
+<pre><code>/context</code></pre>
+<p><img src="images/agentic_coding_geospatial/init7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>Verify that you have the Memory file in the context.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/init8.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>At the prompt, you can invoke several <a
+href="https://code.claude.com/docs/en/commands"
+target="_blank">commands</a> for configuration. You can type
+<code>/help</code> to see all available commands. Let’s run a few
+commands. First enable <a
+href="https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode"
+target="_blank">Plan mode</a> by entering the <code>/plan</code>
+command. Next choose the model using the <code>/model</code> command.
+The default model choice is good for now, and you can change the model
+at any time.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/init9.png" width="75%" style="display: block; margin: auto;" /></p>
+<p>Now we are ready to use Claude Code for our first data analysis
+task.</p>
+</div>
+<div id="exploratory-data-analysis-eda" class="section level2">
+<h2>1.3 Exploratory Data Analysis (EDA)</h2>
+<p>We will now use Claude Code to do some data exploration, cleaning and
+analysis. This will give you a feel of how agents work and how to guide
+them. We will take the Police.uk data on street-level crime for the City
+of London (The <em>Square Mile</em> area) and identify crime
+hotspots.</p>
+<ol style="list-style-type: decimal">
+<li>Enter the following prompt into Claude Code and press
+<em>Enter</em>. Make sure the <em>Plan mode</em> is on. This will ensure
+Claude Code will first make an implementation plan and wait for your
+approval before diving into coding.</li>
+</ol>
+<pre><code>I would like to do an exploratory data analysis of crime data in the folder data/london_crime_2024. 
+
+* Give me a summary of the rows, columns and any missing data. 
+* Flag any data quality issues. 
+* Create charts showing different types of crime and monthly patterns.
+
+Produce the output as a Python script and PNG images.</code></pre>
+<p><img src="images/agentic_coding_geospatial/eda1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>As the project-level <code>CLAUDE.md</code> states, all the work
+needs to be done in a conda virtual environment. Claude Code will prompt
+you to choose an environment. Choose the
+<strong>claude_code_workshop</strong> environment created for this class
+and press <em>Enter</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/eda2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>For the <em>Output format</em>, choose <strong>Python script + saved
+PNGs</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/eda3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Review the answers and select <em>Submit answers</em>. Press
+<em>Enter</em>.</li>
+</ol>
+<blockquote>
+<p>Note: Depending on your operating system, Claude Code version, and
+selected model, you may see a slightly different set of questions.</p>
+</blockquote>
+<p><img src="images/agentic_coding_geospatial/eda4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Now Claude Code will go through the data and come up with a plan for
+building the required script for exploratory data analysis. You can
+review the plan and edit it as per your requirements. Use the
+<em>Ctrl+G</em> shortcut to open an editor with the plan and make any
+necessary edits. Once you are satisfied, confirm the execution by
+selecting <strong>Yes, and use auto mode</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/eda5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>Claude Code will write the Python script and run it using the
+installed packages in the conda environment.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/eda6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>Once done, it will print the summary of its findings.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/eda7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>The analysis will also produce some charts in the
+<code>outputs/</code> subfolder.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/london_crime_2024_eda.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="data-cleaning-and-spatial-analysis-mapping-crime-hotspots"
+class="section level2">
+<h2>1.4 Data Cleaning and Spatial Analysis (Mapping Crime Hotspots)</h2>
+<p><a
+href="https://docs.google.com/presentation/d/1QQ8xg4sUDbYMx8D9VXLCBN0Ox57-R_rTv4pfF8iDQGY/edit?usp=sharing"
+target="_blank"><img
+src="images/agentic_coding_geospatial/crime_hotspots.png" width="400"
+alt="View Presentation" /></a></p>
+<p><a
+href="https://docs.google.com/presentation/d/1QQ8xg4sUDbYMx8D9VXLCBN0Ox57-R_rTv4pfF8iDQGY/edit?usp=sharing"
+target="_blank">Google Slides ↗</a> <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Mapping_Crime_Hotspots.pdf"
+target="_blank">PDF ↗</a></p>
+<p>Now that we have a good understanding of the data structure, we can
+ask Claude Code to help us with analyzing the data. In this section, we
+will go through the workflow of identifying theft hotspots. Starting
+with data cleaning, we will iteratively improve our analysis and learn
+how we can use existing references (research papers, manuals etc.) to
+ground the behavior of the model.</p>
+<ol style="list-style-type: decimal">
+<li>Back in Claude Code, switch to <em>Plan mode</em>. You can press
+<em>Shift+Tab</em> until you see <em>plan mode on</em>. Enter the
+following prompt. Claude Code will ask you clarifying questions. You can
+read through the explanation and select the options that make sense for
+the analysis.</li>
+</ol>
+<pre><code>I want to analyze theft hotspots. 
+Help me select the categories for theft crimes and filter the data.</code></pre>
+<p><img src="images/agentic_coding_geospatial/hotspot1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>For the <em>merge goal</em>, select <strong>Align to official ONS
+groupings</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Select <em>Submit answers</em> and press <em>Enter</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Review the plan and make any adjustments if required. Select
+<strong>Yes, and use auto mode</strong> to proceed.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Claude Code will produce a merge script and the output CSV
+file.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>This is the cleaned version of our original dataset. We can use this
+for mapping hotspots. Switch to <em>Plan mode</em> (<em>Shift+Tab</em>)
+and enter the following prompt.</li>
+</ol>
+<pre><code>I want to map the theft hotspots. 
+Suggest what would be the best technique for the analysis.</code></pre>
+<p><img src="images/agentic_coding_geospatial/hotspot6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>Answer the clarifying questions and select the <strong>Kernel
+Density Estimation (KDE)</strong> as the technique. Select <em>Submit
+answers</em> and press <em>Enter</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>Once the analysis is planned, enter the following prompt to build
+the script.</li>
+</ol>
+<pre><code>Use Kernel Density Estimation (KDE) technique.
+Create a static visualization using matplotlib.</code></pre>
+<p><img src="images/agentic_coding_geospatial/hotspot8.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>Claude Code will produce a script and a map with hotspot
+visualization.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot9.png" width="75%" style="display: block; margin: auto;" /></p>
+<p><img src="images/agentic_coding_geospatial/theft_hotspot_kde.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="10" style="list-style-type: decimal">
+<li>While this is a good starting point, we can improve it by providing
+well-known and high quality reference material to guide the
+implementation. We have an extract of a research report <a
+href="https://www.ojp.gov/pdffiles1/nij/209393.pdf"
+target="_blank">Mapping Crime: Understanding Hot Spots</a> that contains
+useful tips and best practices for crime mapping. We can improve our
+analysis by using this reference. Switch to <em>Plan mode</em>
+(<em>Shift+Tab</em>) and enter the following prompt.</li>
+</ol>
+<pre><code>I have some reference material for crime mapping at
+https://github.com/spatialthoughts/courses/releases/download/documents/hotspots.pdf
+Incorporate suggestions from that and give me an updated plan.
+Follow the reference exactly and report any deviations in the plan.</code></pre>
+<p><img src="images/agentic_coding_geospatial/hotspot10.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="11" style="list-style-type: decimal">
+<li>Select the option to use the <strong>Quartic kernel</strong> and
+deny option to extend the analysis beyond the scope of the original
+request.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot11.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="12" style="list-style-type: decimal">
+<li>Once the plan is ready, review it. We can be explicit about the
+desired output, so you can select <strong>Tell Claude what to
+change</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot12.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="13" style="list-style-type: decimal">
+<li>Ask for the following change.</li>
+</ol>
+<pre><code>Save the updated script and chart with the _v2 suffix.</code></pre>
+<p><img src="images/agentic_coding_geospatial/hotspot13.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="14" style="list-style-type: decimal">
+<li>Claude Code will build the required script and produce the new
+hotspot visualization.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot14.png" width="75%" style="display: block; margin: auto;" /></p>
+<p><img src="images/agentic_coding_geospatial/theft_hotspot_kde_v2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="15" style="list-style-type: decimal">
+<li>The new map is much more interpretable and based on a scientifically
+validated technique. Let’s extract the hotspots. Enter the following
+prompt.</li>
+</ol>
+<pre><code>Use the criteria &quot;Greater than 5x mean&quot; to extract hotspots and convert them to polygons.
+Save the results as a GeoJSON london_theft_hotspots.geojson.</code></pre>
+<p><img src="images/agentic_coding_geospatial/hotspot15.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="16" style="list-style-type: decimal">
+<li>The raster hotspots will be vectorized using the given threshold and
+saved as a GeoJSON file.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot16.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="17" style="list-style-type: decimal">
+<li>We can visualize and explore the results in GeoLibre. Open <a
+href="https://web.geolibre.app/"
+target="_blank">https://web.geolibre.app/</a> in a browser. Drag and
+drop the GeoJSON file and verify the results.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/hotspot17.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="useful-commands" class="section level2">
+<h2>Useful Commands</h2>
+<ul>
+<li><code>/usage</code>: Check your plan utilization in the current
+session and how much quota is left.</li>
+<li><code>/clear</code>: Reset context between unrelated tasks. Long
+sessions with irrelevant context can reduce performance.</li>
+<li><code>claude --resume</code>: Resume from a previous session. Use
+<code>/rename</code> to give an easy to remember name for your
+session.</li>
+</ul>
+</div>
+</div>
+<div id="building-complex-workflows" class="section level1">
+<h1>2. Building Complex Workflows</h1>
+<div id="using-web-apis-network-analysis-and-route-optimization"
+class="section level2">
+<h2>2.1 Using Web APIs (Network Analysis and Route Optimization)</h2>
+<p>In this section, we will learn how to use Claude Code to build
+Jupyter notebooks for data analysis and interactively guide the agent to
+reach the desired solution and validate the results. We will be
+implementing a real-world scenario of optimizing delivery routes based
+on a route optimization algorithm.</p>
+<p>In your data package, you will find the following files in the
+<code>data/route_optimization/</code> folder.</p>
+<ul>
+<li><code>Delivery_Locations.geojson</code>: A set of 100 addresses in
+Washington DC area representing delivery locations.</li>
+<li><code>Grocery_Store_Locations.geojson</code>: A set of 14 grocery
+store locations which need to fulfill the delivery to these
+locations.</li>
+</ul>
+<p>We will use Claude Code to build a Jupyter Notebook that builds an
+end-to-end workflow that loads the data, finds optimal delivery routes
+and writes PDF manifests with delivery schedule for each store.</p>
+<p><a
+href="https://docs.google.com/presentation/d/1qF0D-697kSUbosBGBZkNYfQ7sn4pxcvGI53OpWs9dGE/edit?usp=sharing"
+target="_blank"><img
+src="images/agentic_coding_geospatial/optimization.png" width="400"
+alt="View Presentation" /></a></p>
+<p><a
+href="https://docs.google.com/presentation/d/1qF0D-697kSUbosBGBZkNYfQ7sn4pxcvGI53OpWs9dGE/edit?usp=sharing"
+target="_blank">Google Slides ↗</a> <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Network_Analysis_and_Route_Optimization.pdf"
+target="_blank">PDF ↗</a></p>
+</div>
+<div id="using-claude-code-in-vs-code" class="section level2">
+<h2>2.2 Using Claude Code in VS Code</h2>
+<p>Let’s install the <strong>Claude Code for VS Code</strong>
+extension.</p>
+<ol style="list-style-type: decimal">
+<li>Click the <em>Extensions</em> button on the left-hand panel. Search
+for <strong>Claude</strong> and select the <strong>Claude Code for VS
+Code by Anthropic</strong> extension.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/vscode1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Click <em>Install</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/vscode2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Once installed, it can be invoked from the <em>Toggle Chat</em>
+button and selecting the <em>Claude Code</em> tab.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/vscode3.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="building-notebooks" class="section level2">
+<h2>2.3 Building Notebooks</h2>
+<p>Now that we have Claude Code running inside VS Code, we can prompt it
+to build a Jupyter notebook for us.</p>
+<ol style="list-style-type: decimal">
+<li>Ensure the course folder <code>agentic_coding_geospatial</code> is
+open in VS Code. Enter the following prompt.</li>
+</ol>
+<pre><code>I want to build a notebook to find optimal delivery routes. 
+Create a new notebook scripts/route_optimization.ipynb
+Read the .geojson files in data/route_optimization/ folder and
+display the data on an interactive map.</code></pre>
+<p><img src="images/agentic_coding_geospatial/notebook1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>This is a simple and straightforward task. Our project level
+<code>CLAUDE.md</code> already has preferences listed for how to set up
+the environment and what packages to use. Claude Code will start
+creating the notebook and will pause periodically for confirmation. You
+can choose <strong>Yes</strong> to proceed.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/notebook2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Once the task finishes, a new notebook
+<code>route_optimization.ipynb</code> will be created in the
+<code>scripts/</code> folder as instructed.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/notebook3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Locate the notebook in the <em>Explorer</em> tab and double-click to
+open it. The notebook will have the datasets visualized on an
+interactive map. The default folium map uses basemap tiles form Carto
+which requires an API key at time of writing this course. If the agent
+chose to use the default visualization from GeoPandas/Folium and the
+basemap tiles do not load, you can add a follow-up prompt to use a
+different basemap service.</li>
+</ol>
+<pre><code>Use the OpenStreetMap.Mapnik basemap from xyzservices package.
+Update CLAUDE.md to use this as the default for folium based maps.</code></pre>
+<p><img src="images/agentic_coding_geospatial/notebook4.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="interactive-data-analysis" class="section level2">
+<h2>2.4 Interactive Data Analysis</h2>
+<p>Now, let’s build the core of our data analysis to find the optimal
+delivery routes. This is a complex problem that requires a lot more
+context and direction. We will use the <em>Plan mode</em> and guide
+Claude Code towards building the code that solves the problem.</p>
+<ol style="list-style-type: decimal">
+<li>Make sure the notebook <code>route_optimization.ipynb</code> is
+open. Open Claude Code from the <em>Toggle Chat</em> button.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Switch to <em>Plan mode</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive2.png" width="50%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Enter the following prompt.</li>
+</ol>
+<pre><code>I want to use OpenRouteService API. 
+Give me options on different approaches to plan for the most optimal delivery routes from each store. 
+
+Here are the constraints:
+
+- A single trip will consist of 10 deliveries at maximum.
+- The delivery will originate at a grocery store and end at the same delivery store.
+- All stores are capable of fulfilling the order but can do a maximum of 5 delivery trips each day.
+
+The goal is to minimize the total distance traveled.
+
+The output is the assignment and delivery schedule for each store along with a GeoJSON of the optimal delivery routes for visual inspection.</code></pre>
+<p><img src="images/agentic_coding_geospatial/interactive3.png" width="50%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Claude Code will trigger the <em>AskUserQuestion</em> tool to
+collect more information. For the Vehicle Routing Problem (VRP)
+approach, select the <strong>ORS Optimization API (VROOM)</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive4.png" width="60%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>We need to enter our API key. Select <strong>Other</strong> and
+enter the API key in the response below, replacing the
+<code>&lt;your-api-key&gt;</code> with your actual API key. If you do
+not have your key handy, you can login to your <a
+href="https://account.heigit.org/manage/key" target="_blank">HeiGIT
+Account</a> and copy the long string displayed under <em>Basic
+Key</em>.</li>
+</ol>
+<pre><code>Yes, I have a key. Save the API key in a separate cell in the notebook.
+
+ORS_API_KEY=&#39;&lt;your-api-key&gt;&#39;</code></pre>
+<p><img src="images/agentic_coding_geospatial/interactive5.png" width="60%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>For the <em>Conda env</em>, select the
+<strong>claude_code_workshop</strong> conda environment that we have set
+up. You can then click <em>Submit answers</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive6.png" width="60%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>As we are asking for delivery schedules, you may be prompted to
+choose store operating hours. We keep things simple and choose
+<strong>Trip order per store</strong> listing.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive7.png" width="60%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>After obtaining the necessary information, Claude Code will kick-off
+an agent to do the planning. Approve any permissions it may need.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive8.png" width="60%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>The OpenRouteService API has limits on how many Origin-Destination
+pairs it can solve. If you get prompted to choose for an approach,
+choose <strong>Two-stage: assign + batch, then ORS Optimization per
+trip</strong> approach.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive9.png" width="60%" style="display: block; margin: auto;" /></p>
+<ol start="10" style="list-style-type: decimal">
+<li>Once the plan is ready, it will be opened in VS Code. Review the
+plan and suggest any changes by adding comments. You can select any text
+and enter comments on what you would like changed. For example, in the
+initial plan that Claude Code came up with - it wanted to use the
+<code>openrouteservice</code> Python package. We can instead ask it to
+use the API directly instead of a client library by adding a comment
+like below.</li>
+</ol>
+<pre><code>Instead, use the REST API directly from https://api.heigit.org/</code></pre>
+<p><img src="images/agentic_coding_geospatial/interactive10.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="11" style="list-style-type: decimal">
+<li>After adding the comment, choose <strong>Send feedback and keep
+planning</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive11.png" width="60%" style="display: block; margin: auto;" /></p>
+<ol start="12" style="list-style-type: decimal">
+<li>Once the plan is modified and you are satisfied, choose <strong>Yes,
+and auto-accept</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive12.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="13" style="list-style-type: decimal">
+<li>Claude Code will now start implementing the plan.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive13.png" width="60%" style="display: block; margin: auto;" /></p>
+<ol start="14" style="list-style-type: decimal">
+<li>Once the notebook is built, it will also test it to ensure it runs
+without any errors. Once everything is done, it will print a
+summary.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive14.png" width="60%" style="display: block; margin: auto;" /></p>
+<ol start="15" style="list-style-type: decimal">
+<li>Open the notebook and review the results. You will see the map with
+the planned routes for all the delivery locations.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/interactive15.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="validation-and-export" class="section level2">
+<h2>2.5 Validation and Export</h2>
+<p>When building with AI - you need to spend most of your time
+validating the results and guiding the model. Let’s learn some
+techniques for validation.</p>
+<ol style="list-style-type: decimal">
+<li>When reviewing the initial output of the delivery route, you will
+notice that some of the routes are very long and does not look optimal.
+We can ask Claude Code to fix this using the following prompt.</li>
+</ol>
+<pre><code>I see that some stores are not assigned any deliveries even if they are quite close to an address. 
+The assignment tries to assign 10 deliveries in each route - 
+making some of them quite long while nearby stores end up without any deliveries.
+Update the plan to address this problem.</code></pre>
+<p><img src="images/agentic_coding_geospatial/validation1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Claude Code will go through the notebook and come up with a fix.
+Give your approval to apply the fix.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/validation2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Your prompt will also force Claude Code to do a more thorough
+validation of the results.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/validation3.png" width="50%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>The updated routes look much better, but we still need to do a
+closer inspection. We can export the results in any vector data format,
+so we can use a GIS to view and verify it better. Enter the below
+prompt.</li>
+</ol>
+<pre><code>Save the routes as a single GeoJSON file in the outputs/route_optimization/
+folder so I can validate the results.</code></pre>
+<p><img src="images/agentic_coding_geospatial/validation4.png" width="50%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>A new file <code>routes.geojson</code> will be created. Locate it in
+the VS Code <em>Explorer</em>. Right-click and select <em>Reveal in File
+Explorer</em> to open the folder on your computer.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/validation5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>We can visualize and explore the results in GeoLibre. Open <a
+href="https://web.geolibre.app/"
+target="_blank">https://web.geolibre.app/</a> in a browser. Drag and
+drop <code>routes.geojson</code>, along with the source data
+<code>Delivery_Locations.geojson</code> and
+<code>Grocery_Store_Locations.geojson</code> and verify the
+results.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/validation6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>Once we are satisfied with the output, we can generate PDF manifests
+with the planned routes. These files are the output from our analysis
+that can be handed over to the operations team for implementation. Enter
+the following prompt. If prompted for a PDF library, choose
+<strong>Install reportlab</strong> and click <em>Submit
+answers</em>.</li>
+</ol>
+<pre><code>Generate PDF manifests in the outputs/route_optimization/ folder containing
+delivery order and addresses for each trip.
+1 manifest per store.</code></pre>
+<p><img src="images/agentic_coding_geospatial/validation7.png" width="50%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>The code will be added to the notebook and PDFs will be
+generated.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/validation8.png" width="50%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>The PDFs now contain delivery routes for each store.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/validation9.png" width="60%" style="display: block; margin: auto;" /></p>
+</div>
+</div>
+<div id="assignment" class="section level1">
+<h1>Assignment</h1>
+<p>Now you are ready to put your agentic coding skills to test by
+solving a spatial analysis problem from scratch.</p>
+<p><strong>Problem Statement</strong></p>
+<p>You are a data scientist for a real-estate company who wants to
+enhance their property listings by assigning a <strong>livability
+score</strong> to each of their properties to help buyers pick
+properties that suit their lifestyle.</p>
+<p>Your task is to calculate such a score for all the <em>Apartment
+Buildings</em> in your city. Consider the factors that are important to
+home buyers. You can design the score using metrics such as:</p>
+<ul>
+<li>Total number of parks within a certain distance</li>
+<li>Total number of restaurants within a certain distance</li>
+<li>Distance to the nearest metro/rail/bus stop</li>
+<li>Distance to the nearest school</li>
+<li>…</li>
+</ul>
+<p>These are some examples and you can pick the criteria that make sense
+to you based on the knowledge of your city. You can use OpenStreetMap to
+obtain the data for apartment building polygons and the required
+amenities.</p>
+<p><strong>Required output</strong></p>
+<ul>
+<li>A GeoPackage containing the apartment buildings layer enriched with
+attributes for each factor and the final livability score.</li>
+<li>A 1-2 page report on your analysis describing the methodology and
+steps you have taken to validate the results.</li>
+</ul>
+<p>Below are example reports shared by participants of our live class
+for inspiration:</p>
+<ul>
+<li><a
+href="https://github.com/spatialthoughts/courses/releases/download/documents/stockholm_livability_report.pdf"
+target="_blank">Livability of Stockholm’s apartment buildings</a> by
+Marco Hernández</li>
+<li><a
+href="https://github.com/spatialthoughts/courses/releases/download/documents/Bozeman_Livability_Index_Methodology_Report.pdf"
+target="_blank">Bozeman Apartment Livability Index: Methodology
+Report</a> by Colin A. Shaw</li>
+</ul>
+<p><strong>Tips</strong></p>
+<ul>
+<li>You can prompt the agent to use the Python package
+<code>osmnx</code> which can easily extract the required data from
+OpenStreetMap.</li>
+<li>Instead of trying to one-shot the whole analysis, build your
+notebook by prompting the agent to plan and build one step at a time.
+Validate the output from each step before moving to the next.</li>
+<li>Start simply and use a simple buffer / linear distance. You may add
+an option to use a network distance or isochrone instead of a simple
+circular buffer for more realistic distances.</li>
+<li>Look at methodology followed by existing livability scores on
+websites such as <a href="https://www.areavibes.com/madison-wi/capitol/"
+target="_blank">AreaVibes</a> and <a
+href="https://www.proptiger.com/buzz/livability-score"
+target="_blank">PropTiger</a>.</li>
+</ul>
+</div>
+<div id="building-an-ai-second-brain" class="section level1">
+<h1>3. Building an AI Second Brain</h1>
+<p>An AI second brain is a persistent digital memory system that stores
+your notes and ideas. Andrej Karpathy popularized the idea of
+implementing such a knowledge base using the note taking app Obsidian
+and coding agents like Claude Code. In this section, we will take the
+core ideas behind the <a
+href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f"
+target="_blank">LLM-Wiki</a> system and learn how to set up a simplified
+version to collect, organize and maintain an archive of your notes and
+bookmarks. We will also publish and host them as an auto-updating
+website on GitHub Pages so you can always find and recall items from
+your archive.</p>
+<p><a
+href="https://docs.google.com/presentation/d/1w2N_7FtX4v9nHJoX-se3rLw-KcbfKepEhr9b6Lk7wPI/edit?usp=sharing"
+target="_blank"><img
+src="images/agentic_coding_geospatial/personal_knowledge.png"
+width="400" alt="View Presentation" /></a></p>
+<p><a
+href="https://docs.google.com/presentation/d/1w2N_7FtX4v9nHJoX-se3rLw-KcbfKepEhr9b6Lk7wPI/edit?usp=sharing"
+target="_blank">Google Slides ↗</a> <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Personal_Knowledge_Base.pdf"
+target="_blank">PDF ↗</a></p>
+<div id="setting-up-your-personal-knowledge-base"
+class="section level2">
+<h2>3.1 Setting up your Personal Knowledge Base</h2>
+<p>We will now create a new folder on your computer and set up a
+structure to create a personal knowledge base.</p>
+<ol style="list-style-type: decimal">
+<li><em>(Windows users)</em>: Search for Anaconda Powershell Prompt and
+launch it. <em>(Mac/Linux users)</em>: Launch a Terminal window. Create
+a new directory using the <code>mkdir</code> command.</li>
+</ol>
+<p><em>Windows</em></p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">mkdir</span> Desktop<span class="dt">\p</span>ersonal_knowledge_base</span></code></pre></div>
+<p><em>Mac/Linux</em></p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">mkdir</span> Desktop/personal_knowledge_base</span></code></pre></div>
+<p><img src="images/agentic_coding_geospatial/folder_setup1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Next, switch to the directory using the <code>cd</code>
+command.</li>
+</ol>
+<p><em>Windows</em></p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="bu">cd</span> Desktop<span class="dt">\p</span>ersonal_knowledge_base</span></code></pre></div>
+<p><em>Mac/Linux</em></p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="bu">cd</span> Desktop/personal_knowledge_base</span></code></pre></div>
+<p><img src="images/agentic_coding_geospatial/folder_setup2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Start Claude Code and when prompted, choose <strong>Yes, I trust
+this folder</strong>.</li>
+</ol>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="ex">claude</span></span></code></pre></div>
+<p><img src="images/agentic_coding_geospatial/folder_setup3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Invoke the <code>/memory</code> command to set up the project
+<code>CLAUDE.md</code></li>
+</ol>
+<pre><code>/memory</code></pre>
+<p><img src="images/agentic_coding_geospatial/folder_setup4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Select <strong>Project instructions</strong> and press
+<em>Enter</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/folder_setup5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>Your default editor (Visual Studio Code) will now open with a new
+<code>CLAUDE.md</code> file. Paste the following content and save the
+file. Close the file once saved.</li>
+</ol>
+<pre><code>## Overview
+
+A personal notes organizer maintained by Claude Code.
+
+## Folder structure
+   
+```
+- raw/ -- documents containing unprocessed notes
+- processed/ -- documents containing processed notes
+- notes/ -- markdown pages for the organized notes pages
+- notes/index.md -- table of contents of all the notes pages
+- notes/log.md -- append-only record of all operations
+```
+
+## Workflow
+
+- Read the unprocessed notes in the `raw/` folder. Look at all files inside the `raw/` folder.
+- Process each document and all notes inside using the processing instructions below. 
+- Once processed, move it to the `processed/` folder.
+- Add an empty file `New_Notes.md` in the `raw/` file to collect new notes.
+
+
+## Processing Instructions
+
+When the user adds a new note to `raw/` and asks you to ingest it
+
+* Read the New_Notes.md and process all notes from it.
+    * If the note has one or more URLs,  visit them and generate an accurate short description.
+    * For notes with text upto 100 characters, add it verbatim. For longer notes, summarize it up to 100 characters.
+* Read any other files added to the `raw/` folder and process each file as a separate note.
+* Identify the core concepts/topic of the resource. 
+* Identify the main topic and related topics. If the resource neatly fits into a single main topic - you do not have to have a related topic.
+* Read `notes/index.md` first to find relevant topic pages.
+* If there is no match, a new topic page can be added. See the list of topics below for additional topics of interest.
+* Add a new item to the main topic page. Keeping the newer notes at the top.
+* Add back-links ([[page-name]]) to connect related topics. If the related topic page does not exist, create the page.
+* Update `notes/index.md` with new pages and one-line descriptions.
+* Append an entry to `notes/log.md` with the date, source name, and what changed
+
+## List of Topics
+
+Here are some of the topics for the notes you may find. The topics can be Technology focused (i.e. Python, Xarray) or Theme focused (Climate Change, Agriculture). When deciding the main topic when a note covers both - use the theme focused topic as the primary topic.
+
+Technology Topics
+* Machine Learning
+* Embeddings
+* Deep Learning
+* SQL
+* Python
+* Data
+* Agentic Coding
+
+Thematic Topics
+* Climate Change
+* Urban Planning
+* Agriculture
+* Remote Sensing
+* Cartography
+
+## Topic Page Format
+
+
+Every note topic page should follow this structure:
+
+```markdown
+# Page Title
+
+
+**Summary**: One to two sentences describing this page.
+**Last updated**: Date of most recent update.
+
+---
+
+Main content goes here.
+```
+
+## Note Formatting Instructions
+
+- Use Markdown format for each note.
+- Use a bullet point for each note.
+- For notes with URLs: 
+      - Follow the format [title](url]): &lt;description&gt; &lt;keywords&gt;
+      - Add a 1-2 line description from the URLs
+   - For notes with just text:
+      - Follow the format *Title*: &lt;description&gt; &lt;keywords&gt;
+      - For notes with text upto 100 characters, add it verbatim. For longer notes, summarize it up to 100 characters.
+- Add 3-6 keywords that best describe the note and will aid in recalling them later.
+- Link to related topics using [[wiki-links]] throughout the text.
+
+## Rules
+
+- Keep page names Title Case with underscores (e.g. `Machine_Learning.md`).
+- Write in clear, plain language.
+- Always update the `log.md` after changes.</code></pre>
+<p><img src="images/agentic_coding_geospatial/folder_setup6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>Once the <code>CLAUDE.md</code> is set up, enter the following
+prompt.</li>
+</ol>
+<pre><code>Read CLAUDE.md and set up the folder structure for my notes</code></pre>
+<p><img src="images/agentic_coding_geospatial/folder_setup7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>Claude Code will set up the structure as per instructions in the
+<code>CLAUDE.md</code> file.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/folder_setup8.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="populating-notes-with-obsidian" class="section level2">
+<h2>3.2 Populating Notes with Obsidian</h2>
+<p>Obsidian works with a folder of plain Markdown files called a vault.
+We will open our knowledge base folder in Obsidian, add a few notes and
+ask Claude Code to process them into linked topic pages. We will also
+learn how to clip web pages directly into the vault using the Obsidian
+Web Clipper.</p>
+<ol style="list-style-type: decimal">
+<li>Launch Obsidian. Click <em>Open</em> and browse to the
+<code>personal_knowledge_base</code> folder to open it as a vault.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian1.png" width="50%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>You will see your <code>personal_knowledge_base</code> folder along
+with the subfolders created in the previous step. Select the
+<code>raw/New_Notes.md</code> file.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Add some notes to this file. Each new line becomes a separate note.
+You can copy the following 3 notes to get started.</li>
+</ol>
+<pre><code>https://cloudnativegeo.org/blog/2026/02/the-technical-debt-of-earth-embedding-products/ Article comparing different earth embeddings
+
+https://github.com/montimaj/agribound Python package for delineating field boundaries
+
+https://zenodo.org/records/18647054</code></pre>
+<p><img src="images/agentic_coding_geospatial/obsidian3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>In the Claude Code session, enter the following prompt.</li>
+</ol>
+<pre><code>Ingest new notes</code></pre>
+<p><img src="images/agentic_coding_geospatial/obsidian4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Claude Code will visit the URLs and populate each note with a
+summary, keywords and topics.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>You will see new files appear in your Obsidian vault. Open the
+<code>notes/</code> folder to see the newly created pages. The
+<code>index.md</code> is the homepage for the knowledge base where all
+topics are listed.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>You can open individual topic pages to see the notes contained in
+them.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>Each note has links to different topics. You can visualize these
+connections using a graph view. Click on the <em>Open graph view</em>
+button.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian8.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>The default visualization includes all subfolders along with the
+<code>index.md</code> file. We can remove them from the view to see the
+actual shape of the notes. Click <em>Filters</em> and enter the
+following expression. You can also toggle the <em>Existing files
+only</em> and <em>Orphans</em> buttons.</li>
+</ol>
+<pre><code>path:notes  -file:log -file:index</code></pre>
+<p><img src="images/agentic_coding_geospatial/obsidian9.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="10" style="list-style-type: decimal">
+<li>You will now see the connection between the notes clearly.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian10.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="11" style="list-style-type: decimal">
+<li>To help collect and add notes from the web to your vault, you can
+use the <a href="https://obsidian.md/clipper" target="_blank">Obsidian
+Web Clipper</a> extension. Install the extension for your browser. Once
+installed, locate the icon in your browser’s extension area.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian11.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="12" style="list-style-type: decimal">
+<li>The Web Clipper lets you extract text from any web page and save it
+directly to your Obsidian vault. Many websites - such as ones requiring
+user login - are not accessible by AI Agents. The extension makes it
+easy to add such pages as notes. Visit the following post from LinkedIn
+and click the <em>Obsidian Web Clipper</em> icon.</li>
+</ol>
+<blockquote>
+<p>Note: If you do not have a LinkedIn account, you can use any other
+web page for this step.</p>
+</blockquote>
+<pre><code>https://www.linkedin.com/feed/update/urn:li:activity:7478690057026207745/</code></pre>
+<p><img src="images/agentic_coding_geospatial/obsidian12.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="13" style="list-style-type: decimal">
+<li>The extension will populate a note. Change the folder name to be
+<strong>raw</strong> instead of the default <em>Clippings</em>. Click
+<em>Add to Obsidian</em> button.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian13.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="14" style="list-style-type: decimal">
+<li>A new Markdown page will be added in the <code>raw/</code> folder.
+Our vault is set up to process all the inputs from this folder, so we
+can now ask Claude Code to process this note.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian14.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="15" style="list-style-type: decimal">
+<li>Enter the following prompt in Claude Code.</li>
+</ol>
+<pre><code>Ingest new notes</code></pre>
+<p><img src="images/agentic_coding_geospatial/obsidian15.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="16" style="list-style-type: decimal">
+<li>The vault will be updated with the new note.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/obsidian16.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="publishing-your-notes-website" class="section level2">
+<h2>3.3 Publishing Your Notes Website</h2>
+<p>Claude Code can build, deploy and update websites. We will learn how
+to use these capabilities by turning our local Obsidian folder into a
+static website and host it for free on GitHub Pages. We will also
+configure it so it updates automatically every time we add new notes to
+our personal knowledge base. This allows you to always access and search
+your notes from anywhere.</p>
+<ol style="list-style-type: decimal">
+<li>We will first verify and ensure you are logged in to your GitHub
+account in the Terminal. <em>(Windows users)</em>: Search for Anaconda
+Powershell Prompt and launch it. <em>(Mac/Linux users)</em>: Launch a
+Terminal window and enter the following command. If you get an error
+message, or do not see your account listed, follow our <a
+href="install-git-github.html#configure-github-cli"
+target="_blank">Configure GitHub CLI</a> to complete the steps for
+logging in.</li>
+</ol>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a><span class="ex">gh</span> auth status</span></code></pre></div>
+<p><img src="images/agentic_coding_geospatial/website1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>We have provided a template for a website based on the MkDocs static
+site generator. Visit the template repository at <a
+href="https://github.com/spatialthoughts/personal-notes-website-template"
+target="_blank">https://github.com/spatialthoughts/personal-notes-website-template</a></li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/website2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Copy the instructions for Claude Code from the
+<code>README.md</code> page.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/website3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Paste it in your Claude Code session and press <em>Enter</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/website4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>You will be prompted to enter a repository name for your website.
+Pick the repository name of your choice.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/website5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>Claude Code will now copy the relevant files from the template and
+set up your vault as a MkDocs website. Enter the following prompt to
+push your changes to GitHub and make the website live.</li>
+</ol>
+<pre><code>Push the changes</code></pre>
+<p><img src="images/agentic_coding_geospatial/website6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>GitHub provides free hosting service for public repositories via
+GitHub Pages. Select <strong>Yes, create public repo</strong> when
+prompted to choose what type of repository to set up.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/website7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>Claude Code will use the <code>gh</code> command to create and
+configure the repository. Once the deployment is complete, you can go to
+the URL of your website displayed in the output.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/website8.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>You will see all your notes from the Obsidian vault published on the
+website.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/website9.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="10" style="list-style-type: decimal">
+<li>The website is set up to auto-deploy whenever a new change is
+pushed. Let’s test this. Enter a new note in your Obsidian vault.</li>
+</ol>
+<blockquote>
+<p>Tip: You can indicate the main topic for the note by enclosing it in
+<code>[[ ]]</code>. This is the Obsidian syntax for indicating internal
+links.</p>
+</blockquote>
+<pre><code>https://www.geomermaids.com/cookbook/duckdb-spatial/ Optimizing DuckDB Spatial Queries [[SQL]]</code></pre>
+<p><img src="images/agentic_coding_geospatial/website10.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="11" style="list-style-type: decimal">
+<li>Ask Claude Code to <strong>Ingest new notes</strong> and it will
+update the vault and push updates to the GitHub repository.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/website11.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="12" style="list-style-type: decimal">
+<li>Wait for 1-2 minutes for the GitHub Action to deploy the updated
+site. You will see the new site with the updated note.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/website12.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="useful-resources" class="section level2">
+<h2>Useful Resources</h2>
+<ul>
+<li><a
+href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f"
+target="_blank">LLM-Wiki</a>: Andrej Karpathy’s original write-up on
+setting up a personal knowledge base.</li>
+<li><a href="https://www.youtube.com/watch?v=iXd0t60YmMw"
+target="_blank">Karpathy’s LLM Wiki - Full Beginner Setup Guide</a>:
+Video tutorial on setting up a full LLM-Wiki knowledge base.</li>
+<li><a href="https://openknowledge.ai/"
+target="_blank">OpenKnowledge</a>: AI-native markdown editor. Similar to
+Obsidian but fully open-source and comes with a <a
+href="https://openknowledge.ai/docs/workflows/karpathy-llm-wiki"
+target="_blank">built-in template</a> for building a personal knowledge
+base.</li>
+</ul>
+</div>
+</div>
+<div id="agent-skills" class="section level1">
+<h1>4. Agent Skills</h1>
+<p>Skills are a set of instructions that teach an AI agent how to
+perform specific, multi-step workflows. <a
+href="https://code.claude.com/docs/en/skills" target="_blank">Skills in
+Claude Code</a> are defined by a <code>SKILL.md</code> containing
+natural-language instructions for the agent along with specific examples
+and patterns. You can also publish your skill on GitHub and make it
+available for others to download and use with their own agent.</p>
+<p><a
+href="https://docs.google.com/presentation/d/18zyVBK70rY-mv0tiZwKQqRO6pY1A4762HAYrJCVKCjk/edit?usp=sharing"
+target="_blank"><img src="images/agentic_coding_geospatial/skills.png"
+width="400" alt="View Presentation" /></a></p>
+<p><a
+href="https://docs.google.com/presentation/d/18zyVBK70rY-mv0tiZwKQqRO6pY1A4762HAYrJCVKCjk/edit?usp=sharing"
+target="_blank">Google Slides ↗</a> <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Using_Skills.pdf"
+target="_blank">PDF ↗</a></p>
+<div id="installing-a-skill" class="section level2">
+<h2>4.1 Installing a Skill</h2>
+<p>There are multiple ways to install skills. The <a
+href="https://github.com/vercel-labs/skills"
+target="_blank"><code>npx skills</code></a> command provides an easy way
+to install skills for a wide range of coding agents. However this
+requires installation of Node.js on your system. For Claude Code, you
+can install skills directly as plugins. We will install Matt Pocock’s <a
+href="https://github.com/mattpocock/skills/">Skills for Real
+Engineers</a> - which contain many widely used agent skills for
+engineering and productivity.</p>
+<ol style="list-style-type: decimal">
+<li><em>(Windows users)</em>: Search for Anaconda Powershell Prompt and
+launch it. <em>(Mac/Linux users)</em>: Launch a Terminal window.
+Activate the course environment and use the <code>cd</code> command to
+change the current working directory to the project directory. Run the
+following command to install the skills as a plugin. You will see a
+message confirming that the plugin was installed with the
+<code>user</code> scope, which makes the skills available in all your
+projects.</li>
+</ol>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a><span class="ex">claude</span> plugin install mattpocock-skills@claude-plugins-official</span></code></pre></div>
+<p><img src="images/agentic_coding_geospatial/installskill1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Start Claude Code by entering <code>claude</code>. Type
+<code>/skills</code> and press <em>Enter</em> to list the available
+skills.</li>
+</ol>
+<pre><code>/skills</code></pre>
+<p><img src="images/agentic_coding_geospatial/installskill2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>You will see the skills installed by the plugin, with names starting
+with <code>mattpocock-skills:</code>. Use the arrow keys to scroll
+through the list, or type <code>/</code> to search. Press <em>Esc</em>
+to close.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/installskill3.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="using-a-skill-earth-embeddings-research"
+class="section level2">
+<h2>4.2 Using a Skill (Earth Embeddings Research)</h2>
+<p>You can invoke a skill directly by typing <code>/</code> followed by
+the skill name. We will use the <code>research</code> skill to
+investigate a question using primary sources.</p>
+<ol style="list-style-type: decimal">
+<li>Enter the following prompt. It starts with the name of the skill,
+followed by the question we want to research.</li>
+</ol>
+<pre><code>/mattpocock-skills:research What earth embedding model is best suited for
+mapping agriculture?</code></pre>
+<p><img src="images/agentic_coding_geospatial/usingskill1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Claude Code will follow the instructions in the skill. In this
+instance it started a background agent that worked from primary sources
+only, such as model papers, official model cards and benchmark
+papers.</li>
+</ol>
+<blockquote>
+<p>Research tasks can take a while, you may move to the next section of
+the course to explore other skills while the background agent is
+working.</p>
+</blockquote>
+<p><img src="images/agentic_coding_geospatial/usingskill2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Once the sub-agent has finished, Claude Code will summarize the
+findings, including a suggested next step and any gaps in the
+research.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/usingskill3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>The full report will be saved as a Markdown file in the folder of
+your project. Open it in Visual Studio Code to read the recommendation
+along with the references.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/usingskill4.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="using-a-skill-qgis-plugin-design" class="section level2">
+<h2>4.3 Using a Skill (QGIS Plugin Design)</h2>
+<p>Skills can be triggered automatically when your prompt matches the
+task handled by a skill. Each skill has a description, and Claude Code
+uses it when the keywords in your prompt match the description. We will
+use the <code>/mattpocock-skills:grill-me</code> skill to refine an idea
+for a QGIS plugin before writing any code. The skill makes Claude Code
+interview you with a series of questions until every design decision is
+settled. The result of the process is an implementation plan.</p>
+<ol style="list-style-type: decimal">
+<li>Enter the following prompt. We do not name the skill, but the phrase
+<em>Grill me</em> matches the description of the <code>grilling</code>
+skill. Claude Code will load the skill automatically and start asking
+questions. Each question comes with a set of options and a
+recommendation.</li>
+</ol>
+<pre><code>I want to build a QGIS plugin to load data from our company&#39;s PostGIS database.
+Grill me on this idea.</code></pre>
+<p><img src="images/agentic_coding_geospatial/grillme1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Answer the questions that need your input and accept the
+recommendations for the rest. Here we explain the real problem the
+plugin should solve (Q1) and who the users are (Q2). Your answers shape
+the follow-up questions in the next round.</li>
+</ol>
+<pre><code>Q1 - There are too many layers and we want to give easy access to commonly used layers
+Q2 - Mostly non-GIS users</code></pre>
+<p><img src="images/agentic_coding_geospatial/grillme2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Claude Code will continue with more rounds of questions, covering
+topics such as the database setup, authentication, the user interface
+and how the plugin will be released. Review each round and reply with
+your choices. In this instance we accepted all recommendations, entering
+the prompt below after each round.</li>
+</ol>
+<blockquote>
+<p>In practice, you must deliberate on each choice carefully, do
+additional research and discuss the requirements with each stakeholder.
+This is the most important part of your job in working with AI
+Agents.</p>
+</blockquote>
+<pre><code>yes to all recommendations.</code></pre>
+<p><img src="images/agentic_coding_geospatial/grillme3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Once all questions are answered, Claude Code will summarize the full
+design and ask you to confirm it. Review the summary and reply to
+confirm, or tell it what to change.</li>
+</ol>
+<pre><code>yes, looks right.</code></pre>
+<p><img src="images/agentic_coding_geospatial/grillme4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Claude Code will propose an order in which to build the plugin. In
+this instance it also saved the design decisions to its project memory.
+Let’s save the design as a file so we can review it and use it in later
+sessions. Enter the following prompt.</li>
+</ol>
+<pre><code>Save the design as a plan in the current directory.</code></pre>
+<p><img src="images/agentic_coding_geospatial/grillme5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>The design will be saved as a Markdown file in the current
+directory. In this instance it was saved as <code>PLAN.md</code>. You
+can now ask Claude Code to start building the plugin using this
+plan.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/grillme6.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="creating-a-skill-cloud-optimized-geotiffs"
+class="section level2">
+<h2>4.4 Creating a Skill (Cloud-Optimized GeoTIFFs)</h2>
+<p>The real power of skills lies in automating custom workflows. We will
+learn how to create a new skill for your custom workflow and use it. We
+will create a new skill named <code>create-cog</code> for converting
+raster data into a Cloud Optimized GeoTIFF (COG) format.</p>
+<ol style="list-style-type: decimal">
+<li>Enter the following prompt.
+<code>Create a new skill from the following text:</code> and paste the
+content below.</li>
+</ol>
+<pre><code>---
+name: create-cog
+description: Convert a raster to a Cloud-Optimized GeoTIFF (COG)
+---
+
+Use this skill when you need to convert any geospatial raster data to a
+Cloud-Optimized GeoTIFF.
+
+## Workflow
+
+1. Activate the conda environment that has GDAL. Never use the base environment.
+2. Check the GDAL version, since the conversion command differs by version.
+3. Check if the input is already a valid COG. If it is, stop and report
+   that. Do not re-convert.
+4. Convert, using the compression settings and naming convention below.
+5. Validate the output and report the result.
+
+## Required Tools
+
+* `gdal` Conda package. Install using `conda install -c conda-forge gdal`
+* `rio-cogeo` Python package for validation. Install using `pip install
+  rio-cogeo`
+
+Both must come from a conda environment, not base. Check what is available
+before installing:
+
+    conda env list
+    conda activate &lt;env&gt;
+    gdal --version
+
+If neither is installed, ask the user which environment to install into
+before proceeding.
+
+## Validating COGs
+
+    rio cogeo validate &lt;file&gt;
+
+Always validate the input before converting and the output after converting.
+
+## Converting Raster to a COG
+
+Check `gdal --version` first, then use the matching command.
+
+GDAL version &gt;= 3.11 (the `gdal` subcommand interface)
+
+    gdal raster convert -f COG &lt;input file&gt; &lt;output file&gt;
+
+GDAL version &lt; 3.11 (the legacy utility)
+
+    gdal_translate -of COG &lt;input file&gt; &lt;output file&gt;
+
+Note the flag difference. The new `gdal raster convert` takes `-f` (or
+`--format`). It does NOT accept `-of`, which is the legacy `gdal_translate`
+flag, and fails with &quot;Option &#39;o&#39; is not a boolean option.&quot;
+
+Creation options are passed with `--co KEY=VALUE` on the new interface,
+`-co KEY=VALUE` on the legacy one.
+
+If the output file already exists, the command errors out. Add
+`--overwrite` only when you intend to replace it.
+
+## Compression
+
+The COG driver already applies LZW compression by default, so the output is
+compressed even if you pass nothing. But the default uses no predictor,
+which wastes a lot of space on continuous data. Set the compression and
+predictor explicitly. Use DEFLATE as the default, since it is readable by
+every GeoTIFF client.
+
+    gdal raster convert -f COG --co COMPRESS=DEFLATE --co PREDICTOR=YES &lt;input&gt; &lt;output&gt;
+
+Only exception - If the input data is JPEG compressed - typically used in
+aerial/drone imagery), retain the same with COMPRESS=JPEG
+
+## File Naming Convention
+
+Append the text `_cog` to the converted filename. If the input is
+`data.tif`, the output should be named `data_cog.tif`
+
+## Remote Files
+
+If the given file is a remote file, do not download it. Use GDAL Virtual
+File Systems by prefixing the URL with `/vsicurl/`
+
+    rio cogeo validate /vsicurl/https://example.com/data.tif
+    gdal raster convert -f COG /vsicurl/https://example.com/data.tif data_cog.tif
+
+A remote input gives no obvious output location. Write to the current
+working directory unless a location is specified by the user.
+
+In Windows Powershell, set the following environment variable `MSYS_NO_PATHCONV=1` 
+to avoid errors when using paths starting with `/vsicurl`</code></pre>
+<p><img src="images/agentic_coding_geospatial/createskill1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>If prompted, install the skill as a project-level skill. This will
+be installed in the <code>.claude</code> directory in the current
+folder.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/createskill2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Run the following command to reload the skills so the new skill is
+available.</li>
+</ol>
+<pre><code>/reload-skills</code></pre>
+<p><img src="images/agentic_coding_geospatial/createskill3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Let’s test the skill. You have a regular GeoTIFF file in your data
+package. Let’s ask Claude Code to convert it. Enter the prompt
+below.</li>
+</ol>
+<pre><code>Convert the file data/chirps/chirps-v3.0.2025.tif to a Cloud Optimized GeoTIFF</code></pre>
+<p><img src="images/agentic_coding_geospatial/createskill4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>The skill will be invoked and a new file will be generated as per
+the instructions in the skill.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/createskill5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>Let’s test the skill with a remote file. Enter the following
+prompt.</li>
+</ol>
+<pre><code>Convert the file https://data.chc.ucsb.edu/products/CHIRPS/v3.0/annual/global/tifs/chirps-v3.0.2024.tif to a COG</code></pre>
+<p><img src="images/agentic_coding_geospatial/createskill6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>As specified in the skill, Claude Code will use the
+<code>/vsicurl</code> virtual file system to access the file instead of
+downloading it.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/createskill7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>Skills can also be invoked using commands. Let’s test the skill to
+ensure it follows the validation instructions. Enter the following
+prompt.</li>
+</ol>
+<pre><code>/create-cog Convert this file https://storage.googleapis.com/spatialthoughts-public-data/ntl/viirs/viirs_ntl_2021_global.tif</code></pre>
+<p><img src="images/agentic_coding_geospatial/createskill8.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>As our input is already a COG, the skill will correctly stop and not
+convert the file.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/createskill9.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="useful-skills" class="section level2">
+<h2>Useful Skills</h2>
+<ul>
+<li><a href="https://github.com/anthropics/skills/tree/main"
+target="_blank">Anthropic Official Skills</a>: Official skills
+repository by Anthropic. <code>skill-creator</code>, <code>pdf</code>,
+<code>xlsx</code> are useful skills for Data Science work.</li>
+<li><a href="https://github.com/multica-ai/andrej-karpathy-skills"
+target="_blank">Karpathy-Inspired Claude Code Guidelines</a>: Improve
+Claude Code behavior, derived from Andrej Karpathy’s observations on LLM
+coding pitfalls.</li>
+<li><a href="https://www.skills.sh/" target="_blank">Skills
+Leaderboard</a>: Discover, install and manage skills using the
+<code>skills</code> CLI.</li>
+<li><a href="https://isaac.earth/geospatial-skills/#catalog"
+target="_blank">Geospatial Skills for Agents</a>: A catalog of
+installable geospatial tools and capabilities designed for coding
+agents, covering raster/vector processing, satellite data, and
+interactive visualization.</li>
+<li><a
+href="https://github.com/spatialthoughts/spatialthoughts-ai-skills/"
+target="_blank">SpatialThoughts AI Skills</a>: Repository containing
+skills accompanied with Spatial Thoughts Courses.</li>
+<li><a href="https://github.com/dekart-xyz/geosql"
+target="_blank">GeoSQL</a>: Skill for data scientists and analysts
+working with geospatial data on PostGIS, BigQuery, Snowflake, and
+Wherobots.</li>
+</ul>
+</div>
+</div>
+<div id="using-mcp-servers" class="section level1">
+<h1>5. Using MCP Servers</h1>
+<p>The <a
+href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro"
+target="_blank">Model Context Protocol (MCP)</a> is an open standard for
+connecting external tools to AI Agents. MCP Servers allow your Agent to
+carry out tasks on different applications. In this section, we will
+learn how MCP servers work and how to configure your agents to use
+them.</p>
+<p><a
+href="https://docs.google.com/presentation/d/1uaxad3a4VE9AqHTUwyfiSqUIEch9kJeAzN6n27FlFj4/edit?usp=sharing"
+target="_blank"><img src="images/agentic_coding_geospatial/mcp.png"
+width="400" alt="View Presentation" /></a></p>
+<p><a
+href="https://docs.google.com/presentation/d/1uaxad3a4VE9AqHTUwyfiSqUIEch9kJeAzN6n27FlFj4/edit?usp=sharing"
+target="_blank">Google Slides ↗</a> <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_Using_MCP_Servers.pdf"
+target="_blank">PDF ↗</a></p>
+<div id="using-the-nasa-earthdata-mcp-server" class="section level2">
+<h2>5.1 Using the NASA Earthdata MCP Server</h2>
+<p>The <a href="https://github.com/nasa/earthdata-mcp"
+target="_blank">NASA Earthdata MCP Server</a> allows your agent to
+search NASA’s Common Metadata Repository (CMR) for datasets
+(collections), individual files (granules), variables and services. NASA
+hosts this server, so there is nothing to install on your computer. We
+will ask Claude Code to set it up for us and then use it to find
+relevant datasets for a region of interest.</p>
+<ol style="list-style-type: decimal">
+<li>Start Claude Code and enter the following prompt. Claude Code will
+read the instructions from the repository and work out how to configure
+the server.</li>
+</ol>
+<pre><code>Setup the NASA EarthData MCP Server from https://github.com/nasa/earthdata-mcp</code></pre>
+<p><img src="images/agentic_coding_geospatial/earthdata1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Claude Code will add the server using the
+<code>claude mcp add</code> command and confirm that it is set up and
+connected. In this instance it added the server only for the current
+project folder. It also explained that searching for datasets needs no
+login, while downloading data files needs a free <a
+href="https://urs.earthdata.nasa.gov/" target="_blank">Earthdata
+Login</a> account.</li>
+</ol>
+<blockquote>
+<p>Note: Servers can be added at different scopes. A <em>local</em>
+server is available only in the current project, while a <em>user</em>
+server is available in all your projects. You can learn more about
+scopes in the <a
+href="https://code.claude.com/docs/en/mcp#mcp-installation-scopes"
+target="_blank">Claude Code Documentation</a>.</p>
+</blockquote>
+<p><img src="images/agentic_coding_geospatial/earthdata2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>The new tools are not available in the current session, so we need
+to restart Claude Code. Exit Claude Code and start it again by entering
+<code>claude</code> in the terminal.</li>
+</ol>
+<pre><code>claude</code></pre>
+<p><img src="images/agentic_coding_geospatial/earthdata3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Run the <code>/mcp</code> command. Verify that
+<code>earthdata</code> is listed under <em>Local MCPs</em> with a green
+check mark. Press <em>Esc</em> to exit.</li>
+</ol>
+<pre><code>/mcp</code></pre>
+<p><img src="images/agentic_coding_geospatial/earthdata4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Let’s use the MCP server to find datasets for a specific
+application. Enter the following prompt. Claude Code will call the tools
+provided by the MCP server to search for relevant collections and check
+whether data files actually exist over the region.</li>
+</ol>
+<pre><code>What water quality datasets are available for Bangalore, India?</code></pre>
+<p><img src="images/agentic_coding_geospatial/earthdata5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>Claude Code will summarize the datasets it found along with the
+reasoning for its choices. In this instance it found no ready-made water
+quality product for Bangalore and recommended the 30 m <a
+href="https://www.earthdata.nasa.gov/data/projects/hls"
+target="_blank">Harmonized Landsat Sentinel-2 (HLS)</a> surface
+reflectance datasets (<code>HLSL30</code> and <code>HLSS30</code>) for
+calculating water quality indices, and the <a
+href="https://www.earthdata.nasa.gov/data/projects/opera"
+target="_blank">OPERA DSWx-HLS</a> water extent dataset for masking the
+lakes. Scroll down to review the other options. MCP servers like this
+let the agent query live catalogs, so its recommendations are based on
+the data that is actually available rather than on what the model
+remembers.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/earthdata6.png" width="75%" style="display: block; margin: auto;" /></p>
+<p>The Earthdata MCP server is great for starting your research into
+available datasets for your region of interest and time period. If you
+find a dataset you want to download and use, you can ask Claude Code to
+build you a Python notebook. The MCP server is used only to find the
+data. The notebook uses the <a
+href="https://earthaccess.readthedocs.io/en/latest/"
+target="_blank">earthaccess</a> Python package to repeat the same search
+in code, log in to Earthdata and download the files, so it can be run
+again without an agent. For example, we used the following prompts to
+find the latest <a href="https://blackmarble.gsfc.nasa.gov/"
+target="_blank">NASA Black Marble</a> nighttime lights image over
+Bangalore and build a notebook to download and process it.</p>
+<pre><code>What is the latest NASA Blackmarble image available over Bangalore, India?</code></pre>
+<pre><code>Write the notebook to fetch, process and download the latest tile.</code></pre>
+<p>If you want to use the sample notebook generated from these prompts,
+click the button below. You will need a free <a
+href="https://urs.earthdata.nasa.gov/" target="_blank">Earthdata
+Login</a> account to download the data. <a
+href="https://colab.research.google.com/github/spatialthoughts/courses/blob/master/code/agentic_coding_geospatial/download_blackmarble_earthdata.ipynb"
+target="_blank"><img
+src="https://colab.research.google.com/assets/colab-badge.svg"
+alt="Open In Colab" /></a></p>
+</div>
+<div id="using-the-qgis-mcp-server" class="section level2">
+<h2>5.2 Using the QGIS MCP Server</h2>
+<p>The QGIS MCP server allows you to connect Claude Code to QGIS and
+provides tools to add layers, edit features, call processing algorithms
+and more. Configuring the MCP server is a two-step process:</p>
+<ul>
+<li>Install the <a
+href="https://plugins.qgis.org/plugins/qgis_mcp_plugin/"
+target="_blank">QGIS MCP</a> plugin in QGIS.</li>
+<li>Configure Claude Code with the QGIS MCP server.</li>
+</ul>
+<p>We will go through each step and learn how to set up the server and
+use it from Claude Code.</p>
+<ol style="list-style-type: decimal">
+<li>Open QGIS. Go to <strong>Plugins → Manage and Install
+Plugins…</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/qgismcp1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>In the <em>Plugin Manager</em>, select the <em>All</em> tab, search
+and locate the <strong>QGIS MCP</strong> plugin. Click on the
+<em>Install Plugin</em> button to install it.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/qgismcp2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Once installed, you may get a configuration pop-up. No need to
+change any settings here. Click <em>Close</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/qgismcp3.png" width="50%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Start the MCP server from <strong>Plugins → QGIS MCP → Run
+MCP</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/qgismcp4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>You can also start the server from the <em>Plugin Toolbar</em> menu.
+Once started, the plugin button will turn green to indicate that the
+server is running.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/qgismcp5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li><em>(Windows users)</em>: Search for Anaconda Powershell Prompt and
+launch it. <em>(Mac/Linux users)</em>: Launch a Terminal window.
+Activate the course environment and run the following command to add the
+QGIS MCP server to Claude Code configuration.</li>
+</ol>
+<blockquote>
+<p>Note: The <code>-s user</code> option adds the QGIS MCP server at the
+<em>user</em> scope, so it is available in all your projects.</p>
+</blockquote>
+<div class="sourceCode" id="cb59"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb59-1"><a href="#cb59-1" tabindex="-1"></a><span class="ex">conda</span> activate claude_code_workshop</span>
+<span id="cb59-2"><a href="#cb59-2" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">-s</span> user qgis <span class="at">--</span> uvx <span class="at">--from</span> https://github.com/nkarasiak/qgis-mcp/archive/refs/heads/main.zip qgis-mcp-server</span></code></pre></div>
+<p><img src="images/agentic_coding_geospatial/qgismcp6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>Start Claude Code. Run the following command for managing MCP
+servers.</li>
+</ol>
+<pre><code>/mcp</code></pre>
+<p><img src="images/agentic_coding_geospatial/qgismcp7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>Verify that <code>qgis</code> is connected. Press <em>Esc</em> to
+exit.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/qgismcp8.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>Enter the following prompt to test the connection to the QGIS MCP
+server. If the connection is working fine, you will get a success return
+message.</li>
+</ol>
+<pre><code>ping qgis</code></pre>
+<p><img src="images/agentic_coding_geospatial/qgismcp9.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="10" style="list-style-type: decimal">
+<li>Let’s use the MCP server. Enter the following prompt.</li>
+</ol>
+<pre><code>Load the raster data/chirps/chirps-v3.0.2025.tif in QGIS</code></pre>
+<p><img src="images/agentic_coding_geospatial/qgismcp10.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="11" style="list-style-type: decimal">
+<li>Claude Code will use the tools provided by the MCP server to load
+the data layer in QGIS.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/qgismcp11.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="setting-up-project-instructions" class="section level2">
+<h2>5.3 Setting up Project Instructions</h2>
+<p>Before we start asking our agent to perform tasks in QGIS, let’s
+update our <code>CLAUDE.md</code> file with QGIS best practices and
+preferences.</p>
+<ol style="list-style-type: decimal">
+<li>Invoke the <code>/memory</code> command to update the project
+<code>CLAUDE.md</code>.</li>
+</ol>
+<pre><code>/memory</code></pre>
+<p><img src="images/agentic_coding_geospatial/qgisinstructions1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Select <strong>Project instructions</strong> and press
+<em>Enter</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/qgisinstructions2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Your default editor (Visual Studio Code) will now open with the
+project’s <code>CLAUDE.md</code> file. Paste the following content after
+the first section. Save and close the file.</li>
+</ol>
+<pre><code>## QGIS Rules and Preferences
+
+### Inputs and Outputs
+
+- Never modify my input data sources and layers. Always create a new layer with your edits. 
+- Create temporary memory layers for all intermediate outputs. 
+- Always use GeoPackage as the format for saving the outputs, unless specified otherwise. 
+  QGIS Projects can also be saved inside of a GeoPackage.
+
+### Processing Algorithms
+
+- Search the available algorithms and check if they can carry out the required tasks. 
+  - If there are multiple algorithms, prefer the native QGIS algorithms.
+- Always prefer built-in processing algorithms rather than writing your own.
+  
+### Spatial Index
+
+- If you are running a processing algorithm that uses a spatial query or an overlay, check if the spatial index exists on the input layers, and if not, create one using the processing algorithm. `Create Spatial index`.
+  - Check if the spatial index already exists first.
+  - QGIS creates a spatial index for point layers automatically, so do this only for line and polygon layers. 
+- When creating models, add the spatial index step to create a spatial index on intermediate layers where it is required.</code></pre>
+<p><img src="images/agentic_coding_geospatial/qgisinstructions3.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div
+id="spatial-analysis-with-qgis-mcp-server-qgis-multicriteria-overlay"
+class="section level2">
+<h2>5.4 Spatial Analysis with QGIS MCP Server (QGIS Multicriteria
+Overlay)</h2>
+<p>We will now use the QGIS MCP server to carry out a multicriteria
+overlay analysis. Our goal is to find suitable locations for new bicycle
+parking facilities based on several spatial criteria. We have a QGIS
+project with layers of bicycle theft hotspots, cycling routes, existing
+cycle parking and the borough boundary. We will ask Claude Code to
+design the workflow and run it in QGIS via the MCP Server.</p>
+<ol style="list-style-type: decimal">
+<li>Make sure QGIS is open and the MCP server is running. Enter the
+following prompt to load the project. Claude Code will open the
+<code>Bicycle_Theft_Multicriteria</code> project stored in the
+<code>multicriteria.gpkg</code> GeoPackage and summarize the layers it
+contains.</li>
+</ol>
+<pre><code>Load the Bicycle_Theft_Multicriteria project from data/multicriteria_overlay/
+in QGIS</code></pre>
+<p><img src="images/agentic_coding_geospatial/multicriteria1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Switch to <em>Plan mode</em> (<em>Shift+Tab</em>) and enter the
+following prompt. We will ask Claude Code to suggest a workflow based on
+the layers we have, and will refine it to ensure it matches our
+expectation.</li>
+</ol>
+<pre><code>I want to do a multicriteria overlay analysis to find locations for new
+bicycle parking facilities. Suggest the workflow to do this in QGIS with my
+existing data layers.</code></pre>
+<p><img src="images/agentic_coding_geospatial/multicriteria2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Claude Code will propose a workflow. Once the plan is updated, press
+<em>Ctrl+G</em> to open it in Visual Studio Code and review it.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/multicriteria3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>If you want to update the plan, close the file, and select
+<strong>Tell Claude what to change</strong> and enter what you want to
+change. For example, our initial plan excluded loading any intermediate
+layers and had questions about building a model. We can address these by
+entering the following prompt. Claude Code will update the plan. Press
+<em>Ctrl+G</em> to open it in Visual Studio Code and review it. When you
+are happy with the plan, save the file and close it.</li>
+</ol>
+<pre><code>Load all intermediate layers (turned off by default) so I can verify
+the results. Also build a processing model with configurable distances.</code></pre>
+<p><img src="images/agentic_coding_geospatial/multicriteria4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Back in Claude Code, select <strong>Yes, and use auto mode</strong>
+to proceed.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/multicriteria5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>Claude Code will run the analysis step by step using the MCP server,
+then run the new model with the same default distances and confirm both
+produce identical results. It will report the candidate zones ranked by
+the number of bicycle thefts inside each zone. In QGIS, you will see a
+<code>Results</code> group with the <code>candidate_zones</code> and
+<code>candidate_sites</code> layers.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/multicriteria6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>Expand the <code>Intermediate</code> group and turn on the layers
+one at a time to verify the analysis. For example, turning on
+<code>01_routes_buffer</code>, <code>02_hotspots_buffer</code> and
+<code>03_parking_buffer</code> shows the areas near cycling routes, near
+theft hotspots and around existing parking. Checking the intermediate
+outputs visually is an important step in verifying the work done by an
+agent.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/multicriteria7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>Turn off the <code>Intermediate</code> group and turn on the
+<code>candidate_sites</code> layer. Each point is a suggested site for
+new bicycle parking, located inside one of the candidate zones.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/multicriteria8.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>Once we have verified the results, we no longer need the
+intermediate layers. Read the <em>Things to know</em> section of the
+summary, which notes small differences between the plan and the model,
+such as the output names. Enter the following prompt to clean up the
+project.</li>
+</ol>
+<pre><code>Remove the intermediate layers from the QGIS project.</code></pre>
+<p><img src="images/agentic_coding_geospatial/multicriteria9.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="10" style="list-style-type: decimal">
+<li>The model created by Claude Code is a regular QGIS processing model
+that anyone can run without an agent. In the <em>Browser</em> panel,
+expand the <code>multicriteria_overlay</code> folder and double-click
+the <code>Bicycle Parking Site Selection</code> model to open it. The
+<em>Parameters</em> tab shows all the inputs we can configure. Let’s see
+what happens if we change one of them. Set <em>Buffer around theft
+hotspots (m)</em> to <strong>0</strong>, <em>Min distance from existing
+parking</em> to <strong>50</strong> and <em>Max distance from cycling
+route</em> to <strong>50</strong>. Click <em>Run</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/multicriteria10.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="11" style="list-style-type: decimal">
+<li>A new set of <code>candidate_sites</code> and
+<code>candidate_zones</code> layers will be added to the project.
+Compare the new sites with the original ones. Changing the parameters
+resulted in a very different output. The results of a multicriteria
+overlay depend on the distance thresholds we pick, and these thresholds
+are often a judgement call. In the next section, we will test how
+sensitive our results are to these choices.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/multicriteria11.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="sensitivity-analysis-with-qgis-models" class="section level2">
+<h2>5.5 Sensitivity Analysis with QGIS Models</h2>
+<p>A sensitivity analysis tests how the results change when the input
+parameters change. Sites that are selected across a wide range of buffer
+values are reliable choices, while sites that appear only for certain
+values depend on our assumptions. Since we have a processing model with
+configurable distances, we can ask Claude Code to run it many times with
+different values and summarize the results.</p>
+<ol style="list-style-type: decimal">
+<li>Enter the following prompt.</li>
+</ol>
+<pre><code>I want to do sensitivity analysis to test for the effects of different buffer
+values. Use the QGIS model to run different variables of the analysis to
+reliably detect candidate sites.</code></pre>
+<p><img src="images/agentic_coding_geospatial/sensitivity1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Claude Code will describe its design before running the model. In
+this instance it decided to run the model 27 times, covering every
+combination of 3 values each for <code>route_distance</code>,
+<code>hotspot_buffer</code> and <code>parking_distance</code>, while
+keeping <code>min_area</code> fixed at 500 m2. It then counted how often
+each location falls in a candidate zone, using a 25 m point grid over
+Westminster. This gives the share of runs in which each location is
+selected.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/sensitivity2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Once the runs are complete, Claude Code will report how often each
+of the original candidate sites was selected. Sites 4 and 2 were
+selected in all 27 runs and are marked as <em>Robust</em>. The other
+sites appear only for certain combinations of buffer values. Scroll down
+to read how each buffer affects the results.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/sensitivity3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>In QGIS, you will see a <code>Sensitivity results</code> group. The
+<code>site_stability</code> layer shows each candidate site styled by
+the percentage of runs in which it was selected. Turn on only the
+<strong>82.4 - 100</strong> category to see the 2 sites that are
+selected regardless of the buffer values. These are the most reliable
+locations for new bicycle parking. The group also contains a
+<code>robustness_grid</code> layer with the selection frequency for each
+grid point, a <code>robust_zones_75pct</code> layer with areas selected
+in at least 75% of the runs, and a <code>run_summary</code> table with
+the results of each run.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/sensitivity4.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="useful-mcp-servers" class="section level2">
+<h2>Useful MCP Servers</h2>
+<ul>
+<li><a href="https://github.com/sparkgeo/geo-mcp-servers"
+target="_blank">Geospatial MCP Servers</a>: A curated, tracked list of
+Model Context Protocol (MCP) servers for geospatial, GIS, mapping, and
+earth-observation work.</li>
+</ul>
+</div>
+</div>
+<div id="geoai" class="section level1">
+<h1>6. GeoAI</h1>
+<p>We will now build a notebook that uses a pre-trained model to detect
+buildings from aerial imagery, running on Google Colab so we can take
+advantage of its free GPU access. We will select an image from
+OpenAerialMap and use a pre-trained model to extract building polygons
+from it.</p>
+<p><a
+href="https://docs.google.com/presentation/d/15vWZLJmcAAc_66IkVfVuh31NmpzwxhV7s33coDDM-B4/edit?usp=sharing"
+target="_blank"><img src="images/agentic_coding_geospatial/geoai.png"
+width="400" alt="View Presentation" /></a></p>
+<p><a
+href="https://docs.google.com/presentation/d/15vWZLJmcAAc_66IkVfVuh31NmpzwxhV7s33coDDM-B4/edit?usp=sharing"
+target="_blank">Google Slides ↗</a> <a
+href="https://github.com/spatialthoughts/courses/releases/download/presentations/Agentic_Coding_for_Geospatial_GeoAI_Basics.pdf"
+target="_blank">PDF ↗</a></p>
+<div id="configuring-the-colab-mcp-server" class="section level2">
+<h2>6.1 Configuring the Colab MCP Server</h2>
+<p>We will set up and configure a connection to the <a
+href="https://github.com/googlecolab/colab-mcp" target="_blank">Google
+Colab MCP</a> server which will allow Claude Code to create, modify and
+run Google Colab notebooks.</p>
+<ol style="list-style-type: decimal">
+<li>Start Claude Code in the Terminal. <em>(Windows users)</em>: Search
+for Anaconda Powershell Prompt and launch it. <em>(Mac/Linux
+users)</em>: Launch a Terminal window. Use the <code>cd</code> command
+to change the current working directory to the project directory.</li>
+</ol>
+<div class="sourceCode" id="cb70"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb70-1"><a href="#cb70-1" tabindex="-1"></a><span class="ex">claude</span></span></code></pre></div>
+<p><img src="images/agentic_coding_geospatial/mcp1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Enter the prompt below to set up the MCP server. In the world of
+agentic coding, you can point your agent to install instructions like
+these and it will configure itself instead of you doing this
+yourself.</li>
+</ol>
+<pre><code>Set up an MCP server according to the instructions at
+  https://github.com/googlecolab/colab-mcp</code></pre>
+<p><img src="images/agentic_coding_geospatial/mcp2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>You can select the course conda environment when prompted to select
+an environment for installing dependencies.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/mcp3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Claude Code will install the dependency and update the local
+configuration file <code>.claude.json</code> with the required
+information. Restart Claude Code for the changes to take effect. You can
+exit the session using <em>Ctrl+C</em> and start it again by typing
+<code>claude</code>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/mcp4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Once the session is restarted, enter the following command.</li>
+</ol>
+<pre><code>/mcp</code></pre>
+<p><img src="images/agentic_coding_geospatial/mcp5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>If everything went fine, you should see the <code>colab-mcp</code>
+server connected.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/mcp6.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="building-notebooks-in-the-cloud" class="section level2">
+<h2>6.2 Building Notebooks in the Cloud</h2>
+<p>Now that we have configured the MCP server, we can prompt Claude Code
+to create cloud-hosted notebooks using Google Colab.</p>
+<ol style="list-style-type: decimal">
+<li>Enter the following prompt.</li>
+</ol>
+<pre><code>Create a new colab notebook</code></pre>
+<p><img src="images/agentic_coding_geospatial/colabnotebook1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Claude Code will use the <code>colab-mcp</code> server to open a
+connection. Approve the execution requests.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/colabnotebook2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>A new tab will open in Google Chrome and you will be prompted to
+connect to the Colab MCP server. Click <em>Connect</em>. Ensure that you
+are signed-in to your Google account.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/colabnotebook3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>If this round-trip command was successful, a new notebook will be
+created. If you get errors, see the steps outlined in <a
+href="#debugging-colab-mcp-connection">Debugging Colab MCP
+Connection</a>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/colabnotebook4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Next, let’s add some code and execute it. Enter the following
+prompt.</li>
+</ol>
+<pre><code>Add a cell to print &quot;hello world&quot; and run it</code></pre>
+<p><img src="images/agentic_coding_geospatial/colabnotebook5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>The MCP server will add the cell and run the notebook in a
+cloud-hosted machine.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/colabnotebook6.png" width="75%" style="display: block; margin: auto;" /></p>
+<div id="debugging-colab-mcp-connection" class="section level3">
+<h3>Debugging Colab MCP Connection</h3>
+<p>Colab MCP server can be a bit flaky and you may see errors when
+establishing the connection. Here are a few things you can try.</p>
+<ol style="list-style-type: decimal">
+<li>Type <code>/mcp</code> and check whether the <code>colab-mcp</code>
+server is connected. If it is disconnected, select it and press
+<em>Enter</em> to reconnect.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/colab_debug1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>If you have a Google Colab tab open but the Claude Code is not able
+to connect to it, you can go to <strong>Tools → Command
+palette</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/colab_debug2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Search for <strong>mcp</strong> and select <em>Connect to a local
+Colab MCP server</em> to connect that notebook to the MCP server.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/colab_debug3.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+</div>
+<div id="connecting-to-a-gpu" class="section level2">
+<h2>6.3 Connecting to a GPU</h2>
+<p>Deep learning models run much faster on a GPU. Google Colab provides
+free access to GPUs, but notebooks run on a CPU by default. We will now
+learn how to switch the Colab runtime to a GPU.</p>
+<ol style="list-style-type: decimal">
+<li>Open your Google Colab notebook. Click the dropdown for
+<em>Additional connection options</em> next to the <em>RAM</em> /
+<em>Disk</em> indicator and select <em>Change runtime type</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/gpu1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>In the <em>Change runtime type</em> dialog, keep the <em>Runtime
+type</em> as <strong>Python 3</strong> and select <strong>T4
+GPU</strong> under <em>Hardware accelerator</em>. The T4 GPU is
+available on the free tier. Click <em>Save</em>. You can learn more
+about the available hardware in the <a
+href="https://research.google.com/colaboratory/faq.html#gpu-availability"
+target="_blank">Google Colab FAQ</a>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/gpu2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>You will see a <em>Disconnect and delete runtime</em> confirmation
+dialog warning that changing runtime attributes may terminate your
+current session. Click <em>OK</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/gpu3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Colab will connect to a new runtime. Hover over the <em>RAM</em> /
+<em>Disk</em> indicator to confirm that you are connected to a
+<em>Python 3 Google Compute Engine backend (GPU)</em>. The status bar at
+the bottom will also show <strong>T4 (Python 3)</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/gpu4.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="using-deep-learning-models-building-detection"
+class="section level2">
+<h2>6.4 Using Deep Learning Models (Building Detection)</h2>
+<p>With the Colab MCP server and a GPU-backend connected, we can now ask
+Claude Code to build a complete deep learning workflow. We will use a
+pre-trained building footprint extraction model from the GeoAI package,
+run it on a free GPU in Colab and verify the detected buildings against
+the source imagery.</p>
+<ol style="list-style-type: decimal">
+<li>Enter the following prompt to build the notebook.</li>
+</ol>
+<pre><code>I have connected to a T4 GPU backend in my Colab Notebook.
+
+Delete any existing cell and add new cells to build a workflow to use a pre-trained model for building footprint extraction from GeoAI and run it on the provided image. 
+
+Structure the notebook following this example https://opengeoai.org/examples/building_footprints_africa/
+
+The provided image can be large. So use the GeoAI package to split the input image into tiles 
+
+Reproject the tiles to a suitable local UTM crs.
+
+The model is trained on images around 50cm-1m resolution images. Check the resolution of the provided image and if it is higher resolution (i.e. 5cm, 10cm) - resample the tiles to 50cm resolution before running the inference. 
+
+Save the results as a GeoJSON file in EPSG:4326 CRS.
+
+The default map visualization uses OpenStreetMap tiles for the basemap. Switch the basemap to ESRI World Imagery basemap from xyzservices.
+
+Use this image from OpenAerialMap to test the notebook https://oin-hotosm-temp.s3.us-east-1.amazonaws.com/69493c8084a859b011c94266/0/69493c8084a859b011c94267.tif
+
+Run the notebook and verify the workflow.</code></pre>
+<p><img src="images/agentic_coding_geospatial/building1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Claude Code will now build the workflow and run the cells in the
+Colab notebook. The test image covers a fairly large area and takes
+between 5-10 minutes to complete the building extraction.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/building2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>View the notebook and you will get the detected building footprints
+as a polygon layer. Let’s download and view the results. Click on the
+<em>Files</em> tab from the left-hand panel in Colab.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/building3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>Browse to the directory where the output is saved and locate the
+<code>building_footprint.geojson</code> file.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/building4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>Click on the <em>:</em> button next to it and select
+<em>Download</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/building5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>We can open the source imagery and the detections in GeoLibre Web
+for detailed QA. Visit <a href="https://web.geolibre.app/"
+target="_blank">https://web.geolibre.app/</a> and select <strong>Add
+Data → Raster Layer</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/building6.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="7" style="list-style-type: decimal">
+<li>Paste the URL of the image that we used for the notebook and click
+<em>Load</em></li>
+</ol>
+<pre><code>https://oin-hotosm-temp.s3.us-east-1.amazonaws.com/69493c8084a859b011c94266/0/69493c8084a859b011c94267.tif</code></pre>
+<p><img src="images/agentic_coding_geospatial/building7.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="8" style="list-style-type: decimal">
+<li>Next, go to <strong>Add Data → Vector Layer</strong>. Click on the
+<em>Drop file or click to browse</em> panel. Browse to the downloaded
+GeoJSON file and select it and click <em>Load</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/building8.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="9" style="list-style-type: decimal">
+<li>Check how well the model performed in detecting and extracting the
+buildings.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/building9.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="10" style="list-style-type: decimal">
+<li>Save the completed notebook by going to <strong>File → Save a copy
+in Drive</strong>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/building10.png" width="75%" style="display: block; margin: auto;" /></p>
+<p>If you want to use a sample notebook generated in this step, click
+the button below. <a
+href="https://colab.research.google.com/github/spatialthoughts/courses/blob/master/code/agentic_coding_geospatial/building_detection.ipynb"
+target="_blank"><img
+src="https://colab.research.google.com/assets/colab-badge.svg"
+alt="Open In Colab" /></a></p>
+</div>
+<div id="using-openaerialmap-imagery" class="section level2">
+<h2>6.5 Using OpenAerialMap Imagery</h2>
+<p>Our notebook works with any aerial image that is available as a
+GeoTIFF URL. We will now find a new image from <a
+href="https://imagery.hotosm.org/" target="_blank">OpenAerialMap</a>, an
+open catalog of satellite and drone imagery, and run the building
+detection workflow on it.</p>
+<ol style="list-style-type: decimal">
+<li>Visit <a href="https://imagery.hotosm.org/"
+target="_blank">OpenAerialMap</a> and click <em>Browse
+imagery</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/oam1.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="2" style="list-style-type: decimal">
+<li>Click the <em>Any Resolution</em> dropdown and select <strong>&lt;
+0.5 m</strong>. Our notebook resamples high-resolution imagery to 50cm
+before running the model, so drone imagery works well. The grid squares
+on the map show how many images are available in each area.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/oam2.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="3" style="list-style-type: decimal">
+<li>Zoom in to a region of interest until individual image footprints
+appear. Make sure the image contains a few buildings. Click on a
+footprint to select it.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/oam3.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="4" style="list-style-type: decimal">
+<li>The details of the selected image will be shown in the left-hand
+panel. Scroll down and click <em>Open in STAC Browser →</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/oam4.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="5" style="list-style-type: decimal">
+<li>The STAC Browser shows the metadata and assets for the image. Under
+<em>Assets</em>, in the <em>HTTPS</em> tab, click <em>Copy URL</em> next
+to <em>Cloud-Optimized GeoTIFF image</em>.</li>
+</ol>
+<p><img src="images/agentic_coding_geospatial/oam5.png" width="75%" style="display: block; margin: auto;" /></p>
+<ol start="6" style="list-style-type: decimal">
+<li>Back in Claude Code, enter the following prompt, pasting the copied
+URL at the end. Claude Code will update the notebook with the new image
+URL and run it.</li>
+</ol>
+<pre><code>Run the notebook on this image &lt;paste URL here&gt;</code></pre>
+<p><img src="images/agentic_coding_geospatial/oam6.png" width="75%" style="display: block; margin: auto;" /></p>
+</div>
+</div>
+<div id="data-credits" class="section level1">
+<h1>Data Credits</h1>
+<ul>
+<li>London Crime Statistics: ASB Incidents, Crime and Outcome - UK Home
+Office. Retrieved 2026-07-01. <a href="https://data.police.uk/about/"
+target="_blank">https://data.police.uk/about/</a></li>
+<li>Addresses and Store Locations: District of Columbia Open Data
+Catalog. Accessed: July 2026 <a href="https://opendata.dc.gov/"
+target="_blank">https://opendata.dc.gov/</a></li>
+<li>Bicycle Parking: Cycling Infrastructure data: Public Tfl data.
+Contains OS data © Crown copyright and database rights 2016 and Geomni
+UK Map data © and database rights [2019]</li>
+<li>Cycling Thefts: London Individual crime and anti-social behavior
+(ASB) incidents, including street-level location information and
+subsequent police and court outcomes associated with the crime.
+Published by Single Online Home National Digital Team under Open
+Government Licence v3.0. Downloaded from <a
+href="https://data.police.uk/"
+class="uri">https://data.police.uk/</a></li>
+<li>Westminster Boundary: Statistical GIS Boundary Files for London.
+Contains National Statistics data © Crown copyright and database right
+[2015], Contains Ordnance Survey data © Crown copyright and database
+right [2015]</li>
+<li>Aerial imagery captured by WELL Labs on 31 August 2025, retrieved
+via OpenAerialMap. <a href="https://imagery.hotosm.org/"
+target="_blank">https://imagery.hotosm.org/</a></li>
+</ul>
+</div>
+<div id="references" class="section level1">
+<h1>References</h1>
+<ul>
+<li>Chainey, S., Tompson, L., &amp; Uhlig, S. (2008). The utility of
+hotspot mapping for predicting spatial patterns of crime. <em>Security
+Journal</em>, 21(1-2), 4-28. <a
+href="https://doi.org/10.1057/palgrave.sj.8350066"
+target="_blank">https://doi.org/10.1057/palgrave.sj.8350066</a></li>
+<li>Coupey, J., Nicod, J.-M., &amp; Varnier, C. (2024). VROOM v1.14:
+Vehicle Routing Open-source Optimization Machine. Verso, Besançon,
+France. <a href="http://vroom-project.org/"
+target="_blank">http://vroom-project.org/</a></li>
+<li>Eck, J. E., Chainey, S., Cameron, J. G., Leitner, M., &amp; Wilson,
+R. E. (2005). Mapping Crime: Understanding Hot Spots. National Institute
+of Justice Special Report, NCJ 209393. Washington, DC: U.S. Department
+of Justice. <a href="https://www.ojp.gov/pdffiles1/nij/209393.pdf"
+target="_blank">https://www.ojp.gov/pdffiles1/nij/209393.pdf</a></li>
+<li>HeiGIT. openrouteservice: Open source route planner API. Heidelberg
+Institute for Geoinformation Technology. <a
+href="https://openrouteservice.org/"
+target="_blank">https://openrouteservice.org/</a></li>
+<li>Open Geospatial Consortium (2023). OGC Cloud Optimized GeoTIFF
+Standard, Version 1.0 (OGC 21-026). J. Maso (Ed.). <a
+href="https://docs.ogc.org/is/21-026/21-026.html"
+target="_blank">https://docs.ogc.org/is/21-026/21-026.html</a></li>
+<li>Wu, Q. (2026). GeoAI: A Python package for integrating artificial
+intelligence with geospatial data analysis and visualization.
+<em>Journal of Open Source Software</em>, 11(118), 9605. <a
+href="https://doi.org/10.21105/joss.09605"
+target="_blank">https://doi.org/10.21105/joss.09605</a></li>
+</ul>
+</div>
+<div id="license" class="section level1">
+<h1>License</h1>
+<p>This course material is licensed under a <a
+href="https://creativecommons.org/licenses/by/4.0/"
+target="_blank">Creative Commons Attribution 4.0 International (CC BY
+4.0)</a>. You are free to re-use and adapt the material but are required
+to give appropriate credit to the original author as below:</p>
+<p><em>Agentic Coding for Geospatial</em> course by Ujaval Gandhi <a
+href="https://spatialthoughts.com"
+target="_blank">www.spatialthoughts.com</a></p>
+<p>© 2026 Spatial Thoughts <a href="https://spatialthoughts.com"
+target="_blank">www.spatialthoughts.com</a></p>
+</div>
+
+<!-- Comment Section Powered by utterances -->
+<div id="comments">
+  <hr />
+  <p>If you want to report any issues with this page, please comment below.</p>
+<script src="https://utteranc.es/client.js"
+        repo="spatialthoughts/courses"
+        issue-term="title"
+        label="comment"
+        theme="github-light"
+        crossorigin="anonymous"
+        async>
+</script>
+</div>
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

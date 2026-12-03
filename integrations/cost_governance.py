@@ -56,8 +56,9 @@ VALID_KINDS: Tuple[str, ...] = (KIND_LOCAL, KIND_FREE_TIER, KIND_METERED, KIND_S
 COMPLEXITIES: Tuple[str, ...] = ("trivial", "simples", "media", "complexa", "critica")
 
 # ── Provider do opencode.json → superfície do registro ────────────────────────
-# ``opencode`` e ``opencode-zen`` apontam o mesmo endpoint (Zen v1) com chaves
-# de ambiente diferentes; a economia é a mesma.
+# ``opencode`` usa a rota de inferência do Console para os modelos first-party;
+# ``opencode-zen`` conserva a rota Zen configurada. Ambos compartilham, para
+# este registro, as tarifas publicadas no catálogo OpenCode.
 PROVIDER_SURFACE: Dict[str, str] = {
     "opencode": "opencode-zen",
     "opencode-zen": "opencode-zen",
@@ -69,15 +70,14 @@ PROVIDER_SURFACE: Dict[str, str] = {
 }
 
 # ── Cadeias por complexidade (provider/model) ────────────────────────────────
-# A ordem é a preferência; o último item é sempre um modelo capaz, porque a
-# cadeia precisa terminar em um modelo que resolve a tarefa crítica.
+# A ordem é a preferência operacional, não uma ordenação de qualidade. O
+# último item precisa ter provider/model e tarifa reconhecidos; capacidade
+# empírica não é inferida da existência no catálogo.
 #
-# Justificativa medida no Core (não é opinião):
-#   * R499 (curadoria free, tarefa IMO com scaffold MASWOS): modelos free
-#     acertam 100% em matemática/acadêmico, com mimo-v2.5-free em 23,8 s;
-#   * R506 (benchmark de código): mimo-v2.5-free 1/9, big-pickle 0/9 e
-#     nemotron-3-ultra-free 2/9 corretos — por isso free NÃO é a cabeça da
-#     cadeia de implementação, apenas a cauda.
+# O R506 local encontrou 0/9 acertos de código para Big Pickle em uma amostra
+# pequena; isso não estima desempenho geral, mas impede tratá-lo como modelo
+# de código validado. R1378 o escolhe como mitigação operacional da falha
+# regional; cadeias complexa/crítica preservam também uma alternativa paga.
 CHAIN_TEMPLATES: Dict[str, Tuple[str, ...]] = {
     "trivial": (
         "litert-lm/litert-community/gemma-4-E2B-it-litert-lm",
@@ -85,24 +85,20 @@ CHAIN_TEMPLATES: Dict[str, Tuple[str, ...]] = {
         "opencode-zen/mimo-v2.6-flash-free",
     ),
     "simples": (
-        "opencode-zen/mimo-v2.6-flash-free",
-        "opencode-go/mimo-v2.6-flash",
-        "opencode-go/deepseek-v4.1-flash",
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/big-pickle",
     ),
     "media": (
-        "opencode-go/mimo-v2.6-flash",
-        "opencode-go/deepseek-v4.1-flash",
-        "opencode-go/minimax-m3.1-flash",
+        "opencode/big-pickle",
+        "opencode/mimo-v2.6-flash-free",
     ),
     "complexa": (
-        "opencode-go/deepseek-v4.1-flash",
-        "opencode-go/mimo-v2.6-flash",
-        "opencode-go/deepseek-v4-pro",
-        "opencode-go/kimi-k2.7-code",
+        "opencode/big-pickle",
+        "opencode/mimo-v2.6-flash-free",
+        "opencode-zen/deepseek-v4-pro",
     ),
     "critica": (
-        "opencode-go/deepseek-v4-pro",
-        "opencode-go/kimi-k2.7-code",
+        "opencode/big-pickle",
         "opencode-zen/deepseek-v4-pro",
     ),
 }
@@ -614,7 +610,11 @@ def _classificar_tokens(tokens: Sequence[str]) -> Optional[str]:
 
 
 def agent_chain(complexity: str) -> List[str]:
-    """Cadeia ordenada de fallback (``provider/model``) para a complexidade."""
+    """Cadeia ordenada declarativa de fallback (``provider/model``).
+
+    A presença de um modelo na cadeia não comprova sua disponibilidade,
+    entitlement ou capacidade de resolver a tarefa.
+    """
     if complexity not in CHAIN_TEMPLATES:
         raise CostRegistryError(f"complexidade desconhecida: {complexity!r}")
     return list(CHAIN_TEMPLATES[complexity])

@@ -1,0 +1,321 @@
+{
+  "schema_version": "R1351.1",
+  "created_at": "2026-11-28",
+  "title": "Auditoria numérica independente das áreas, deltas e transições de Crateús-CE",
+  "source_receipt_sha256": "94894621ade89dfe6f0ca011d57cfed58d8a2f299ce2e57864a41fd5056915db",
+  "source_summary_sha256": "7be431af52f801aa71b8954fc423223a08d537a812b60a429bc3a12c1f845fd1",
+  "r1350_agreement": {
+    "areas_match": true,
+    "deltas_match": true,
+    "percentage_points_match": true,
+    "method": "mediana temporal por pixel; limites reaproveitados do recibo R1350"
+  },
+  "pixel_count": 25921,
+  "pooled_observations": 129605,
+  "cell_area_km2_exact": "838510442564667517089/15625000000000000000000",
+  "cell_area_km2_rounded": 0.053664668,
+  "centroids_exact": [
+    "300722/1000000",
+    "364588/1000000",
+    "422620/1000000",
+    "487112/1000000",
+    "580583/1000000"
+  ],
+  "boundaries_exact": [
+    -Infinity,
+    0.332655,
+    0.393604,
+    0.454866,
+    0.5338475,
+    Infinity
+  ],
+  "boundaries_rational": [
+    "-inf",
+    "66531/200000",
+    "98401/250000",
+    "227433/500000",
+    "213539/400000",
+    "inf"
+  ],
+  "boundaries_rounded": [
+    -Infinity,
+    0.332655,
+    0.393604,
+    0.454866,
+    0.533848,
+    Infinity
+  ],
+  "areas_by_year_km2": {
+    "2010": [
+      180.635,
+      583.657,
+      461.355,
+      154.876,
+      10.518
+    ],
+    "2011": [
+      18.461,
+      101.265,
+      377.048,
+      529.08,
+      365.188
+    ],
+    "2012": [
+      521.46,
+      754.686,
+      105.075,
+      8.908,
+      0.912
+    ],
+    "2013": [
+      269.772,
+      553.444,
+      387.835,
+      154.823,
+      25.169
+    ],
+    "2014": [
+      34.131,
+      208.595,
+      609.631,
+      464.307,
+      74.379
+    ]
+  },
+  "area_sums_by_year_km2": {
+    "2010": 1391.041,
+    "2011": 1391.042,
+    "2012": 1391.041,
+    "2013": 1391.043,
+    "2014": 1391.043
+  },
+  "deltas_km2": {
+    "2010_2011": [
+      -162.174,
+      -482.392,
+      -84.307,
+      374.204,
+      354.67
+    ],
+    "2012_2013": [
+      -251.688,
+      -201.242,
+      282.76,
+      145.915,
+      24.257
+    ],
+    "2013_2014": [
+      -235.641,
+      -344.849,
+      221.796,
+      309.484,
+      49.21
+    ]
+  },
+  "deltas_pp": {
+    "2010_2011": [
+      -11.658462978445641,
+      -34.67848898774371,
+      -6.0607128042954885,
+      26.90100435573071,
+      25.4967323033613
+    ],
+    "2012_2013": [
+      -18.093499760251497,
+      -14.467007083184464,
+      20.32722256209558,
+      10.489626114542993,
+      1.7438019440117152
+    ],
+    "2013_2014": [
+      -16.93987892538189,
+      -24.790678649042484,
+      15.944582590185925,
+      22.24834171193845,
+      3.5376332722999937
+    ]
+  },
+  "deltas_pp_rounded": {
+    "2010_2011": [
+      -11.658,
+      -34.678,
+      -6.061,
+      26.901,
+      25.497
+    ],
+    "2012_2013": [
+      -18.093,
+      -14.467,
+      20.327,
+      10.49,
+      1.744
+    ],
+    "2013_2014": [
+      -16.94,
+      -24.791,
+      15.945,
+      22.248,
+      3.538
+    ]
+  },
+  "transition_matrices": {
+    "2010_2011": {
+      "from_year": 2010,
+      "to_year": 2011,
+      "matrix_km2": [
+        [
+          17.226,
+          41.053,
+          63.7,
+          46.205,
+          12.45
+        ],
+        [
+          1.234,
+          52.055,
+          202.477,
+          223.889,
+          104.002
+        ],
+        [
+          0.0,
+          7.942,
+          94.45,
+          197.057,
+          161.906
+        ],
+        [
+          0.0,
+          0.215,
+          16.207,
+          60.212,
+          78.243
+        ],
+        [
+          0.0,
+          0.0,
+          0.215,
+          1.717,
+          8.586
+        ]
+      ],
+      "valid_area_km2": 1391.041,
+      "persistence_km2": 232.529,
+      "interpretation": "contagem_de_pixels_observada;_sem_inferencia_causal"
+    },
+    "2012_2013": {
+      "from_year": 2012,
+      "to_year": 2013,
+      "matrix_km2": [
+        [
+          241.384,
+          221.152,
+          52.377,
+          6.386,
+          0.161
+        ],
+        [
+          26.403,
+          321.29,
+          284.262,
+          108.617,
+          14.114
+        ],
+        [
+          1.181,
+          10.411,
+          49.318,
+          35.58,
+          8.586
+        ],
+        [
+          0.59,
+          0.483,
+          1.771,
+          3.81,
+          2.254
+        ],
+        [
+          0.215,
+          0.107,
+          0.107,
+          0.429,
+          0.054
+        ]
+      ],
+      "valid_area_km2": 1391.042,
+      "persistence_km2": 615.856,
+      "interpretation": "contagem_de_pixels_observada;_sem_inferencia_causal"
+    },
+    "2013_2014": {
+      "from_year": 2013,
+      "to_year": 2014,
+      "matrix_km2": [
+        [
+          29.462,
+          96.596,
+          116.452,
+          26.188,
+          1.073
+        ],
+        [
+          3.918,
+          82.268,
+          274.226,
+          174.678,
+          18.353
+        ],
+        [
+          0.698,
+          23.612,
+          160.243,
+          173.176,
+          30.106
+        ],
+        [
+          0.054,
+          5.581,
+          52.162,
+          77.331,
+          19.695
+        ],
+        [
+          0.0,
+          0.537,
+          6.547,
+          12.933,
+          5.152
+        ]
+      ],
+      "valid_area_km2": 1391.041,
+      "persistence_km2": 354.456,
+      "interpretation": "contagem_de_pixels_observada;_sem_inferencia_causal"
+    }
+  },
+  "lean_claim_ids": [
+    "crateus_cell_area_exact",
+    "crateus_cell_area_rounded",
+    "crateus_boundary_midpoints",
+    "crateus_sum_areas_2010",
+    "crateus_sum_areas_2011",
+    "crateus_sum_areas_2012",
+    "crateus_sum_areas_2013",
+    "crateus_sum_areas_2014",
+    "crateus_delta_2010_2011",
+    "crateus_delta_2012_2013",
+    "crateus_delta_2013_2014",
+    "crateus_percentage_points"
+  ],
+  "hashes": {
+    "modis_inputs_sha256": "bcf870bfb8aeba920362d5463c2d29b3aeb6ada5f0f7e05c75c95df9f0d439b4",
+    "script_sha256": "6739c992a00a63ae9729e290860d8591a5a0a637462d6a691787c921e6a2a661"
+  },
+  "limitations": [
+    "Áreas derivadas da contagem de pixels e da área da célula; arredondamento a 0,001 km².",
+    "Limites são pontos médios dos centróides ordenados do agrupamento R1350.",
+    "A soma dos deltas é igual à diferença das somas anuais, com dívida de arredondamento explícita.",
+    "Matriz de transição descreve persistência e mudança observadas, não mecanismo."
+  ],
+  "externally_validated": false,
+  "causal_claim": false
+}

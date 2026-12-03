@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import sys
 
-from integrations import dubbing_batch, dubbing_synth
+from integrations import dubbing_batch, dubbing_review, dubbing_synth
 
 VERSION = 'R1045-tts-1'
 
@@ -62,7 +62,16 @@ def build_units(prepared, assignment, translation, registry):
         voice = characters[character]
         if not isinstance(voice.get('reference'), str) or not voice.get('sha256'):
             raise ValueError(f'{uid}: voice reference missing')
+        translated_row = translated[uid]
         units.append({'id': uid, 'character_id': character, 'speaker': character,
+                      'source_text': unit.get('source_text'),
+                      'start_source': unit.get('start_source'),
+                      'end_source': unit.get('end_source'),
+                      'crosses_boundary': unit.get('crosses_boundary'),
+                      'source_review': unit.get('source_review'),
+                      'translation_review': translated_row.get('translation_review'),
+                      'intent_review': translated_row.get('intent_review'),
+                      'target_locale': translated_row.get('target_locale'),
                       'translated_text': text.strip(),
                       'start_part': float(unit['start_part']),
                       'end_part': float(unit['end_part']),
@@ -130,11 +139,25 @@ def run_parts(root, snapshot, *, out_dir='.dubbing-takes', limit=0, speed=1.05):
     if not registry_path.exists():
         raise ValueError('auto-speakers registry missing; run clustering first')
     registry = json.loads(registry_path.read_text())
-    voices = {cid: {'reference': rec['reference'], 'reference_sha256': rec['sha256']}
-              for cid, rec in registry['characters'].items()}
-    engine = XttsEngine(snapshot)
-    out = root / out_dir
-    out.mkdir(exist_ok=True)
+    normalized_characters, voices = {}, {}
+    for cid, record in registry.get('characters', {}).items():
+        reference = record.get('reference')
+        reference_sha256 = record.get('sha256')
+        integrity_checked = False
+        try:
+            reference_path = dubbing_batch.confined_path(root, reference)
+            integrity_checked = (reference_path.is_file()
+                                 and _sha(reference_path) == reference_sha256)
+            normalized_reference = str(reference_path)
+        except (TypeError, ValueError, OSError):
+            normalized_reference = reference
+        normalized_characters[cid] = {**record, 'reference': normalized_reference}
+        voices[cid] = {'reference': normalized_reference,
+                       'reference_sha256': reference_sha256,
+                       'integrity_checked': integrity_checked}
+    registry = {**registry, 'characters': normalized_characters}
+    out = dubbing_batch.confined_path(root, out_dir)
+    engine = None
     params = {'sample_rate': 24000, 'temperature': 0.75, 'length_penalty': 1.0,
               'repetition_penalty': 10.0, 'top_k': 50, 'top_p': 0.85,
               'speed': speed, 'seed': 1045, 'max_new_tokens': 220}
@@ -143,24 +166,55 @@ def run_parts(root, snapshot, *, out_dir='.dubbing-takes', limit=0, speed=1.05):
                'skipped': 0, 'status': 'tts_batch_pending_review'}
     for pid in ids:
         target = out / f'{pid}.json'
-        if target.exists():
-            summary['cached'] += 1
-            continue
         prepared = dubbing_batch.read_json(batch_dir / 'parts' / f'{pid}.json')
-        assignment_path = root / '.dubbing-speakers' / f'{pid}.json'
-        translation_path = root / '.dubbing-translation' / f'{pid}.json'
+        assignment_path = dubbing_batch.confined_path(
+            root, f'.dubbing-speakers/{pid}.json')
+        translation_path = dubbing_batch.confined_path(
+            root, f'.dubbing-translation/{pid}.json')
         if not assignment_path.exists() or not translation_path.exists():
             summary['skipped'] += 1
             continue
-        assignment = json.loads(assignment_path.read_text())
-        translation = json.loads(translation_path.read_text())
+        assignment = dubbing_batch.read_json(assignment_path)
+        translation = dubbing_batch.read_json(translation_path)
+        target_locale = translation.get('target_locale')
+        if target_locale != 'pt-BR':
+            raise ValueError(f'{pid}: target_locale must be pt-BR before XTTS')
+        prepared = {**prepared, 'units': dubbing_review.attach_source_reviews(
+            root, pid, prepared.get('units', []))}
+        translation = {**translation, 'units': dubbing_review.attach_tts_reviews(
+            root, pid, prepared.get('units', []), translation.get('units', []),
+            assignment, registry, target_locale=target_locale)}
         units, skipped = build_units(prepared, assignment, translation, registry)
-        result = dubbing_synth.synthesize_part(root, {'part_id': pid, 'units': units},
-                                              voices, engine, params, VERSION)
+        request_sha256 = dubbing_batch.digest({
+            'part_id': pid, 'units': units, 'voices': voices,
+            'params': params, 'version': VERSION,
+        })
+        gate_payload = {'units': units, 'voices': voices}
+        if target.exists():
+            # A cache hit is valid only for the exact current text, approvals,
+            # voice reference, parameters and executor version; it cannot bypass
+            # the TTS preflight or silently mask an edited translation.
+            dubbing_batch.guarded('tts', gate_payload, lambda: None)
+            existing = dubbing_batch.read_json(target)
+            if existing.get('request_sha256') != request_sha256:
+                raise ValueError(f'{pid}: cached TTS request mismatch')
+            summary['cached'] += 1
+            continue
+
+        def execute_tts():
+            nonlocal engine
+            out.mkdir(exist_ok=True)
+            if engine is None:
+                engine = XttsEngine(snapshot)
+            return dubbing_synth.synthesize_part(
+                root, {'part_id': pid, 'units': units}, voices, engine, params, VERSION)
+
+        result = dubbing_batch.guarded(
+            'tts', gate_payload, execute_tts)
         payload = {'schema_version': 1, 'part_id': pid, 'status': result['part_status'],
                    'units': len(units), 'skipped': skipped,
                    'failures': result['failures'], 'takes': result['takes'],
-                   'params': params, 'verified': False,
+                   'params': params, 'request_sha256': request_sha256, 'verified': False,
                    'limitations': ['TTS only; no ASR, subtitle, mix or visual approval']}
         with target.open('x', encoding='utf-8') as stream:
             stream.write(json.dumps(payload, ensure_ascii=False, indent=2) + '\n')

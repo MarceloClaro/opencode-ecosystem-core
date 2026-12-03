@@ -53,14 +53,16 @@ class ReaBridge:
         if environment.get("CORE_REA_LOCAL_ONLY") == "1":
             from integrations.rea_assistant import worker_environment
             environment = worker_environment(environment, root=environment["CORE_REA_WORKSPACE"])
+        # R1426: valores validados do operador e motores descobertos entram antes
+        # dos padrões, para que a configuração do operador não seja sombreada.
+        for key, value in engine_environment().items():
+            environment.setdefault(key, value)
         root = Path.home() / ".local/share/opencode-core/native-rea"
         defaults = {"GHIDRA_INSTALL_DIR": root / "ghidra_12.1.4_PUBLIC",
                     "JAVA_HOME": root / "jdk-21.0.12.1+1"}
         for key, default in defaults.items():
             if key not in environment and default.is_dir():
                 environment[key] = str(default)
-        for key, value in engine_environment().items():
-            environment.setdefault(key, value)
         if native_required:
             for key, files in (("GHIDRA_INSTALL_DIR", ("support/analyzeHeadless",)),
                                ("JAVA_HOME", ("bin/java", "bin/javac"))):
@@ -354,6 +356,16 @@ class ReaBridge:
                             tool = next((row for row in tools if row.get("name") == name), None)
                             if tool is None or not fields.issubset(tool.get("inputSchema", {}).get("properties", {})):
                                 raise ValueError(f"Schema REA incompatível: {name} ou parâmetros ausentes.")
+                        # R1426: no REA 6.8+, sem detail o analyze_function entrega a
+                        # visão resumida (rea-analysis-view). A Evidence nativa completa
+                        # do Ghidra é pedida explicitamente quando o schema a anuncia;
+                        # o validador continua exigindo provider.id=ghidra.
+                        detail = next(row for row in tools if row.get("name") == "analyze_function") \
+                            .get("inputSchema", {}).get("properties", {}).get("detail")
+                        analysis_arguments: dict[str, Any] = {"procedure": config["procedure"]}
+                        if isinstance(detail, dict) and "complete" in (detail.get("enum") or ()):
+                            analysis_arguments["detail"] = "complete"
+                        inventory["analysis_detail"] = analysis_arguments.get("detail")
                         responses: dict[str, Any] = {}
                         inventory["response"] = responses
                         inventory["cleanup"] = {"attempted": False, "closed": False}
@@ -361,7 +373,7 @@ class ReaBridge:
                             responses["open"] = self._dump(await session.call_tool("open_binary", arguments={"path": config["path"], "provider_id": "ghidra"}))
                             if self._response_error(responses["open"], "open_binary"):
                                 return {"response": responses, "server": initialized.get("serverInfo"), "tool_count": len(tools), "tool": "analyze_function"}
-                            responses["analysis"] = self._dump(await session.call_tool("analyze_function", arguments={"procedure": config["procedure"]}))
+                            responses["analysis"] = self._dump(await session.call_tool("analyze_function", arguments=analysis_arguments))
                             responses["session"] = self._dump(await session.call_tool("binary_session", arguments={}))
                         finally:
                             inventory["cleanup"]["attempted"] = True

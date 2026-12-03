@@ -1,0 +1,42 @@
+{
+  "schema_version": "R1351-oracle-defect-receipt-v1",
+  "spec_id": "SPEC-935-R1351",
+  "generated_at": "2026-11-28",
+  "authorization": "correção mínima do oráculo autorizada pelo usuário nesta sessão",
+  "red_pair_id": "tdd-385c92454d174d2190595eb3b81c316e",
+  "oracle_file": "tests/test_r1351_rigor_lean_24paginas.py",
+  "oracle_sha256_before": "526751becdb7b27e1239ca388f31e6bbefd26a241f7cd326c06d2d12c0a87598",
+  "oracle_sha256_after": "444167f04a8768441f1f20a5f0d222b20d96a13abfd85e06ec7eb8a0d6e63800",
+  "defects": [
+    {
+      "test": "test_manifest_and_receipts_are_reanchored",
+      "line_before": 350,
+      "observed": "ValueError: too many values to unpack (expected 2)",
+      "cause": "for key, path in (...) desempacota cada string em duas variáveis; o corpo do loop usa somente key e consulta key_paths[key]",
+      "change": "for key, path in (...) -> for key in (...)",
+      "artifact_changed": false
+    },
+    {
+      "test": "test_no_new_downloads_and_no_overclaim",
+      "line_before": 381,
+      "observed": "AssertionError: assert 920 == 230",
+      "cause": "contagem codificada 230 é obsoleta; os insumos locais reais têm 920 arquivos MODIS (460 datas x 2 produtos)",
+      "evidence": {
+        "modis_json_gz_count": 920,
+        "maps_manifest_modis_files": 920,
+        "analysis_summary_valid_modis_dates": 460
+      },
+      "change": "== 230 -> == 920",
+      "artifact_changed": false
+    }
+  ],
+  "verification": {
+    "r1351_tests": "13 passed",
+    "regression_battery": "72 passed (R1342/R1344/R1345/R1346/R1347/R1350/R1351)",
+    "spec_unchanged": true,
+    "artifact_hashes_unchanged_by_oracle_fix": true
+  },
+  "externally_validated": false,
+  "scientific_quality_assessed": false,
+  "scope": "documentação de defeito de oráculo; não é validação externa nem certificação"
+}

@@ -53,3 +53,36 @@ internas; não constituem validação externa.
 Fontes: [Ghidra 12.1.4 oficial](https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_12.1.4_build),
 [Temurin JDK 21 oficial](https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.12.1%2B1),
 [REA upstream](https://github.com/morluto/rea).
+
+Restauração R1294: se `GHIDRA_INSTALL_DIR` ou `JAVA_HOME` não apontarem para
+instalações absolutas completas e executáveis, o provider permanece
+`not_configured` e a ponte recusa `analyze_binary`. Isso é uma mitigação
+explícita, não uma falha de descoberta: não há fallback silencioso, configuração
+global de cliente ou alegação de análise. O recibo
+`install-receipt-r823.json` no diretório isolado registra os hashes oficiais
+conferidos no download. A extração com `zipfile` exige reaplicar os bits
+executáveis do ZIP; sem `Ghidra/Features/Decompiler/os/linux_x86_64/decompile`
+executável a camada fica pronta, mas o provider reporta `executable_missing`.
+Prontidão de configuração não comprova sessão real nem validação externa.
+
+Smoke test R1294 (fixture ELF local, não executado, SHA-256
+`8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28`): o Ghidra
+12.1.4 chegou a registrar `Analysis succeeded` com Temurin 21.0.12.1 e a sessão
+foi fechada, mas o gateway `analyze_binary` reportou falha porque o REA 6.8.0
+devolvia uma projeção de Evidence (`rea-analysis-view`) cujo pai é
+`analyze_function`, enquanto o validador exige `provider.id=ghidra`. Isso era
+uma incompatibilidade de contrato do gateway, não ausência do provider; nenhum
+gate foi relaxado. Detalhes e hashes em
+`specs/SPEC-935-R1294-rea-ghidra-provider-restore.md`.
+
+**Resolvido na SPEC-935-R1426.** O REA 6.8.0 anuncia `analyze_function` com
+`detail: ["complete", "summary"]`; sem `detail`, entrega a visão resumida
+(`rea-analysis-view`), e a Evidence nativa completa do Ghidra fica retida na
+sessão. A ponte agora envia `detail: "complete"` somente quando o schema o
+anuncia (REA 6.4.x continua enviando apenas `procedure`), e registra
+`analysis_detail` no resultado. O validador permanece o mesmo: exige
+`operation=analyze_function`, `provider.id=ghidra` com versão, digest do alvo e
+vínculo de sessão Ghidra. Prova real registrada em
+`install-receipt-r1426.json`: `success=true`, `analysis_detail=complete`,
+provider `ghidra` 12.1.4, procedure `entry`, sessão fechada (`cleanup.closed=true`),
+`response_sha256 ac6c6b58962be1c92791d9734ad136c7aff34d6e85cc3b961ddc45443928f945`.

@@ -1,0 +1,67 @@
+%% R1353 — artigo IMRAD modular sobre NDVI, agrupamento e anos secos em Crateús-CE.
+%% Único ponto de compilação. Compilar neste diretório:
+%%   pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+%% Nenhuma afirmação de submissão, revisão por pares, nota ou endosso externo.
+
+\documentclass[article,11pt,oneside,a4paper]{abntex2}
+
+% Auditoria deterministica: objetos PDF nao comprimidos permitem contar paginas.
+\pdfcompresslevel=0
+\pdfobjcompresslevel=0
+
+\input{modules/00_preamulo.tex}
+
+\title{Variação observada do NDVI e níveis de vigor vegetativo em anos secos e subsequentes em Crateús--CE, 2006--2025}
+\tituloestrangeiro{Observed variation of NDVI and vegetation vigour levels in dry and subsequent years in Crateús--CE, 2006--2025}
+\author{Autoria a definir pelo usuário}
+\date{}
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+\maketitle
+
+\begin{center}\smaller
+\textbf{Situação}: documento de trabalho revisado no ciclo R1353; sem submissão a periódico.
+
+\textbf{Identificação e disponibilidade}: artefatos locais em \texttt{projects/agentic-geospatial-adaptation/ndvi-crateus/}.
+
+\textbf{Declaração de geração}: geração assistida com uso de ferramentas de IA; nenhuma autoria de pessoa física inventada.
+\end{center}
+
+\begin{resumoumacoluna}
+Este estudo descreve a variação do NDVI em Crateús--CE entre 2006 e 2025, combinando uma série anual, classes exploratórias e mapas. O pedido ao serviço MODIS foi nominalmente de 40\,km $\times$ 40\,km; os arquivos locais contêm 161 $\times$ 161 pixels de 231,656\,m, equivalentes a 37,297\,km por lado no plano sinusoidal. A série anual usa 23 composições válidas por ano e o maior valor entre medianas espaciais. A média CHIRPS v3.0 da janela legada 9 $\times$ 9, na base 1991--2020, produz p20 = 545,393\,mm e classifica 2010, 2012 e 2013 como secos. Na sensibilidade calculada sobre a interseção da malha CHIRPS com o retângulo geográfico declarado, p20 = 559,516\,mm e os mesmos anos são selecionados; esse retângulo não é a pegada exata da malha MODIS. Nos três pares seco--seguinte, a métrica anual aumentou em dois e diminuiu ligeiramente em um. O KMeans com cinco classes é descritivo e não foi validado em campo. O desenho é observacional, baseado em três pares, e não estabelece causalidade nem recuperação ecológica.
+
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Palavras-chave}: NDVI. MOD13Q1. CHIRPS. Crateús. Seca. Sensoriamento remoto.
+\end{resumoumacoluna}
+
+\renewcommand{\resumoname}{Abstract}
+\begin{resumoumacoluna}
+\begin{otherlanguage*}{english}
+This study describes NDVI variation in Crateús, Ceará, from 2006 to 2025, combining an annual series, exploratory classes and maps. The MODIS service was requested for a nominal 40\,km $\times$ 40\,km subset; the local files contain 161 $\times$ 161 pixels at 231.656\,m, corresponding to 37.297\,km per side in the sinusoidal plane. The annual series uses 23 valid composites per year and the greatest value among spatial medians. Mean CHIRPS v3.0 precipitation from the legacy 9 $\times$ 9 window yields a 1991--2020 p20 of 545.393\,mm and classifies 2010, 2012 and 2013 as dry. A sensitivity calculation over the intersection of CHIRPS cells with the declared geographic rectangle yields p20 = 559.516\,mm and selects the same years; that rectangle is not the exact footprint of the MODIS grid. Across the three dry--next pairs, the annual metric increased twice and decreased slightly once. The five-class KMeans result is descriptive and has no field validation. The study is observational, based on three pairs, and establishes neither causation nor ecological recovery.
+
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Keywords}: NDVI. MOD13Q1. CHIRPS. Crateús. Drought. Remote sensing.
+\end{otherlanguage*}
+\end{resumoumacoluna}
+
+\textual
+
+\input{modules/01_introducao.tex}
+\input{modules/02_area_e_dados.tex}
+\input{modules/03_metodo.tex}
+\input{modules/04_resultados_ndvi.tex}
+\input{modules/05_resultados_chirps.tex}
+\input{modules/06_mapas.tex}
+\input{modules/07_discussao.tex}
+\input{modules/08_conclusao.tex}
+\input{modules/09_referencias.tex}
+
+\end{document}

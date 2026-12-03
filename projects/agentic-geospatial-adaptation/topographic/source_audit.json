@@ -1,0 +1,68 @@
+{
+  "accessed_on": "2026-11-28",
+  "attribution": [
+    "SRTM data courtesy of the U.S. Geological Survey."
+  ],
+  "attribution_doc": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+  "citation": [
+    "Terrain Tiles was accessed on 2026-11-28 from https://registry.opendata.aws/terrain-tiles."
+  ],
+  "dataset": "Terrain Tiles (Mapzen / AWS Open Data)",
+  "format": "terrarium",
+  "format_doc": "https://github.com/tilezen/joerd/blob/master/docs/formats.md",
+  "imagery_sources": [
+    "srtm/S23W046.tif"
+  ],
+  "limitations": [
+    "SRTM nominal de 30 m, reamostrado em tiles de 2017.",
+    "Curvas derivadas de superfície reamostrada, sem controle de precisão.",
+    "Não usar para navegação; sem validação externa ou aceite editorial."
+  ],
+  "projection": "EPSG:3857",
+  "registry": "https://registry.opendata.aws/terrain-tiles/",
+  "source_material": [
+    "Ujaval Gandhi",
+    "Spatial Thoughts",
+    "CC BY 4.0",
+    "Obra derivada, sem endosso."
+  ],
+  "spec_id": "SPEC-935-R1336",
+  "tiles": [
+    {
+      "bytes": 34239,
+      "imagery_sources": [
+        "srtm/S23W046.tif"
+      ],
+      "path": "13/3058/4627.png",
+      "sha256": "af922881ec0fe10ca81f20aaa19aceadfaa49c975570737621c7ffaad382c32e",
+      "url": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/13/3058/4627.png"
+    },
+    {
+      "bytes": 34720,
+      "imagery_sources": [
+        "srtm/S23W046.tif"
+      ],
+      "path": "13/3059/4627.png",
+      "sha256": "3e32c015b758aec937617c12428f28576486745f44a2ab756c11f6989d63e1d4",
+      "url": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/13/3059/4627.png"
+    },
+    {
+      "bytes": 37739,
+      "imagery_sources": [
+        "srtm/S23W046.tif"
+      ],
+      "path": "13/3058/4628.png",
+      "sha256": "998e5ee204ac2a701031e531fd4bb5a03c7073d49fd1dfb821492fea180b20eb",
+      "url": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/13/3058/4628.png"
+    },
+    {
+      "bytes": 39369,
+      "imagery_sources": [
+        "srtm/S23W046.tif"
+      ],
+      "path": "13/3059/4628.png",
+      "sha256": "a3ee01ad263f511224cce055b19af1811ccd9dacdbfec4a087e0f8aa9fdcc44c",
+      "url": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/13/3059/4628.png"
+    }
+  ]
+}

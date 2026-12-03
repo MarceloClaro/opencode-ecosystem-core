@@ -778,3 +778,7 @@ literatura/molambudos/podcast/producao/pacote_editorial_podcast_molambudos_gh/
 # R1108: staging local de skills/specs já publicado em .opencode/skills e specs/
 /.skills/
 /.specs/
+
+# R1424: exportações de memória do usuário têm dados pessoais, inclusive de terceiros.
+# O remoto é público e o checkpoint R1109 usa `git add -A`; nunca versionar.
+/claude-memory-*/

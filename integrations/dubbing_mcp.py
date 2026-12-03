@@ -11,7 +11,7 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from integrations import dubbing_batch
+from integrations import dubbing_batch, dubbing_review
 
 
 def create_server(root=None, allow_unconfigured=False):
@@ -67,6 +67,15 @@ def create_server(root=None, allow_unconfigured=False):
         if not dubbing_batch.ID.fullmatch(part_id):
             raise ValueError('invalid part ID')
         return compact(dubbing_batch.part(root, part_id))
+
+    @server.tool(annotations=read)
+    def dubbing_review_status(part_id: str) -> dict:
+        """Contagens de recibos hash-bound; não registra nem valida revisão humana."""
+        if not configured:
+            return unconfigured()
+        if not dubbing_batch.ID.fullmatch(part_id):
+            raise ValueError('invalid part ID')
+        return compact(dubbing_review.review_status(root, part_id))
 
     @server.tool(annotations=read)
     def dubbing_audit_pilot() -> dict:

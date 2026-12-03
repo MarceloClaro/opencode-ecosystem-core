@@ -13,7 +13,8 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from integrations.tunnel_tool_policy import (
-    CORE_TOOL_NAMES, READ_TOOLS, PolicyDenied, ToolPolicy, canonical, strict_json,
+    BLOCKED_TOOLS, CORE_TOOL_NAMES, READ_TOOLS, PolicyDenied, ToolPolicy,
+    canonical, strict_json,
 )
 
 CHILD_MODULE = 'integrations.ecosystem_mcp'
@@ -31,8 +32,9 @@ def make_discover_result(request_id: Any) -> dict[str, Any]:
         'capabilities': dict(CAPABILITIES),
         'instructions': (
             'Servidor MCP 2025-11-25; tools/list e tools/call sob política local. '
-            'Efeitos exigem params._meta.authorization={grant_id,spec_id,scope} '
-            'correspondente a grant privado local de uso único. '
+            'Efeitos exigem grant privado local de uso único que corresponda '
+            'à ferramenta, SPEC, argumentos e escopo exatos; não é necessário '
+            'enviar seleção de grant pelo cliente. '
             'Não há concessão de autorização por MCP.'),
         '_meta': {'io.modelcontextprotocol.serverInfo': {
             'name': SERVER_NAME, 'version': SERVER_VERSION}},
@@ -75,6 +77,7 @@ class TunnelBridge:
                 raise PolicyDenied()
             if has_id and (type(rid) not in (str, int)
                            or isinstance(rid, str) and len(rid) > 128):
+                rid = None
                 raise PolicyDenied()
             method = payload.get('method')
             params = payload.get('params', {})
@@ -88,7 +91,9 @@ class TunnelBridge:
             with self.lock:
                 if any(type(original) is type(rid) and original == rid
                        for original, _ in self.pending.values()):
-                    raise PolicyDenied()
+                    # Responder com o mesmo ID produziria duas respostas
+                    # indistinguíveis para a solicitação já pendente.
+                    return None
                 if method == DISCOVER_METHOD:
                     response = canonical(make_discover_result(rid))
                     if send_to_client is not None:
@@ -169,6 +174,12 @@ class TunnelBridge:
                 if (any(not isinstance(n, str) for n in names)
                         or len(names) != len(set(names))):
                     return await self._error(rid, send_to_client, -32603)
+                if not CORE_TOOL_NAMES <= set(names):
+                    return await self._error(rid, send_to_client, -32603)
+                if any(not isinstance(t.get('inputSchema'), dict)
+                       or 'description' in t and not isinstance(t['description'], str)
+                       for t in tools):
+                    return await self._error(rid, send_to_client, -32603)
                 retained = []
                 for tool in tools:
                     name = tool['name']
@@ -179,10 +190,15 @@ class TunnelBridge:
                             'readOnlyHint': name in READ_TOOLS,
                             'destructiveHint': name not in READ_TOOLS,
                             'openWorldHint': name not in READ_TOOLS}
-                        if name not in READ_TOOLS:
+                        if name in BLOCKED_TOOLS:
                             projected['description'] = projected.get('description', '') + (
-                                '\nExige params._meta.authorization={grant_id,spec_id,scope} '
-                                'de uso único, criado localmente pelo operador.')
+                                '\nBLOQUEADA nesta fronteira: visível apenas para inventário; '
+                                'tools/call é sempre negado e nenhum grant pode habilitá-la.')
+                        elif name not in READ_TOOLS:
+                            projected['description'] = projected.get('description', '') + (
+                                '\nExige grant local exato, privado e de uso único. O bridge '
+                                'associa o grant aos argumentos canônicos; o cliente MCP não '
+                                'precisa enviar grant_id ou _meta.authorization.')
                         retained.append(projected)
                 result = {'tools': retained}
             elif method == 'initialize':

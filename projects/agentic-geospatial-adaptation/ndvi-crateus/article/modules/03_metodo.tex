@@ -1,0 +1,218 @@
+\subsection{Procedimentos de análise}
+
+\subsection{Classificação dos anos secos}
+
+A precipitação anual do CHIRPS foi extraída para o recorte em cada ano da
+linha de base de 1991 a 2020. Adotou-se como limiar empírico o vigésimo
+percentil (quantil $0{,}2$) dessa distribuição, igual a 545,392853\,mm,
+reportado no texto como 545,39\,mm. Um ano da série de análise foi classificado
+como seco quando sua precipitação anual ficou abaixo desse limiar. Essa regra é
+uma decisão metodológica deste estudo: não é uma definição oficial de seca e
+não deve ser generalizada para outras regiões sem recalibração. A escolha do
+percentil segue a lógica de caracterizar a cauda seca da distribuição local de
+precipitação \cite{soares2024}.
+
+A janela CHIRPS foi reconstruída a partir do georreferenciamento dos próprios
+GeoTIFF locais: origem $-120^\circ$, $35^\circ$, passo de $0{,}05^\circ$ e
+malha de $1900 \times 1720$ linhas e colunas. As linhas 799 a 807 e as colunas
+1583 a 1591, em índices de base zero, formam uma janela de $9 \times 9$
+pixels. A média em precisão dupla desses 81 valores reproduz os 20 registros
+de precipitação de \texttt{analysis\_summary.json} com diferença menor que
+$10^{-9}$\,mm. Nenhum valor de precipitação foi digitado manualmente: a série
+usada na classificação é a média espacial da janela, calculada sobre os 35
+arquivos anuais de 1991 a 2025 já presentes no projeto.
+
+Como sensibilidade de suporte, calculou-se também a média das células CHIRPS
+ponderada pela área esférica de sua interseção com o retângulo geográfico
+declarado para a janela. Das 81 células da janela legada, 64 intersectam esse
+retângulo; a ponderação assume precipitação constante dentro de cada célula e
+não reamostra o raster. Esse retângulo contém os cantos transformados do subset
+MODIS, mas não é a pegada projetada exata dos seus 161 $\times$ 161 pixels,
+cujo lado calculado é 37,297\,km ante uma solicitação nominal de 40\,km. Há
+dois suportes espaciais diferentes. Assim, a segunda série é uma sensibilidade
+ao suporte geográfico declarado, não uma harmonização perfeita entre
+resoluções ou grades. O p20 recalculado e os anos selecionados são reportados
+na seção de resultados; a regra legada permanece identificada separadamente.
+
+\subsection{Composição e mascaramento do NDVI}
+
+Para cada ano de 2006 a 2025, as composições MOD13Q1 de 16 dias disponíveis
+no recorte foram lidas dos arquivos locais. Os pixels com
+\texttt{pixel\_reliability} diferente de 0 ou 1 foram descartados. A métrica
+da série anual adotada no ciclo R1342 foi o maior valor entre as medianas
+espaciais das composições válidas, denominada aqui \ndvimetric. Cada ano
+conteve 23 datas válidas. A contagem total de pixels válidos por composição
+variou ao longo da série e está registrada em \texttt{ndvi\_annual.csv}.
+
+Para os mapas, adotou-se uma métrica distinta: o \cartometric\ entre as
+composições válidas de cada ano, calculado uma vez por ano único e reutilizado
+pelos papéis de mapa que compartilham o mesmo ano. Assim, o valor mostrado nas
+figuras não é necessariamente igual ao valor da série anual, e as duas medidas
+não podem ser comparadas diretamente sem essa ressalva.
+
+\subsection{Níveis de qualidade por agrupamento não supervisionado}
+
+Para obter níveis de qualidade vegetativa sem rótulos prévios, calculou-se a
+mediana temporal por pixel das composições válidas de 2010 a 2014, com
+\texttt{pixel\_reliability} em $\{0,1\}$ e valor de preenchimento $-3000$
+descartado. Sobre os valores válidos agrupados ajustou-se um modelo KMeans com
+cinco agrupamentos, semente 42 e dez reinicializações
+\cite{han2023kmeans}; o agrupamento difuso espacial é uma alternativa
+documentada, não empregada aqui \cite{ji2022fcm}. Usos de NDVI e precipitação
+em contexto semiárido também orientaram a escolha da agregação
+\cite{dutta2018chirpsndvi}. Os centróides foram ordenados e os limites de
+classe foram definidos pelos pontos médios entre centróides consecutivos, com
+limites externos além da amplitude observada. A área de cada nível foi obtida
+pela contagem de pixels multiplicada pela área da célula de
+231,656358264\,m de lado, igual a 0,053664668\,km$^2$ após arredondamento
+para nove casas decimais.
+
+Os centróides ordenados, em NDVI, são $0{,}300722$, $0{,}364588$,
+$0{,}422620$, $0{,}487112$ e $0{,}580583$. Os quatro limites internos são as
+frações exatas $66531/200000$, $98401/250000$, $227433/500000$ e
+$213539/400000$, que correspondem a $0{,}332655$, $0{,}393604$,
+$0{,}454866$ e $0{,}5338475$. O último valor é reportado como $0{,}533848$
+apenas na apresentação decimal; o cálculo emprega a fração exata.
+
+O conjunto ajustado contém 129.605 observações pixel-ano: 25.921 pixels em
+cada uma das cinco medianas anuais. Como as mesmas posições espaciais podem
+contribuir em anos distintos, esse total não representa observações espaciais
+independentes. O número de classes $k=5$ foi fixado no procedimento anterior,
+sem comparação sistemática de $k$; não houve validação em campo. O silhouette
+registrado é 0,523529, calculado em uma amostra de 6.481 valores, e é usado
+somente como diagnóstico interno do agrupamento, não como evidência de validade
+ecológica nem como critério suficiente para escolher $k$.
+
+O nível mais baixo é interpretado como proxy NDVI de solo exposto ou
+vegetação esparcida; ele não é mapeamento pedológico e não identifica tipos de
+solo. Os níveis seguintes formam uma escala relativa de vigor vegetativo dentro
+da janela analisada, não uma classificação de qualidade agronômica. A
+atribuição de nomes aos agrupamentos é uma leitura interpretativa do modelo,
+sem conferência em campo. O recibo \texttt{ml\_areas\_r1350.json} registra
+parâmetros, hashes dos insumos, centróides, limites, áreas e transições, de
+modo que o cálculo possa ser repetido com os mesmos arquivos.
+
+Para rastreabilidade da auditoria bibliográfica, o corpo do artigo também usa
+as chaves estendidas \cite{funk2015chirps,tucker1979ndvi,huete2002modisvi,fayech2020semiarid,soares2024chirpsne}.
+Elas designam exatamente as mesmas cinco obras já citadas com chaves curtas:
+a duplicação é apenas de identificadores de bancada, sem referência adicional
+e sem alegação nova dela derivada.
+
+\subsection{Comparação de pares e limites inferenciais}
+
+Para cada ano seco, comparou-se o NDVI do ano seco com o do ano seguinte. A
+variação foi calculada como $\Delta = \mathrm{NDVI}_{t+1} - \mathrm{NDVI}_{t}$.
+Quando $\Delta > 0$, o par foi registrado como recuperação observada da métrica;
+caso contrário, como recuperação não observada. Essa nomenclatura descreve apenas
+a direção da diferença numérica observada. O desenho é observacional e
+não estabelece causalidade: não há grupo de controle, randomização ou modelo
+que permita atribuir a diferença à precipitação. Explicações alternativas não foram
+testadas e permanecem possíveis. Os resultados são, portanto, hipóteses
+descritivas para investigação futura, não conclusões sobre mecanismos.
+
+Para tornar a proposição passível de exame sem converter o desenho em
+experimento, registra-se a proposição descritiva avaliada: no conjunto
+observado de três pares seco--seguinte, a direção de $\Delta$ não é uniforme.
+A previsão mensurável correspondente é que ao menos um par apresente
+$\Delta \leq 0$ quando a regra de classificação e a métrica \ndvimetric\ forem
+mantidas. O critério de refutação é explícito: se, com os mesmos insumos e a
+mesma regra, os três pares apresentassem $\Delta > 0$, a proposição seria
+refutada. Uma análise com outro percentil ou outra métrica constituiria
+pergunta distinta, não refutação direta deste resultado. Esse exercício
+delimita o alcance descritivo do estudo e não acrescenta mecanismo causal.
+
+\subsection{Auditoria numérica independente}
+
+A auditoria numérica independente foi executada por um segundo procedimento,
+implementado em \texttt{build\_r1351\_numeric\_audit.py}, que relê os mesmos
+arquivos MODIS comprimidos e reconstrói as medianas anuais por pixel sem chamar
+o ajuste KMeans. Os limites já registrados no recibo R1350 são reaproveitados
+como constantes auditadas; a rotulação por \texttt{digitize} é aplicada a cada
+ano e as contagens são convertidas em área pela mesma área de célula. O
+resultado é confrontado com \texttt{ml\_areas\_r1350.json} campo a campo:
+áreas por classe, somas anuais, deltas em km$^2$ e deltas em pontos
+percentuais. A concordância é exata após o arredondamento a três casas
+decimais adotado no recibo original.
+
+A auditoria também registra a dívida de arredondamento. As somas anuais ficam
+entre 1391,041 e 1391,043\,km$^2$, embora o número de pixels válidos seja o
+mesmo em todos os anos; a diferença de até 0,002\,km$^2$ advém apenas do
+arredondamento das áreas por classe a 0,001\,km$^2$. A soma algébrica dos
+deltas de um par é igual à diferença entre as somas anuais já arredondadas:
+$0{,}001$, $0{,}002$ e $0{,}000$\,km$^2$, respectivamente. Nenhuma dessas
+diferenças é interpretada como ganho ou perda física de área.
+
+\subsection{Matriz de transição por pixel}
+
+A matriz de transição por pixel registra, para cada par seco--seguinte, quanta
+área permanece na mesma classe e quanta área migra de uma classe $i$ para uma
+classe $j$. Formalmente, $M_{ij} = n_{ij} \cdot a$, em que $n_{ij}$ é a contagem
+de pixels com rótulo $i$ no primeiro ano e rótulo $j$ no ano seguinte, e $a$
+é a área da célula. A soma da linha $i$ reproduz a área da classe $i$ no
+primeiro ano, e a soma da coluna $j$ reproduz a área da classe $j$ no ano
+seguinte, dentro da tolerância de arredondamento. A soma da diagonal fornece a
+área de persistência de rótulo; a soma fora da diagonal fornece a área que
+mudou de classe. Essas quantidades descrevem a distribuição observada dos
+rótulos e não estabelecem causalidade: a matriz não identifica por que um pixel
+mudou de classe.
+
+\subsection{Análise de sensibilidade}
+
+A análise de sensibilidade recombina a mesma série CHIRPS com percentis
+alternativos da linha de base: p10, p15, p20, p25 e p30. Para cada limiar, os
+anos da série de 2006 a 2025 com precipitação menor que o limite são listados
+e contados segundo a regra observacional de R1342: recuperação observada
+quando o NDVI do ano seguinte é maior que o do ano seco, não observada quando
+é menor ou igual, e desconhecida quando o ano seguinte está fora da série ou
+não possui valor registrado. O percentil p20 permanece a regra principal do
+estudo; os demais são cenários descritivos que mostram o quanto o conjunto de
+anos rotulados depende do corte escolhido. A mudança no conjunto de anos não é
+teste de hipótese e não estabelece causalidade.
+
+\subsection{Verificação formal em Lean 4}
+
+A verificação formal em Lean 4 foi empregada apenas para cálculos exatos já
+presentes na auditoria numérica: a área da célula como fração racional, o
+arredondamento para nove casas, os quatro pontos médios entre centróides, as
+cinco somas anuais, as três somas de deltas e a conversão de um delta em pontos
+percentuais. Doze teoremas nomeados com o prefixo \texttt{crateus\_} foram
+compilados localmente com Lean 4.36.0 e Mathlib, sem \texttt{sorry},
+\texttt{admit} ou \texttt{axiom}. O recibo
+\texttt{lean\_proof\_receipt\_r1351.json} registra o comando executado, os
+hashes do fonte e do log, a contagem de provas e o código de saída zero. Essa
+checagem é feita pelo compilador local; ela não é conferência externa, nota
+editorial ou endosso.
+
+A Tabela~\ref{tab:verificacoes_lean} relaciona cada identificador verificado
+ao objeto calculado. A tabela não acrescenta resultado novo: ela apenas torna
+explícita a correspondência entre o enunciado formal e o campo do recibo
+numérico.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Identificadores formais e cálculos auditados em Lean 4.}
+  \label{tab:verificacoes_lean}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Identificador & Objeto exato verificado \\
+    \midrule
+    \texttt{crateus\_cell\_area\_exact} & $(231656358264/10^9)^2/10^6 = 838510442564667517089/15625000000000000000000$ \\
+    \texttt{crateus\_cell\_area\_rounded} & $0{,}053664668 \leq a < 0{,}053664669$ \\
+    \texttt{crateus\_boundary\_midpoints} & Quatro pontos médios entre centróides \\
+    \texttt{crateus\_sum\_areas\_2010} & Soma das cinco classes em 2010 \\
+    \texttt{crateus\_sum\_areas\_2011} & Soma das cinco classes em 2011 \\
+    \texttt{crateus\_sum\_areas\_2012} & Soma das cinco classes em 2012 \\
+    \texttt{crateus\_sum\_areas\_2013} & Soma das cinco classes em 2013 \\
+    \texttt{crateus\_sum\_areas\_2014} & Soma das cinco classes em 2014 \\
+    \texttt{crateus\_delta\_2010\_2011} & Soma dos deltas igual a $1/1000$ \\
+    \texttt{crateus\_delta\_2012\_2013} & Soma dos deltas igual a $1/500$ \\
+    \texttt{crateus\_delta\_2013\_2014} & Soma dos deltas igual a zero \\
+    \texttt{crateus\_percentage\_points} & $(-251688/1000)/(1391041/1000)\cdot100 = -25168800/1391041$ \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \footnotesize Fonte: \texttt{lean/crateus\_r1351.lean}, log de compilação e \texttt{numeric\_audit\_r1351.json}.
+\end{table}

@@ -1,0 +1,200 @@
+{
+  "schema_version": "R1350.1",
+  "created_at": "2026-11-28",
+  "title": "Agrupamento não supervisionado de níveis de vigor vegetativo em Crateús-CE",
+  "source": {
+    "dataset": "MODIS MOD13Q1",
+    "bands": [
+      "250m_16_days_NDVI",
+      "250m_16_days_pixel_reliability"
+    ],
+    "scale": 0.0001,
+    "cellsize_m": 231.656358264,
+    "cell_area_km2": 0.053664668,
+    "subset": "161x161 pixels, 40 km x 40 km, centro -5.1667/-40.6667",
+    "data_dir": "ndvi-crateus/modis",
+    "fill_value": -3000,
+    "valid_reliability": [
+      0,
+      1
+    ]
+  },
+  "samples": {
+    "valid_dates": 115,
+    "files": 230,
+    "pixels_per_date": 25921,
+    "valid_pixels_by_year": {
+      "2010": 25921,
+      "2011": 25921,
+      "2012": 25921,
+      "2013": 25921,
+      "2014": 25921
+    },
+    "pooled_observations": 129605
+  },
+  "parameters": {
+    "algorithm": "KMeans",
+    "n_clusters": 5,
+    "random_state": 42,
+    "n_init": 10,
+    "aggregation": "temporal_median_per_pixel",
+    "reliability_values": [
+      0,
+      1
+    ],
+    "fill_value": -3000,
+    "years": [
+      2010,
+      2011,
+      2012,
+      2013,
+      2014
+    ],
+    "assignment": "sorted_centroid_midpoints"
+  },
+  "classes": [
+    "Muito baixo - solo exposto/vegetação esparcida (proxy NDVI)",
+    "Baixo - vegetação rala ou estressada",
+    "Médio - vigor vegetativo intermediário",
+    "Alto - vigor vegetativo elevado",
+    "Muito alto - vigor vegetativo muito elevado"
+  ],
+  "centroids": [
+    0.300722,
+    0.364588,
+    0.42262,
+    0.487112,
+    0.580583
+  ],
+  "boundaries": [
+    -1.0974,
+    0.332655,
+    0.393604,
+    0.454866,
+    0.533848,
+    1.826
+  ],
+  "areas_km2": {
+    "2010": [
+      180.635,
+      583.657,
+      461.355,
+      154.876,
+      10.518
+    ],
+    "2011": [
+      18.461,
+      101.265,
+      377.048,
+      529.08,
+      365.188
+    ],
+    "2012": [
+      521.46,
+      754.686,
+      105.075,
+      8.908,
+      0.912
+    ],
+    "2013": [
+      269.772,
+      553.444,
+      387.835,
+      154.823,
+      25.169
+    ],
+    "2014": [
+      34.131,
+      208.595,
+      609.631,
+      464.307,
+      74.379
+    ]
+  },
+  "transitions": {
+    "2010_2011": {
+      "from_year": 2010,
+      "to_year": 2011,
+      "dry_year_classification": "p20_1991_2020",
+      "delta_km2": [
+        -162.174,
+        -482.392,
+        -84.307,
+        374.204,
+        354.67
+      ],
+      "delta_pp": [
+        -11.658,
+        -34.678,
+        -6.061,
+        26.901,
+        25.497
+      ],
+      "valid_area_km2_from": 1391.041,
+      "valid_area_km2_to": 1391.042,
+      "interpretation": "mudanca_observada"
+    },
+    "2012_2013": {
+      "from_year": 2012,
+      "to_year": 2013,
+      "dry_year_classification": "p20_1991_2020",
+      "delta_km2": [
+        -251.688,
+        -201.242,
+        282.76,
+        145.915,
+        24.257
+      ],
+      "delta_pp": [
+        -18.093,
+        -14.467,
+        20.327,
+        10.49,
+        1.744
+      ],
+      "valid_area_km2_from": 1391.041,
+      "valid_area_km2_to": 1391.043,
+      "interpretation": "mudanca_observada"
+    },
+    "2013_2014": {
+      "from_year": 2013,
+      "to_year": 2014,
+      "dry_year_classification": "p20_1991_2020",
+      "delta_km2": [
+        -235.641,
+        -344.849,
+        221.796,
+        309.484,
+        49.21
+      ],
+      "delta_pp": [
+        -16.94,
+        -24.791,
+        15.945,
+        22.248,
+        3.538
+      ],
+      "valid_area_km2_from": 1391.043,
+      "valid_area_km2_to": 1391.043,
+      "interpretation": "mudanca_observada"
+    }
+  },
+  "fit": {
+    "inertia": 75.235268,
+    "silhouette_score": 0.523529,
+    "silhouette_sample": 6481
+  },
+  "hashes": {
+    "inputs_sha256": "bcf870bfb8aeba920362d5463c2d29b3aeb6ada5f0f7e05c75c95df9f0d439b4",
+    "script_sha256": "821f0422ac287fdd61a1f813a1054f645884d9faceea7953c2fa5b6cc6772960"
+  },
+  "limitations": [
+    "A classe mais baixa é proxy NDVI de solo exposto/vegetação esparcida, não mapeamento pedológico.",
+    "O agrupamento é não supervisionado; rótulos são interpretáveis, não validados em campo.",
+    "As transições quantificam mudança observada entre anos, sem inferência causal.",
+    "A métrica difere da série R1342 e dos mapas R1344: mediana temporal por pixel.",
+    "Nenhuma validação externa, endosso, nota ou aceite é afirmado."
+  ],
+  "externally_validated": false,
+  "causal_claim": false
+}

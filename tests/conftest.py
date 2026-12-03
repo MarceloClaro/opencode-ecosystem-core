@@ -34,6 +34,7 @@ variável de ambiente tem efeito garantido sobre `mci.metabus`.
 """
 
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -47,6 +48,39 @@ os.environ["MCI_STATE_DIR"] = tempfile.mkdtemp(prefix="mci_test_state_")
 def isolate_harness_health_state(tmp_path, monkeypatch):
     """Uma observação simulada nunca deve contaminar estado de produção."""
     monkeypatch.setenv("HARNESS_HEALTH_PATH", str(tmp_path / "harness_health.sqlite3"))
+
+
+@pytest.fixture
+def versioned_text():
+    """Lê artefato versionado ausente por sparse-checkout (SPEC-935-R1426).
+
+    Recebidos históricos sob ``outputs/`` ficam fora da árvore de trabalho em
+    repositórios com sparse-checkout cone (git marca skip-worktree). Nesse caso
+    o conteúdo íntegro está em HEAD. Se o arquivo não existir em nenhum dos dois
+    lugares, a ausência é falha, nunca skip.
+    """
+    root = Path(__file__).resolve().parents[1]
+
+    def read(relative: str) -> str:
+        path = root / relative
+        if path.is_file():
+            return path.read_text(encoding="utf-8")
+        try:
+            listing = subprocess.run(["git", "-C", str(root), "ls-files", "-v", "--", relative],
+                                     capture_output=True, text=True, timeout=30, check=True).stdout
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise AssertionError(f"git indisponível para ler {relative}: {exc}") from exc
+        if any(line.startswith("S ") and line.strip().split()[1] == relative
+               for line in listing.splitlines()):
+            try:
+                blob = subprocess.run(["git", "-C", str(root), "show", f"HEAD:{relative}"],
+                                      capture_output=True, timeout=30, check=True).stdout
+            except (OSError, subprocess.SubprocessError) as exc:
+                raise AssertionError(f"blob de HEAD indisponível para {relative}: {exc}") from exc
+            return blob.decode("utf-8")
+        raise AssertionError(f"{relative} não existe na árvore de trabalho nem como blob de HEAD")
+
+    return read
 
 # O Mutmut executa pytest dentro de ``mutants/``, mas o processo que iniciou
 # a ferramenta também mantém o checkout original em ``sys.path``. Sem esta

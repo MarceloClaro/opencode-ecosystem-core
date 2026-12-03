@@ -1,0 +1,69 @@
+%% R1364 — revisão aditiva com suporte espacial MODIS–CHIRPS recalculado.
+%% Único ponto de compilação. Compilar neste diretório:
+%%   pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+%% Nenhuma afirmação de submissão, revisão por pares, nota ou endosso externo.
+
+\documentclass[article,11pt,oneside,a4paper]{abntex2}
+
+% Auditoria deterministica: objetos PDF nao comprimidos permitem contar paginas.
+\pdfcompresslevel=0
+\pdfobjcompresslevel=0
+
+\input{modules/00_preamulo.tex}
+
+\title{Variação observada do NDVI e classes cartográficas em Crateús--CE, 2006--2025}
+\tituloestrangeiro{Observed NDVI variation and cartographic classes in Crateús, Ceará, Brazil, 2006--2025}
+\author{Marcelo Claro Laranjeira\thanks{ORCID: \href{https://orcid.org/0000-0001-8996-2887}{0000-0001-8996-2887}; e-mail: \texttt{marceloclaro@gmail.com}.}}
+\date{}
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+\maketitle
+
+\begin{center}\smaller
+\textbf{Situação}: versão de trabalho R1364; não submetida a periódico e sem revisão externa independente.
+
+\textbf{Identificação e disponibilidade}: artefatos locais em \texttt{projects/agentic-geospatial-adaptation/ndvi-crateus/}.
+
+\textbf{Autoria}: identificação e contato fornecidos pelo usuário; afiliação não informada.
+
+\textbf{Declaração de geração}: elaboração assistida por ferramentas de IA; a responsabilidade pelo conteúdo deve ser revisada e confirmada pelo autor.
+\end{center}
+
+\begin{resumoumacoluna}
+Este estudo descreve valores anuais de NDVI em uma janela centrada em Crateús--CE entre 2006 e 2025, com dados locais MODIS MOD13Q1 e precipitação CHIRPS. Estudos prévios abordam variabilidade de NDVI e relações chuva--vegetação no Nordeste em escalas regionais; a busca não foi sistemática e não permite afirmar ausência de estudos locais ou novidade bibliográfica. A série usa o maior valor entre medianas espaciais das composições válidas; os mapas usam máximos anuais por pixel. A precipitação CHIRPS foi resumida por média ponderada pela interseção com a extensão projetada da grade MODIS efetivamente retornada (161 $\times$ 161 células; 37,296674\,km por lado). O p20 linear de 1991--2020 foi 560,791\,mm e selecionou 2010, 2012 e 2013. Como sensibilidades, o p20 legado 9 $\times$ 9 foi 545,393\,mm e o ponderado pelo retângulo R1353 foi 559,516\,mm; ambos selecionaram os mesmos anos, sem provar equivalência entre suportes. A ponderação pressupõe precipitação constante dentro de células CHIRPS de 0,05$^\circ$ e não substitui validação local por pluviômetros. Nos três pares seco--seguinte, a métrica anual aumentou em dois casos e diminuiu em um. O KMeans é exploratório, sem validação de campo. O estudo não demonstra lacuna publicada, causalidade, recuperação ecológica ou generalização regional.
+
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Palavras-chave}: NDVI. MOD13Q1. CHIRPS. Crateús. Seca. Sensoriamento remoto.
+\end{resumoumacoluna}
+
+\renewcommand{\resumoname}{Abstract}
+\begin{resumoumacoluna}
+\begin{otherlanguage*}{english}
+This study describes annual NDVI values in a local window centered on Crateús, Ceará, Brazil, from 2006 to 2025, using local MODIS MOD13Q1 and CHIRPS data. Prior studies address NDVI variability and rainfall–vegetation relations across Northeast Brazil; the search was not systematic and cannot establish the absence of local studies or bibliographic novelty. The annual series uses the greatest value among spatial medians of valid composites, whereas maps use annual per-pixel maxima. Annual CHIRPS precipitation was summarized by area-weighting cell intersections with the projected extent of the returned MODIS grid (161 × 161 cells; 37.296674 km per side). The linear p20 for 1991–2020 was 560.791 mm, selecting 2010, 2012 and 2013. The legacy 9 × 9 and R1353 geographic-rectangle sensitivities yielded p20 values of 545.393 and 559.516 mm and the same years, but this does not establish support equivalence. Weighting assumes precipitation is constant within each 0.05° CHIRPS cell and does not replace local rain-gauge validation. Across the three dry–following-year pairs, the annual metric increased twice and decreased once. KMeans is exploratory and was not field-validated. The study does not demonstrate a published gap, causation, ecological recovery or regional generalizability.
+
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Keywords}: NDVI. MOD13Q1. CHIRPS. Crateús. Drought. Remote sensing.
+\end{otherlanguage*}
+\end{resumoumacoluna}
+
+\textual
+
+\input{modules/01_introducao.tex}
+\input{modules/02_area_e_dados.tex}
+\input{modules/03_metodo.tex}
+\input{modules/04_resultados_ndvi.tex}
+\input{modules/05_resultados_chirps.tex}
+\input{modules/06_mapas_r1364.tex}
+\input{modules/07_discussao.tex}
+\input{modules/08_conclusao_r1364.tex}
+\input{modules/09_referencias.tex}
+
+\end{document}

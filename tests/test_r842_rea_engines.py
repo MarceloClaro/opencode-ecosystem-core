@@ -100,14 +100,15 @@ def test_host_core_crash_ready_when_all_four_present():
     assert rea_layers.probe_layer("native_core_crash")["ready"] is True
 
 
-def test_receipts_and_live_evidence_present():
-    root = Path(__file__).resolve().parents[1] / "outputs" / "core-r842"
-    receipt = json.loads((root / "install-receipt.json").read_text())
+def test_receipts_and_live_evidence_present(versioned_text):
+    import json
+    from pathlib import Path
+    receipt = json.loads(versioned_text("outputs/core-r842/install-receipt.json"))
     assert receipt["readiness"]["pending"] == 3
     assert receipt["flags"] == {"externally_validated": False, "confidence_promoted": False}
     pending = {item["id"] for item in receipt["pending"]}
     assert pending == {"native_ida", "native_hopper", "jeb"}
-    live = json.loads((root / "live-evidence.json").read_text())
+    live = json.loads(versioned_text("outputs/core-r842/live-evidence.json"))
     assert set(live) == {"native_offline_elf", "evm", "firmware"}
     assert all(live[name]["success"] is True for name in live)
     assert all(live[name]["evidence_id"] and live[name]["response_sha256"] for name in live)

@@ -155,10 +155,13 @@ class MetacognitiveLoop:
                               else "A execução foi reportada como falha; causa não determinada.")
         if not success and verification and not sdd_verified and sdd_status != "legacy_unverified":
             next_action = f"Corrigir o bloqueio SDD ({sdd_status}) antes de repetir a entrega."
+            learning_code = "corrigir_bloqueio_sdd"
         elif not success:
             next_action = f"Investigar o erro observado: {observed_error}. Testar a correção antes de repetir."
+            learning_code = "investigar_falha"
         else:
             next_action = "Conferir o resultado contra os critérios da próxima tarefa; não inferir validade geral deste sucesso local."
+            learning_code = "revisar_criterios"
         before = self.bus.memory.confidence_ledger.get(agent_id, 0.5)
         if type(before) not in (int, float) or not math.isfinite(before):
             before = 0.5
@@ -178,7 +181,8 @@ class MetacognitiveLoop:
                    "supersedes": prior[-1]["id"] if prior else None,
                    "result_summary": summary, "summary_sha256": hashlib.sha256(summary.encode()).hexdigest(),
                    "declared_references": references,
-                   "observed_error": observed_error, "next_action": next_action,
+                    "observed_error": observed_error, "next_action": next_action,
+                    "learning_code": learning_code,
                    "sdd_status": sdd_status, "sdd_verified": sdd_verified,
                    "evaluation": evaluation, "verification": "local_observation",
                    "calibrated": False, "confidence_promoted": False,
@@ -189,7 +193,10 @@ class MetacognitiveLoop:
         return self._report(identifier, agent_id, episode)
 
     def _report(self, identifier: str, agent_id: str, episode: dict, *, reused=False) -> dict:
+        # Código fechado extraído do episódio efetivamente persistido.
+        learning_code = episode.get("learning_code")
         return {"task_id": episode["task_id"], "agent_id": agent_id, "reflection_id": identifier,
-                "status": "recorded", "reused": reused, "outcome": episode["outcome"], "score": None,
+                 "status": "recorded", "reused": reused, "outcome": episode["outcome"], "score": None,
+                 "learning_code": learning_code,
                 "new_confidence": self.bus.memory.confidence_ledger.get(agent_id, 0.5),
                 "calibrated": False, "confidence_promoted": False, "evaluation": episode["evaluation"]}

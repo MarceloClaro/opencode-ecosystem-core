@@ -37,9 +37,13 @@ def compact_rea_report(report: dict[str, Any], root: str | Path | None = None) -
         if isinstance(rows, list):
             result["layers"] = [
                 {"id": row.get("id"), "title": row.get("title"), "kind": row.get("kind"),
+                 "provision": row.get("provision"),
                  "engine": row.get("engine"), "ready": row.get("ready"),
                  "requirement": row.get("requirement"), "inspection_tool": row.get("inspection_tool"),
                  "reason": row.get("reason"),
+                 "versions": [{"name": item.get("name"), "status": item.get("status"),
+                               "observed": item.get("observed")}
+                              for item in row.get("versions", []) if isinstance(item, dict)],
                  "env": [{"name": state.get("name"), "ok": state.get("ok"),
                           "source": state.get("source"), "resolved": state.get("resolved"),
                           "reason": state.get("reason")}

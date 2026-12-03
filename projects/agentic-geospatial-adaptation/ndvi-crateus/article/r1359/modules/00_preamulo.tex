@@ -1,0 +1,40 @@
+%% R1345 — módulo 00: preâmbulo, pacotes e configurações do manuscrito.
+%% Este arquivo é includado por main.tex antes dos metadados e do \begin{document}.
+%
+% Nota de estrutura: como este módulo é carregado no preâmbulo, ele não contém
+% um comando \section ativo. A sequência de seções começa em 01_introducao.tex
+% e termina em 09_referencias.tex, todas includadas por main.tex.
+
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{float}
+
+% A classe abntex2 já carrega hyperref; aqui apenas configuramos o que foi
+% carregado pela classe, antes de abntex2cite, evitando conflito de opções.
+\usepackage[alf]{abntex2cite}
+
+\graphicspath{{../../maps/}{figures/}}
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+\SingleSpacing
+\frenchspacing
+
+\hypersetup{
+  hidelinks,
+  hypertexnames=false,
+  pdftitle={Variação observada do NDVI e classes cartográficas em Crateús-CE},
+  pdfauthor={Marcelo Claro Laranjeira},
+  pdfsubject={Análise observacional com MODIS MOD13Q1 e CHIRPS v3.0, 2006--2025},
+  pdfcreator={OpenCode Ecosystem Core -- abnTeX2},
+  pdfkeywords={NDVI; CHIRPS; MOD13Q1; Crateús; seca; sensoriamento remoto}
+}
+
+\newcommand{\studyarea}{janela retangular nominal de 40\,km $\times$ 40\,km centrada em $-5{,}1667^\circ$, $-40{,}6667^\circ$}
+\newcommand{\ndvimetric}{NDVI anual máximo entre medianas espaciais das composições válidas}
+\newcommand{\cartometric}{máximo por pixel das composições válidas}

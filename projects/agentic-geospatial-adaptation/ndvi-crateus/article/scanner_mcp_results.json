@@ -1,0 +1,177 @@
+{
+  "scientific_reasoning_scan": {
+    "ok": true,
+    "result": {
+      "sri_score": 60,
+      "falsifiability_score": 100,
+      "methodology_score": 33.33,
+      "detected_fallacies": [],
+      "recommendations": [
+        "Descreva os métodos e suas limitações conforme o desenho do estudo; controle e amostragem dependem desse desenho.",
+        "Confirme a execução e a adequação dos métodos por revisão humana; a cobertura lexical não atesta rigor."
+      ],
+      "status": "moderate_rigor",
+      "score_kind": "lexical_heuristic",
+      "score_version": "R815",
+      "scientific_quality_assessed": false,
+      "risk_of_bias_assessed": false,
+      "matched_concepts": {
+        "falsifiability": [
+          "hypothesis",
+          "condition",
+          "prediction",
+          "falsification",
+          "empirical_test",
+          "measurement"
+        ],
+        "methodology": [
+          "design",
+          "baseline"
+        ]
+      },
+      "negated_concepts": {
+        "falsifiability": [
+          "hypothesis",
+          "falsification",
+          "empirical_test",
+          "measurement"
+        ],
+        "methodology": [
+          "design"
+        ]
+      },
+      "limitations": [
+        "Scores e status são faixas de uma heurística lexical; não medem qualidade científica nem validade clínica.",
+        "Negação local, aliases e gatilhos não interpretam todo o contexto, citações, desenhos de estudo ou evidências.",
+        "A ausência de gatilhos não demonstra ausência de falácias; a presença de termos não demonstra execução dos métodos.",
+        "Esta triagem não realiza PROBAST+AI e não substitui avaliação estruturada de risco de viés e revisão humana."
+      ],
+      "authority": {
+        "scope": "lexical_triage_only",
+        "scientific_certification": false,
+        "publication_allowed": false,
+        "confidence_promotion_allowed": false,
+        "can_request_review": true,
+        "policy_changes_allowed": false
+      },
+      "triage": {
+        "version": "R990",
+        "status": "screened_no_trigger",
+        "findings": [],
+        "findings_total": 0,
+        "asserted_trigger_count": 0,
+        "truncated": false,
+        "input_sha256": "75be89a51b66187f868a9fe405b15305a82a6b7c3b303d051210c013e8d3bd8e",
+        "normalized_sha256": "865ba4d6d434c2b066146419326b9ae203090a592dd0fdaea8b8d4c54e82a1cd",
+        "quote_detection": "single_line_double_quotes_heuristic",
+        "human_review_required": true
+      }
+    }
+  },
+  "super_rigor_audit": {
+    "ok": true,
+    "result": {
+      "excellence_score": 55,
+      "passed": false,
+      "score_kind": "lexical_heuristic_composite",
+      "authority": {
+        "scope": "lexical_triage_only",
+        "scientific_certification": false,
+        "publication_allowed": false,
+        "confidence_promotion_allowed": false,
+        "can_request_review": true,
+        "policy_changes_allowed": false
+      },
+      "human_review_required": true,
+      "external_validation": false,
+      "scientific_rigor": {
+        "sri_score": 60,
+        "falsifiability_score": 100,
+        "methodology_score": 33.33,
+        "detected_fallacies": [],
+        "recommendations": [
+          "Descreva os métodos e suas limitações conforme o desenho do estudo; controle e amostragem dependem desse desenho.",
+          "Confirme a execução e a adequação dos métodos por revisão humana; a cobertura lexical não atesta rigor."
+        ],
+        "status": "moderate_rigor",
+        "score_kind": "lexical_heuristic",
+        "score_version": "R815",
+        "scientific_quality_assessed": false,
+        "risk_of_bias_assessed": false,
+        "matched_concepts": {
+          "falsifiability": [
+            "hypothesis",
+            "condition",
+            "prediction",
+            "falsification",
+            "empirical_test",
+            "measurement"
+          ],
+          "methodology": [
+            "design",
+            "baseline"
+          ]
+        },
+        "negated_concepts": {
+          "falsifiability": [
+            "hypothesis",
+            "falsification",
+            "empirical_test",
+            "measurement"
+          ],
+          "methodology": [
+            "design"
+          ]
+        },
+        "limitations": [
+          "Scores e status são faixas de uma heurística lexical; não medem qualidade científica nem validade clínica.",
+          "Negação local, aliases e gatilhos não interpretam todo o contexto, citações, desenhos de estudo ou evidências.",
+          "A ausência de gatilhos não demonstra ausência de falácias; a presença de termos não demonstra execução dos métodos.",
+          "Esta triagem não realiza PROBAST+AI e não substitui avaliação estruturada de risco de viés e revisão humana."
+        ],
+        "authority": {
+          "scope": "lexical_triage_only",
+          "scientific_certification": false,
+          "publication_allowed": false,
+          "confidence_promotion_allowed": false,
+          "can_request_review": true,
+          "policy_changes_allowed": false
+        },
+        "triage": {
+          "version": "R990",
+          "status": "screened_no_trigger",
+          "findings": [],
+          "findings_total": 0,
+          "asserted_trigger_count": 0,
+          "truncated": false,
+          "input_sha256": "75be89a51b66187f868a9fe405b15305a82a6b7c3b303d051210c013e8d3bd8e",
+          "normalized_sha256": "865ba4d6d434c2b066146419326b9ae203090a592dd0fdaea8b8d4c54e82a1cd",
+          "quote_detection": "single_line_double_quotes_heuristic",
+          "human_review_required": true
+        }
+      },
+      "diagnostic_summary": {
+        "noological_coverage_pct": 50,
+        "teleological_gaps": 0
+      },
+      "status": "requires_refinement",
+      "recommendations": [
+        "Descreva os métodos e suas limitações conforme o desenho do estudo; controle e amostragem dependem desse desenho.",
+        "Confirme a execução e a adequação dos métodos por revisão humana; a cobertura lexical não atesta rigor."
+      ],
+      "triage": {
+        "version": "R990",
+        "status": "screened_no_trigger",
+        "findings": [],
+        "findings_total": 0,
+        "asserted_trigger_count": 0,
+        "truncated": false,
+        "input_sha256": "75be89a51b66187f868a9fe405b15305a82a6b7c3b303d051210c013e8d3bd8e",
+        "normalized_sha256": "865ba4d6d434c2b066146419326b9ae203090a592dd0fdaea8b8d4c54e82a1cd",
+        "quote_detection": "single_line_double_quotes_heuristic",
+        "human_review_required": true
+      }
+    }
+  },
+  "normalization_note": "O triage de super_rigor_audit.result foi espelhado de result.scientific_rigor.triage para compatibilidade com o contrato legado dos recibos; a saída original permanece em scientific_rigor."
+}
