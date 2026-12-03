@@ -1,5 +1,8 @@
 # Memória declarativa do usuário
 
+> **Estado documental:** 03/12/2026, base `16a046ca`. Retrato do checkout em
+> [ESTADO_ATUAL_CORE_R1430.md](ESTADO_ATUAL_CORE_R1430.md).
+
 Especificação: `specs/SPEC-935-R1424-memoria-usuario-importacao-claude.md`.
 
 Guarda o que o operador declarou sobre si, seus projetos e as pessoas com quem

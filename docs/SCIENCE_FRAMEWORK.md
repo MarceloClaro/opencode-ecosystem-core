@@ -1,5 +1,9 @@
 # Core Science Framework — base persistente R1430
 
+> **Estado documental:** 03/12/2026, base `16a046ca`. O retrato do checkout e
+> os limites por frente estão em
+> [ESTADO_ATUAL_CORE_R1430.md](ESTADO_ATUAL_CORE_R1430.md).
+
 ## Escopo honesto
 
 O pacote `marceloclaro.science` é uma **base de engenharia local** para

@@ -1,5 +1,9 @@
 # Estado atual do Core — R1045 (03/11/2026)
 
+> **Documento histórico.** O estado corrente está em
+> [ESTADO_ATUAL_CORE_R1430.md](ESTADO_ATUAL_CORE_R1430.md). Este retrato
+> descreve a revisão R1045 e não deve ser lido como o checkout atual.
+
 Retrato local, não certificação. Contagens derivam de `opencode.json` e do
 diagnóstico; testes verdes não provam qualidade editorial, científica ou
 disponibilidade de provedores.

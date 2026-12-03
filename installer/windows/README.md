@@ -176,7 +176,7 @@ contagens estruturais locais, não resultados de cobertura, testes ou validaçã
 externa.
 
 <!-- core-state:start -->
-**337 agentes** · **32 MCPs** · **39 comandos** · **22 checks**
+**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](../../opencode.json) e do [diagnóstico estrutural](../../marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -210,7 +210,7 @@ O wrapper tenta criar atalhos do Windows para OpenCode, Antigravity, Claude Code
 ## Conexões e documentação atual
 
 A orientação operacional está no [índice documental](../../docs/README.md),
-no [estado R916](../../docs/ESTADO_ATUAL_CORE_R916.md) e no
+no [estado R1430](../../docs/ESTADO_ATUAL_CORE_R1430.md) e no
 [guia de autenticação](../../docs/AUTENTICACAO_CHATGPT_NOTEBOOKLM.md).
 O pacote NotebookLM opcional está fixado em 0.15.6. Plugins locais possuem
 instalador próprio e não transferem credenciais ou conversas web. Linux/WSL é

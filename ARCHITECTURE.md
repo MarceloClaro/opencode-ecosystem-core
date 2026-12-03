@@ -1,7 +1,9 @@
 # Arquitetura do OpenCode Ecosystem Core
 
 Este documento descreve a organização técnica observável no checkout. Não é um
-relatório de desempenho, cobertura ou validação externa. Para ressalvas sobre
+relatório de desempenho, cobertura ou validação externa. Para o retrato corrente
+com contagens, diagnóstico e limites por frente, consulte
+[Estado atual R1430](docs/ESTADO_ATUAL_CORE_R1430.md). Para ressalvas sobre
 alegações históricas, consulte [CORRIGENDUM.md](CORRIGENDUM.md).
 
 > Hashes, testes e diagnósticos são controles internos de artefatos e
@@ -20,7 +22,7 @@ python3 -c "import json; c=json.load(open('opencode.json', encoding='utf-8')); p
 ```
 
 <!-- core-state:start -->
-**337 agentes** · **32 MCPs** · **39 comandos** · **22 checks**
+**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -143,9 +145,29 @@ flowchart TB
 | Orquestração | Coordenação de tarefas e roteamento. | `marceloclaro/orchestrator.py` |
 | SDD/TDD | Registro de specs, critérios e evidência por teste. | `sdd/spec_engine.py`, `specs/`, `tests/` |
 | Memória | Eventos, tarefas e reflexões compartilhadas. | `mci/` |
+| Memória declarativa | Preferências e declarações do operador, `UNVERIFIED`. | `integrations/user_memory.py`, `marceloclaro/memory_cli.py` |
+| Ciência local | GeoTIFF, FITS, SBDB e proveniência com hash. | `marceloclaro/science/`, `marceloclaro/geospatial_processing.py` |
+| Voz | Ponte WSL2, plugin de TUI, narração e briefing. | `integrations/opencode_voice_bridge.py`, `integrations/opencode_voice_tui/` |
 | Integrações | Servidores MCP e definição de agentes. | `opencode.json`, `integrations/` |
 | Apresentação | Geração de deck a partir de pasta de produção. | `illustrations/mira_deck.py` |
 | Integridade | Cálculo local de raiz de arquivos selecionados. | `benchmarks/merkle_integrity_guard.py` |
+
+### Camadas recentes R1275–R1430
+
+| Componente | Papel observável | Fronteira |
+|---|---|---|
+| `marceloclaro.science` | GeoTIFF, FITS, WCS, SBDB e corpo orbital com manifesto de procedência e hash | engenharia local; dependências científicas opcionais; sem PDS4, SPICE ou validação externa |
+| `marceloclaro.geospatial_processing` | Capacidade geoespacial persistente, mapas topográficos e NDVI de Crateús | mapas são renderizações esquemáticas; não são produto cartográfico validado |
+| `integrations.opencode_voice_bridge` e `opencode_voice_tui/` | Ponte WSL2, TUI Piper, narração e briefing didático | áudio não é aprovação de naturalidade, tradução ou direitos de voz |
+| `integrations.user_memory` e `marceloclaro.memory_cli` | Memória declarativa do operador, importação e consulta | entradas `UNVERIFIED`; diretório `0700` e arquivo `0600` fora do Git |
+| `integrations.rea_video_*` | Adaptador `status`, `doctor`, `summary` e `decompose` | instalação do upstream, modelos e pesos não é automática |
+| `integrations.tunnel_tool_policy`, `mediamtx_adapter`, `yoosee_invite_client` | Política de ferramentas, RTSP e convite com cofre local | R1275 (catálogo/grants do túnel) segue proposto; rede depende do operador |
+| `integrations.cost_governance`, `dubbing_*` | Orçamento, dublagem local, ASR e QC | custo/recibo técnico não comprovam qualidade ou aceite |
+
+Essas camadas são integrações observáveis no checkout, não uma promoção do
+Core a certificador científico, estúdio aprovado ou serviço de produção. O
+detalhamento e os status por spec estão em
+[Estado atual R1430](docs/ESTADO_ATUAL_CORE_R1430.md).
 
 ### Pipeline audiovisual R1055
 
@@ -166,34 +188,29 @@ As entradas abaixo são derivadas das chaves `mcp` de `opencode.json`:
 2. `artigo-academico-mcp`;
 3. `arxiv-mcp`;
 4. `caed-spaece-data`;
-5. `chroma`;
-6. `colab-mcp`;
-7. `colibri-mcp`;
-8. `context7`;
-9. `desktop-operator`;
-10. `ecosystem-network`;
-11. `educacao-legislacao`;
-12. `fetch`;
-13. `filesystem`;
-14. `latexmk-mcp`;
-15. `litert-lm`;
-16. `mcp-memory`;
-17. `mcp-time`;
-18. `metacognitive-interconnect`;
-19. `oa-resolver`;
-20. `playwright`;
-21. `polymath-labs-mcp`;
-22. `pypi-search`;
-23. `qdrant`;
-24. `rea`;
-25. `remotion-audit`;
-26. `scanners-mcp`;
-27. `scientific-data`;
-28. `sequential-thinking`;
-29. `servers`;
-30. `storage-operator`;
-31. `tiangong-hdr`;
-32. `web-deploy-mcp`;
+5. `colab-mcp`;
+6. `colibri-mcp`;
+7. `desktop-operator`;
+8. `dubbing-local`;
+9. `ecosystem-network`;
+10. `educacao-legislacao`;
+11. `fetch`;
+12. `filesystem`;
+13. `latexmk-mcp`;
+14. `litert-lm`;
+15. `metacognitive-interconnect`;
+16. `oa-resolver`;
+17. `polymath-labs-mcp`;
+18. `pypi-search`;
+19. `rea`;
+20. `remotion-audit`;
+21. `scanners-mcp`;
+22. `scientific-data`;
+23. `sequential-thinking`;
+24. `servers`;
+25. `storage-operator`;
+26. `tiangong-hdr`;
+27. `web-deploy-mcp`;
 <!-- core-mcp:end -->
 
 O MCP `ecosystem-network` conecta o `MarceloClaroOrchestrator`, o roteamento

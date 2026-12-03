@@ -10,7 +10,7 @@ Este arquivo é lido automaticamente pelo Claude Code sempre que ele opera neste
 Um ecossistema de orquestração multiagente (`marceloclaro/orchestrator.py::MarceloClaroOrchestrator`) que integra: MCI (MetaBus/Blackboard/Reflexion — memória metacognitiva compartilhada), Trust Engine, Token Economy, um pipeline científico agentivo (EvoSci → Deep Research → Peer Review → Revision → Paper Composer), SDD/TDD, Loop Engineering, LLM Reduction Layer, DataKnowledgeHub e o catálogo de agentes especializados.
 
 <!-- core-state:start -->
-**337 agentes** · **32 MCPs** · **39 comandos** · **22 checks**
+**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -52,8 +52,9 @@ externo efetivo. Não delegue diretamente para contornar o lifecycle. Perfis
 ocupados e definições históricas exigem preservar o contrato existente.
 
 Use [o índice documental](docs/README.md), [o atlas R916](docs/architecture_map.html)
-e [o estado corrente](docs/ESTADO_ATUAL_CORE_R916.md). Não restaurar R914 ou
-componentes removidos apenas porque aparecem no último commit ou em recibos.
+e [o estado corrente R1430](docs/ESTADO_ATUAL_CORE_R1430.md). O retrato R916
+permanece histórico. Não restaurar R914 ou componentes removidos apenas porque
+aparecem no último commit ou em recibos.
 O atlas diferencia fontes locais modificadas da base Git. Para diagramas,
 edite o catálogo/fontes e regenere; não editar manualmente blocos derivados.
 

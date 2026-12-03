@@ -1,6 +1,6 @@
 # Instalação local — OpenCode Ecosystem Core
 
-**Instalação segura, procedência verificável e nenhum `curl | bash` silencioso.**
+**Instalação segura, procedência verificável e nenhuma execução silenciosa de script baixado da rede.**
 
 [🏠 README principal](../README.md) ·
 [🚀 Comece em 5 minutos](../README.md#comece-em-5-minutos) ·
@@ -18,7 +18,7 @@
 | Windows | [guia Windows](windows/README.md) | caminho dedicado |
 
 O padrão é **fail-closed**: `--apply` exige `--yes`; `sudo`, `apt` e scripts
-oficiais `curl | bash` são apenas impressos para revisão do operador.
+oficiais que encaminham download para o shell são apenas impressos para revisão do operador.
 
 Este guia deliberadamente não oferece comandos que encaminhem conteúdo de rede diretamente para um interpretador. Obtenha o material por canal confiável, revise-o e execute apenas arquivos locais de uma revisão identificada.
 
@@ -36,7 +36,7 @@ Para um inventário e instalação de bibliotecas/CLIs sem editar comandos:
 ```
 
 O padrão não altera nada; `--apply` exige `--yes` e só executa npm/pip/uv/venv.
-`sudo`, `apt` e scripts oficiais `curl | bash` são impressos para revisão.
+`sudo`, `apt` e scripts oficiais que encaminham download para o shell são impressos para revisão.
 Detalhes e limites: [ONECLICK.md](ONECLICK.md). O fluxo fail-closed com hashes
 abaixo continua sendo o caminho para instalação verificada por procedência.
 
@@ -114,7 +114,7 @@ Esses números devem ser reavaliados no checkout instalado e não representam
 resultado de testes, cobertura ou validação externa.
 
 <!-- core-state:start -->
-**337 agentes** · **32 MCPs** · **39 comandos** · **22 checks**
+**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](../opencode.json) e do [diagnóstico estrutural](../marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -220,7 +220,7 @@ leia seus avisos de confirmação antes de aceitar uma operação destrutiva.
 ## Conexões e documentação atual
 
 A orientação operacional está no [índice documental](../docs/README.md),
-no [estado R916](../docs/ESTADO_ATUAL_CORE_R916.md) e no
+no [estado R1430](../docs/ESTADO_ATUAL_CORE_R1430.md) e no
 [guia de autenticação](../docs/AUTENTICACAO_CHATGPT_NOTEBOOKLM.md).
 O pacote NotebookLM opcional está fixado em 0.15.6. Plugins locais possuem
 instalador próprio e não transferem credenciais ou conversas web. Linux/WSL é

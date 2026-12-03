@@ -1,5 +1,9 @@
 # Arquitetura completa do Core — R916
 
+> **Documento histórico.** O estado corrente e as camadas R1275–R1430 estão em
+> [ESTADO_ATUAL_CORE_R1430.md](ESTADO_ATUAL_CORE_R1430.md) e no
+> [ARCHITECTURE.md](../ARCHITECTURE.md). Este atlas não descreve o checkout atual.
+
 > **Apresentação R1056:** [todos os fluxos em GIF/PNG/SVG](architecture/ANIMATED.md).
 > A animação complementa este retrato histórico; não recalcula seus módulos,
 > fontes ou hashes. [Manifesto](architecture/animated/manifest.json).

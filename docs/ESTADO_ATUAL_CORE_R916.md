@@ -1,5 +1,9 @@
 # Estado atual do Core — R916
 
+> **Documento histórico.** O estado corrente está em
+> [ESTADO_ATUAL_CORE_R1430.md](ESTADO_ATUAL_CORE_R1430.md). Este retrato
+> descreve a revisão R916 e não deve ser lido como o checkout atual.
+
 Leitura local em 18/10/2026. Este documento descreve o checkout amostrado,
 incluindo alterações ainda não commitadas. Não substitui validação de produção,
 parecer científico externo ou autorização para operações concretas.

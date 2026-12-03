@@ -1,5 +1,8 @@
 # rea-video no Core — R1326
 
+> **Estado documental:** 03/12/2026, base `16a046ca`. Retrato do checkout em
+> [ESTADO_ATUAL_CORE_R1430.md](ESTADO_ATUAL_CORE_R1430.md).
+
 O adaptador R1116 foi ligado ao primário MarceloClaro, à CLI e ao gateway MCP.
 Não se confunde com o REA de binários/JavaScript (`marceloclaro rea`).
 

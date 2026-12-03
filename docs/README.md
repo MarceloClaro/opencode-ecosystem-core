@@ -11,6 +11,7 @@ documentação por **trilha**, **domínio** e **nível de evidência**, para que
 não precise adivinhar onde está a verdade, a especificação ou o limite.
 
 [🏠 README principal](../README.md) ·
+[📍 Estado atual R1430](ESTADO_ATUAL_CORE_R1430.md) ·
 [📘 Manual](../MANUAL.md) ·
 [🏗️ Arquitetura](../ARCHITECTURE.md) ·
 [🎞️ Atlas animado](architecture/ANIMATED.md) ·
@@ -40,8 +41,9 @@ não precise adivinhar onde está a verdade, a especificação ou o limite.
 | 1 | [README principal](../README.md) | visão, capacidades, limites e quickstart |
 | 2 | [MANUAL.md](../MANUAL.md) | comandos, exemplos e estados |
 | 3 | [ARCHITECTURE.md](../ARCHITECTURE.md) | componentes, fluxos e fronteiras |
-| 4 | [PROGRESS.md](../PROGRESS.md) | ciclos, checkpoints e estado corrente |
-| 5 | [CORRIGENDUM.md](../CORRIGENDUM.md) | alegações históricas corrigidas |
+| 4 | [Estado atual R1430](ESTADO_ATUAL_CORE_R1430.md) | superfície, diagnóstico, status e limites do checkout |
+| 5 | [PROGRESS.md](../PROGRESS.md) | ciclos, checkpoints e estado corrente |
+| 6 | [CORRIGENDUM.md](../CORRIGENDUM.md) | alegações históricas corrigidas |
 
 ## Pesquisa científica R1051–R1054
 
@@ -53,6 +55,24 @@ não precise adivinhar onde está a verdade, a especificação ou o limite.
 | R1054 | [Pipeline R1054](SCIENTIFIC_RESEARCH_PIPELINE_R1054.md) | extração assistida, PLOS ONE, gate de publicação, BCG |
 | — | [Relatório R1054](../reports/r1054/README.md) | benchmark BCG, limites e evidências |
 | — | [Spec R1054](../specs/SPEC-1054-automacao-assistida-validacao-real.md) | contrato, critérios e RED/GREEN |
+
+## Estado atual e frentes recentes R1275–R1430
+
+Retrato documental de **03/12/2026** (base `16a046ca`): 341 agentes, 27 MCPs,
+40 comandos e 22 checks; `doctor` com 17 pass, 5 warn e 0 fail. O documento
+[Estado atual R1430](ESTADO_ATUAL_CORE_R1430.md) registra a superfície, os
+avisos e o limite de cada frente.
+
+| Frente | Documento | Estado |
+|---|---|---|
+| Ciência local, geoespacial e planetária | [Framework científico](SCIENCE_FRAMEWORK.md), [spec R1430](../specs/SPEC-935-R1430-science-framework-maturity.md) | engenharia local; sem PDS4, efeméride ou validação externa |
+| NDVI, DEM e mapas de Crateús | [Spec R1342](../specs/SPEC-935-R1342-ndvi-crateus-recuperacao-seca.md), [R1344](../specs/SPEC-935-R1344-mapas-ndvi-cartograficos.md), [R1336](../specs/SPEC-935-R1336-topographic-map-dem-pipeline.md) | dados e mapas implementados; artigo R1345–R1364 especificado |
+| Voz, TUI e briefing didático | [Spec R1371](../specs/SPEC-935-R1371-voz-opencode-wsl.md), [R1379](../specs/SPEC-935-R1379-opencode-voice-tui-v2.md), [R1410](../specs/SPEC-935-R1410-voice-didactic-task-briefing.md) | implementado; R1377 em progresso |
+| Memória declarativa | [Memória do usuário](MEMORIA_USUARIO.md), [spec R1424](../specs/SPEC-935-R1424-memoria-usuario-importacao-claude.md) | implementado; entradas `UNVERIFIED` |
+| Dublagem PT-BR | [Pipeline R1041–R1045](DUBBING_PIPELINE_R1041_R1045.md), [spec R1370](../specs/SPEC-935-R1370-traducao-dublagem-ptbr.md) | implementado com revisão humana pendente |
+| rea-video | [rea-video no Core](REA_VIDEO.md), [spec R1326](../specs/SPEC-935-R1326-rea-video-core.md) | contrato no Core; instalação externa pendente |
+| Câmeras e túnel | [Spec R1329](../specs/SPEC-935-R1329-mediamtx-rtsp-adapter.md), [R1331](../specs/SPEC-935-R1331-yoosee-invite-client.md), [R1333](../specs/SPEC-935-R1333-camera-kit-cli.md) | adaptadores verdes; R1275 proposto |
+| Skill de artigo de alto impacto | [Spec R1425](../specs/SPEC-935-R1425-skill-artigo-alto-impacto.md), [skill](../.opencode/skills/artigo-cientifico-alto-impacto/SKILL.md) | implementado; não promete Qualis ou aceite |
 
 ## MCP, autonomia e métricas R1088–R1109
 
@@ -80,6 +100,8 @@ não precise adivinhar onde está a verdade, a especificação ou o limite.
 | Criar/registrar agentes | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) |
 | Workflows retomáveis | [Workflows](WORKFLOWS_R644.md) |
 | Memória e metacognição | [Ciclo metacognitivo](../README.md#ciclo-metacognitivo-integrado), [MCI](../mci/) |
+| Memória declarativa do usuário | [Memória do usuário](MEMORIA_USUARIO.md), [spec R1424](../specs/SPEC-935-R1424-memoria-usuario-importacao-claude.md) |
+| Voz e TUI do OpenCode | [Spec R1371](../specs/SPEC-935-R1371-voz-opencode-wsl.md), [R1379](../specs/SPEC-935-R1379-opencode-voice-tui-v2.md), [R1410](../specs/SPEC-935-R1410-voice-didactic-task-briefing.md) |
 | Governança de custo de tokens | [Custo de tokens](GOVERNANCA_DE_CUSTO_DE_TOKENS.md), [Modelos e tokens](MODELOS_E_CUSTO_DE_TOKENS.md) |
 | Federação e prontidão | [Prontidão R868](PRONTIDAO_LOCAL_CORE_R868.md), [Federação](../federation/activation.md) |
 
@@ -93,6 +115,8 @@ não precise adivinhar onde está a verdade, a especificação ou o limite.
 | 9 adaptações originais | [Skill](../.opencode/skills/kdense-adaptacoes-originais/SKILL.md) |
 | Laboratório isolado | [research_lab](../research_lab/README.md) |
 | Integrações científicas | [R667–R671](INTEGRACOES_CIENTIFICAS_R667_R671.md) |
+| Framework científico local R1430 | [SCIENCE_FRAMEWORK](SCIENCE_FRAMEWORK.md), [spec](../specs/SPEC-935-R1430-science-framework-maturity.md) |
+| Geoespaço, DEM e NDVI | [R1336](../specs/SPEC-935-R1336-topographic-map-dem-pipeline.md), [R1342](../specs/SPEC-935-R1342-ndvi-crateus-recuperacao-seca.md), [R1344](../specs/SPEC-935-R1344-mapas-ndvi-cartograficos.md) |
 | Biblioteca e busca | [Biblioteca R657](BIBLIOTECA_AI_R657.md) |
 | Publicação e proveniência | [Fluxo 12](architecture/flows/12-ciencia-publicacao.svg), [CORRIGENDUM](../CORRIGENDUM.md) |
 | Autonomia mensurável e calibração | [R1103–R1107](research/iit-autonomia-r1103/README.md), [R1104](../specs/SPEC-935-R1104-iit-metrics-p0.md) |
@@ -104,6 +128,8 @@ não precise adivinhar onde está a verdade, a especificação ou o limite.
 | Editor universal | [R1042](EDITOR_VIDEO_UNIVERSAL_R1042.md) |
 | Multifaixa, transições e cor | [R1046](../reports/r1046/QUANTUM-REAL-EVIDENCE.md) |
 | Pipeline de dublagem | [R1041–R1045](DUBBING_PIPELINE_R1041_R1045.md) |
+| Dublagem PT-BR governada R1370 | [Spec](../specs/SPEC-935-R1370-traducao-dublagem-ptbr.md), [skill](../.opencode/skills/dubbing-video-ptbr/SKILL.md) |
+| Voz, TUI e briefing didático R1371–R1429 | [Spec R1371](../specs/SPEC-935-R1371-voz-opencode-wsl.md), [R1379](../specs/SPEC-935-R1379-opencode-voice-tui-v2.md), [R1410](../specs/SPEC-935-R1410-voice-didactic-task-briefing.md) |
 | Evidência R1047 | [Quantum dub](../reports/r1047/QUANTUM-DUB-EVIDENCE.md) |
 | Slide/palco com cartão | [R1050](../reports/r1050/CARD-STAGE.md) |
 | Qubit 16:9 e vertical nativo | [Piloto R1055](../pilots/r1055-qubit/README.md), [QC e hashes](../reports/r1055/README.md) |
@@ -122,6 +148,8 @@ não precise adivinhar onde está a verdade, a especificação ou o limite.
 | Necessidade | Documento |
 |---|---|
 | REA | [REA](REA.md), [Assistente local](ASSISTENTE_REA_LOCAL.md) |
+| rea-video (análise de vídeo) | [rea-video no Core](REA_VIDEO.md), [spec R1326](../specs/SPEC-935-R1326-rea-video-core.md) |
+| Câmeras RTSP e túnel | [R1329](../specs/SPEC-935-R1329-mediamtx-rtsp-adapter.md), [R1331](../specs/SPEC-935-R1331-yoosee-invite-client.md), [R1333](../specs/SPEC-935-R1333-camera-kit-cli.md) |
 | Navegador controlado | [Navegador](NAVEGADOR_REAL.md) |
 | Memória no terminal | [README § Memória](../README.md#memória-no-terminal-e-painel) |
 | Atlas e fluxogramas | [Atlas](architecture_map.html), [Mermaid integral — raw 2,4 MB](https://raw.githubusercontent.com/MarceloClaro/opencode-ecosystem-core/main/docs/architecture/dependencies.mmd) |
@@ -189,7 +217,7 @@ flowchart TB
     O --> R["Research Lab R1051-R1054"]
     O --> V["Vídeo / câmera / mapa R1055"]
     O --> E["REA"]
-    B --> A["333 agent profiles"]
+    B --> A["341 agent profiles"]
     M --> G["Trust / Evolution / Evidence"]
     S --> Gate["Evidence Gate"]
     R --> Gate
@@ -223,9 +251,11 @@ A R1056 anima os diagramas publicados; não transforma o inventário R916 em
 uma auditoria atual do runtime. A síntese por camadas não substitui o grafo
 integral. As prévias da galeria são estáticas para evitar movimento compulsório.
 
-Os atlas R433–R438, R879, R900 e R911 permanecem como retratos históricos. O
-livro tem processo editorial e atlas próprios; atualizar estes mapas não
-recompila nem revalida automaticamente o livro ou seus teoremas.
+Os atlas R433–R438, R879, R900 e R911 permanecem como retratos históricos. Os
+estados R916 e R1045 também são históricos; o retrato corrente é o
+[Estado atual R1430](ESTADO_ATUAL_CORE_R1430.md). O livro tem processo editorial
+e atlas próprios; atualizar estes mapas não recompila nem revalida
+automaticamente o livro ou seus teoremas.
 
 ---
 

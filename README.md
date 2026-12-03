@@ -12,8 +12,8 @@
 [![Tests](https://img.shields.io/badge/tests-local%20suite-3b82f6?style=for-the-badge&logo=pytest)](tests/)
 <!-- core-badges:start -->
 [![Checks](https://img.shields.io/badge/checks-22%20estruturais-64748b?style=for-the-badge)](marceloclaro/doctor.py)
-[![MCP](https://img.shields.io/badge/MCP-32%20servers-8b5cf6?style=for-the-badge)](opencode.json)
-[![Agents](https://img.shields.io/badge/agents-337-7c3aed?style=for-the-badge)](agents/catalog)
+[![MCP](https://img.shields.io/badge/MCP-27%20servers-8b5cf6?style=for-the-badge)](opencode.json)
+[![Agents](https://img.shields.io/badge/agents-341-7c3aed?style=for-the-badge)](agents/catalog)
 <!-- core-badges:end -->
 [![Evidence](https://img.shields.io/badge/evidence--first-f59e0b?style=for-the-badge)](reports/r1054/README.md)
 
@@ -33,7 +33,7 @@
 </div>
 
 <!-- core-state:start -->
-**337 agentes** · **32 MCPs** · **39 comandos** · **22 checks**
+**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -74,6 +74,10 @@ fonte, qual hash e qual limite?”**.
   e recibos por hash.
 - **Vídeo e dublagem** — editor multifaixa, FFmpeg, Remotion, XTTS/Edge TTS,
   ASR, legendas, câmera por frames, mapa narrativo e QC técnico (piloto R1055).
+- **Ciência local e geoespaço** — GeoTIFF, FITS, SBDB, DEM/NDVI e proveniência
+  com hash; engenharia local, sem certificação científica externa.
+- **Voz e memória** — ponte de voz WSL2, TUI Piper, briefing/dossiê didático e
+  memória declarativa marcada como `UNVERIFIED`.
 - **MCP e ferramentas locais** — servidores configurados, federação, probes e
   smoke tests delimitados.
 - **Book Studio e Molambudos** — fontes, testes, capas selecionadas e provas
@@ -171,6 +175,8 @@ registrada, não escondida. Evidência:
 | Pesquisa científica | ✅ R1051–R1054 | busca, texto integral, triagem humana, integridade, meta-análise, manuscrito, submissão | extração/RoB/GRADE assistivos; revisão humana obrigatória |
 | SDD/TDD | ✅ | SpecRegistry, SpecVerifier, TDDRunner, RED/GREEN | critério textual ≠ verdade científica |
 | REA | 🟡 com limites | inspeção local, camadas de provedores, recibos | formato, engine, licença e isolamento precisam ser conferidos |
+| Ciência local e geoespacial | 🟡 R1335–R1430 | `marceloclaro.science`, GeoTIFF/FITS/SBDB, DEM, NDVI e mapas de Crateús | engenharia local; sem PDS4, efeméride, validação externa ou revisão por pares |
+| Voz e memória | 🟡 R1371–R1429 | ponte de voz WSL2, TUI Piper, briefing/dossiê, modo aula e memória declarativa | áudio não é aprovação; memória é `UNVERIFIED`; TUI R1377 em progresso |
 | Vídeo e dublagem | ✅ R1046–R1055 | multifaixa, TTS, ASR, legendas, mapa e câmera; piloto 16:9/9:16 nativo | render/QC técnico ≠ aprovação estética, naturalidade ou rigor científico |
 | MCP | 🟡 servidores configurados (inventário acima) | federação, probes, smoke, recibos | configuração ≠ disponibilidade no momento de uso |
 | Governança | ✅ | gate metacognitivo, TrustEngine, slashing, EvolutionRegistry | `externally_supported` não é verdade absoluta |
@@ -178,6 +184,25 @@ registrada, não escondida. Evidência:
 | Book Studio | 🟡 R1078–R1082 | KDP, tokens, licença, auditoria EPUB, capas e 6 pranchas de prova | arte final, 2× 300 DPI, CMYK/PDF-X e prova física pendentes |
 
 **Legenda:** ✅ implementado e testado; 🟡 implementado com limites; 🧪 experimental; 📋 apenas especificado.
+
+## Estado atual R1275–R1430
+
+Retrato documental do checkout de **03/12/2026** (base `16a046ca`): **341
+agentes**, **27 MCPs**, **40 comandos** e **22 checks**; `doctor` com 17 pass,
+5 warn e 0 fail. Contagens e checks são inventário de configuração, não
+disponibilidade. O detalhamento com status por spec e limites está em
+[docs/ESTADO_ATUAL_CORE_R1430.md](docs/ESTADO_ATUAL_CORE_R1430.md).
+
+| Frente | Entregas observáveis | Limite |
+|---|---|---|
+| Ciência local e geoespacial | `marceloclaro.science` (GeoTIFF/FITS/SBDB), mapa topográfico R1336, série NDVI e mapas de Crateús R1342/R1344 | engenharia local; sem PDS4, efeméride, validação científica externa ou revisão por pares |
+| Voz, dublagem e memória | ponte de voz WSL2 R1371/R1374, TUI Piper R1379, briefing/dossiê e modo aula R1410–R1429, memória declarativa R1424 | áudio não é aprovação; memória é `UNVERIFIED`; TUI R1377 em progresso |
+| REA, vídeo e câmeras | REA endurecido R1426, contrato do `rea-video` R1326, MediaMTX/convite/kit R1329–R1333 | instalação externa e rede dependem do operador; R1275 (túnel) segue proposto |
+| Skills e agentes | skill de artigo de alto impacto R1425; agentes geospatial e artigo geográfico | skill é instrução; registro de agente não é execução |
+
+**Não confundir:** R1282–R1324 (workbooks RNA/TEA e artigo v16), R1345–R1364
+(artigo de Crateús) e R1404–R1417 (piloto de três domínios) contêm etapas
+`specified`/`draft`; elas não são apresentadas aqui como concluídas.
 
 ## MCP, autonomia e métricas (R1088–R1109)
 
@@ -413,7 +438,12 @@ não é aceite editorial.
 | [MANUAL.md](MANUAL.md) | comandos, exemplos e estados |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | arquitetura técnica e fluxos |
 | [docs/README.md](docs/README.md) | índice documental por trilha |
+| [Estado atual R1430](docs/ESTADO_ATUAL_CORE_R1430.md) | superfície, diagnóstico, status e limites do checkout atual |
 | [Pipeline R1054](docs/SCIENTIFIC_RESEARCH_PIPELINE_R1054.md) | pesquisador científico ponta a ponta |
+| [Framework científico](docs/SCIENCE_FRAMEWORK.md) | GeoTIFF/FITS/SBDB, procedência e limites |
+| [Memória do usuário](docs/MEMORIA_USUARIO.md) | memória declarativa, importação e privacidade |
+| [rea-video](docs/REA_VIDEO.md) | status, sumário e decomposição com dry-run |
+| [Dublagem PT-BR](docs/DUBBING_PIPELINE_R1041_R1045.md) | dublagem local, ASR, TTS e QC |
 | [Spec R1054](specs/SPEC-1054-automacao-assistida-validacao-real.md) | contrato e critérios de aceitação |
 | [Relatório R1054](reports/r1054/README.md) | benchmark BCG e limites |
 | [Piloto R1055](pilots/r1055-qubit/README.md) | vídeo de qubit, fontes, código e limites |
@@ -449,6 +479,9 @@ não é aceite editorial.
 | R1103–R1107 | 🧪 pesquisa e harness | dossiê IIT/autonomia, correções P0, tarefas reservadas e adaptadores; sem execução real de modelo |
 | R1108 | ✅ reconciliação | configuração, federação e skill Tiangong publicadas; documentação sincronizada |
 | R1109 | ✅ automação git | checkpoint, hook e timer; push real validado em 2026-11-12 |
+| R1275–R1333 | 🟡 | túnel MCP (R1275 ainda proposto), câmeras MediaMTX/convite/kit e contrato do `rea-video` |
+| R1334–R1364 | 🟡/📋 | geoespaço, DEM, NDVI e mapas; artigo de Crateús ainda especificado |
+| R1370–R1430 | ✅/🟡 | dublagem PT-BR, voz/TUI, memória, ciência local, skills e autostart; TUI R1377 em progresso |
 | Próximos ciclos | 🧭 | backend real de submissão, perfis brasileiros, UI, tabelas e validação externa assistida |
 
 O roadmap é uma direção, não uma promessa de data. Cada ciclo só é marcado
@@ -1178,8 +1211,8 @@ flowchart TB
     Orq2 --> TDDRunner2[TDDRunner]
     Orq2 --> MetaBus2[MetaBus]
     Orq2 --> Blackboard2[Blackboard]
-    Orq2 --> MCP2[32 MCPs configurados]
-    Orq2 --> Agents2[337 agentes configurados]
+    Orq2 --> MCP2[27 MCPs configurados]
+    Orq2 --> Agents2[341 agentes configurados]
     Orq2 --> Mira2[mira-presenter]
     Mira2 --> Deck2[MiraDeckPipeline]
     Deck2 --> Engine2[MiraEngine]
@@ -1361,7 +1394,7 @@ Os fluxogramas abaixo são cópias integrais das mesmas fontes usadas no
 [mapa navegável](docs/architecture_map.html). A ordem, as descrições, as fontes
 e as limitações seguem o [catálogo de fluxos](docs/architecture/flows.json).
 A edição e a origem das fontes estão declaradas no catálogo e no inventário.
-Fontes rastreadas do checkout atual; base Git `3ab19a87181d43893af733fa53f08d035f4a7ab4`. Hashes e linhas foram recalculados no R1057; a apresentação é SVG e a fonte Mermaid fica em auditoria.
+Fontes rastreadas do checkout atual; base Git `16a046cae4c5e55448a3d5711a319af0a6708f13`. Hashes e linhas foram recalculados no R1057; a apresentação é SVG e a fonte Mermaid fica em auditoria.
 Estes desenhos não representam uma nova execução de todos os componentes.
 
 ### Legenda e critérios de leitura
@@ -1518,8 +1551,8 @@ flowchart TB
 **Fontes de código:**
 
 - [marceloclaro/orchestrator.py:82](marceloclaro/orchestrator.py#L82) — `MarceloClaroOrchestrator`.
-- [integrations/ecosystem_mcp.py:364](integrations/ecosystem_mcp.py#L364) — `get_coordinator`.
-- [integrations/opencode_cli.py:551](integrations/opencode_cli.py#L551) — `build_config`.
+- [integrations/ecosystem_mcp.py:453](integrations/ecosystem_mcp.py#L453) — `get_coordinator`.
+- [integrations/opencode_cli.py:579](integrations/opencode_cli.py#L579) — `build_config`.
 
 **Limitações:**
 
@@ -1588,12 +1621,12 @@ flowchart TB
 
 **Fontes de código:**
 
-- [integrations/ecosystem_mcp.py:33](integrations/ecosystem_mcp.py#L33) — `get_library_orchestrator`.
-- [integrations/ecosystem_mcp.py:364](integrations/ecosystem_mcp.py#L364) — `get_coordinator`.
-- [marceloclaro/orchestrator.py:348](marceloclaro/orchestrator.py#L348) — `MarceloClaroOrchestrator.create_text_task_spec`.
+- [integrations/ecosystem_mcp.py:56](integrations/ecosystem_mcp.py#L56) — `get_library_orchestrator`.
+- [integrations/ecosystem_mcp.py:453](integrations/ecosystem_mcp.py#L453) — `get_coordinator`.
+- [marceloclaro/orchestrator.py:361](marceloclaro/orchestrator.py#L361) — `MarceloClaroOrchestrator.create_text_task_spec`.
 - [marceloclaro/autonomous.py:33](marceloclaro/autonomous.py#L33) — `AutonomousCoordinator`.
 - [integrations/harness_runtime.py:273](integrations/harness_runtime.py#L273) — `HarnessRuntime._run_cli`.
-- [marceloclaro/orchestrator.py:904](marceloclaro/orchestrator.py#L904) — `MarceloClaroOrchestrator.report_completion`.
+- [marceloclaro/orchestrator.py:1063](marceloclaro/orchestrator.py#L1063) — `MarceloClaroOrchestrator.report_completion`.
 
 **Limitações:**
 
@@ -1660,7 +1693,7 @@ flowchart TB
 
 - [marceloclaro/workflow.py:42](marceloclaro/workflow.py#L42) — `WorkflowCoordinator`.
 - [marceloclaro/workflow.py:84](marceloclaro/workflow.py#L84) — `WorkflowCoordinator._definition`.
-- [marceloclaro/workflow.py:237](marceloclaro/workflow.py#L237) — `WorkflowCoordinator._resume`.
+- [marceloclaro/workflow.py:283](marceloclaro/workflow.py#L283) — `WorkflowCoordinator._resume`.
 - [marceloclaro/workflow_store.py:17](marceloclaro/workflow_store.py#L17) — `WorkflowStore`.
 
 **Limitações:**
@@ -1720,7 +1753,7 @@ flowchart TB
 - [sdd/tdd_history.py:114](sdd/tdd_history.py#L114) — `TDDHistory`.
 - [sdd/tdd_history.py:569](sdd/tdd_history.py#L569) — `TDDHistory.validate_pair`.
 - [sdd/tdd_runner.py:46](sdd/tdd_runner.py#L46) — `TDDRunner`.
-- [marceloclaro/orchestrator.py:363](marceloclaro/orchestrator.py#L363) — `MarceloClaroOrchestrator.sdd_preflight`.
+- [marceloclaro/orchestrator.py:376](marceloclaro/orchestrator.py#L376) — `MarceloClaroOrchestrator.sdd_preflight`.
 
 **Limitações:**
 
@@ -1785,17 +1818,17 @@ flowchart TB
 
 **Fontes de código:**
 
-- [integrations/rea_layers.py:445](integrations/rea_layers.py#L445) — `layers_status`.
-- [integrations/rea_layers.py:422](integrations/rea_layers.py#L422) — `probe_layer`.
-- [integrations/rea_layers.py:465](integrations/rea_layers.py#L465) — `engine_environment`.
+- [integrations/rea_layers.py:793](integrations/rea_layers.py#L793) — `layers_status`.
+- [integrations/rea_layers.py:752](integrations/rea_layers.py#L752) — `probe_layer`.
+- [integrations/rea_layers.py:619](integrations/rea_layers.py#L619) — `engine_environment`.
 - [integrations/rea_bridge.py:40](integrations/rea_bridge.py#L40) — `ReaBridge`.
-- [marceloclaro/orchestrator.py:2526](marceloclaro/orchestrator.py#L2526) — `MarceloClaroOrchestrator.rea_action`.
+- [marceloclaro/orchestrator.py:2711](marceloclaro/orchestrator.py#L2711) — `MarceloClaroOrchestrator.rea_action`.
 - [marceloclaro/rea_cli.py:7](marceloclaro/rea_cli.py#L7) — `run_rea_cli`.
-- [integrations/rea_bridge.py:174](integrations/rea_bridge.py#L174) — `ReaBridge._validate`.
-- [integrations/rea_bridge.py:108](integrations/rea_bridge.py#L108) — `ReaBridge.status`.
+- [integrations/rea_bridge.py:227](integrations/rea_bridge.py#L227) — `ReaBridge._validate`.
+- [integrations/rea_bridge.py:161](integrations/rea_bridge.py#L161) — `ReaBridge.status`.
 - [integrations/rea_bridge.py:50](integrations/rea_bridge.py#L50) — `ReaBridge._child_environment`.
-- [integrations/rea_bridge.py:479](integrations/rea_bridge.py#L479) — `ReaBridge.action`.
-- [integrations/rea_layers.py:305](integrations/rea_layers.py#L305) — `layer_inspection`.
+- [integrations/rea_bridge.py:542](integrations/rea_bridge.py#L542) — `ReaBridge.action`.
+- [integrations/rea_layers.py:374](integrations/rea_layers.py#L374) — `layer_inspection`.
 
 **Limitações:**
 
@@ -2023,10 +2056,10 @@ flowchart TB
 
 **Fontes de código:**
 
-- [marceloclaro/orchestrator.py:380](marceloclaro/orchestrator.py#L380) — `MarceloClaroOrchestrator.memory_network_query`.
-- [mci/metabus.py:61](mci/metabus.py#L61) — `MetacognitiveMemory`.
+- [marceloclaro/orchestrator.py:393](marceloclaro/orchestrator.py#L393) — `MarceloClaroOrchestrator.memory_network_query`.
+- [mci/metabus.py:111](mci/metabus.py#L111) — `MetacognitiveMemory`.
 - [webapp/memory_network_visualizer.py:161](webapp/memory_network_visualizer.py#L161) — `CoreMemoryNetworkSource`.
-- [webapp/memory_network_visualizer.py:365](webapp/memory_network_visualizer.py#L365) — `MemoryNetworkVisualizer`.
+- [webapp/memory_network_visualizer.py:385](webapp/memory_network_visualizer.py#L385) — `MemoryNetworkVisualizer`.
 - [webapp/memory_network_streamlit.py:17](webapp/memory_network_streamlit.py#L17) — `render_memory_network_streamlit`.
 
 **Limitações:**
@@ -2154,7 +2187,7 @@ flowchart TB
 - [marceloclaro/doctor.py:928](marceloclaro/doctor.py#L928) — `run_doctor`.
 - [scanners/pipeline.py:96](scanners/pipeline.py#L96) — `DiagnosticPipeline`.
 - [scanners/noological_scanner.py:495](scanners/noological_scanner.py#L495) — `NoologicalScanner`.
-- [integrations/harness_federation/artifact.py:406](integrations/harness_federation/artifact.py#L406) — `HarnessArtifact`.
+- [integrations/harness_federation/artifact.py:422](integrations/harness_federation/artifact.py#L422) — `HarnessArtifact`.
 - [trust/trust_engine.py:540](trust/trust_engine.py#L540) — `TrustEngine`.
 - [economy/token_economy.py:184](economy/token_economy.py#L184) — `TokenEconomy`.
 - [evolution/cycles.py:101](evolution/cycles.py#L101) — `EvolutionRegistry`.
@@ -2228,18 +2261,18 @@ flowchart TB
 
 **Fontes de código:**
 
-- [marceloclaro/orchestrator.py:2184](marceloclaro/orchestrator.py#L2184) — `MarceloClaroOrchestrator.scientific_reproducible_run`.
-- [marceloclaro/orchestrator.py:2720](marceloclaro/orchestrator.py#L2720) — `MarceloClaroOrchestrator.scientific_discovery_pipeline`.
+- [marceloclaro/orchestrator.py:2369](marceloclaro/orchestrator.py#L2369) — `MarceloClaroOrchestrator.scientific_reproducible_run`.
+- [marceloclaro/orchestrator.py:3024](marceloclaro/orchestrator.py#L3024) — `MarceloClaroOrchestrator.scientific_discovery_pipeline`.
 - [integrations/live_scientific_runtime.py:189](integrations/live_scientific_runtime.py#L189) — `LiveScientificRuntime`.
-- [research/provenance_pipeline.py:260](research/provenance_pipeline.py#L260) — `ScientificProvenancePipeline`.
+- [research/provenance_pipeline.py:267](research/provenance_pipeline.py#L267) — `ScientificProvenancePipeline`.
 - [agentic_science_v2/paper_composer.py:496](agentic_science_v2/paper_composer.py#L496) — `OrchestratorComposer`.
 - [mci/pipeline/scientific_governance_pipeline.py:15](mci/pipeline/scientific_governance_pipeline.py#L15) — `run_scientific_governance_pipeline`.
-- [marceloclaro/orchestrator.py:2283](marceloclaro/orchestrator.py#L2283) — `MarceloClaroOrchestrator.scientific_runtime_run`.
-- [research/statistical_methods.py:84](research/statistical_methods.py#L84) — `execute_analysis`.
+- [marceloclaro/orchestrator.py:2468](marceloclaro/orchestrator.py#L2468) — `MarceloClaroOrchestrator.scientific_runtime_run`.
+- [research/statistical_methods.py:97](research/statistical_methods.py#L97) — `execute_analysis`.
 - [academic/adversarial_research/service.py:47](academic/adversarial_research/service.py#L47) — `AdversarialResearchService`.
 - [academic/adversarial_research/board.py:11](academic/adversarial_research/board.py#L11) — `review_research`.
 - [academic/adversarial_research/banca.py:7](academic/adversarial_research/banca.py#L7) — `BancaSessionStore`.
-- [marceloclaro/orchestrator.py:2248](marceloclaro/orchestrator.py#L2248) — `MarceloClaroOrchestrator.academic_rigor_action`.
+- [marceloclaro/orchestrator.py:2433](marceloclaro/orchestrator.py#L2433) — `MarceloClaroOrchestrator.academic_rigor_action`.
 
 **Limitações:**
 
@@ -2347,7 +2380,7 @@ flowchart TB
 - [integrations/component_mcp.py:11](integrations/component_mcp.py#L11) — `create_server`.
 - [integrations/component_actions.py:30](integrations/component_actions.py#L30) — `dispatch_component`.
 - [integrations/local_lean.py:11](integrations/local_lean.py#L11) — `LocalLeanVerifier`.
-- [marceloclaro/orchestrator.py:2273](marceloclaro/orchestrator.py#L2273) — `MarceloClaroOrchestrator.local_component_action`.
+- [marceloclaro/orchestrator.py:2458](marceloclaro/orchestrator.py#L2458) — `MarceloClaroOrchestrator.local_component_action`.
 
 **Limitações:**
 
@@ -2397,7 +2430,7 @@ flowchart TB
 - [integrations/gemini_notebook.py:83](integrations/gemini_notebook.py#L83) — `GeminiNotebookService`.
 - [integrations/gemini_notebook_catalog.py:79](integrations/gemini_notebook_catalog.py#L79) — `classify_mcp_operation`.
 - [integrations/gemini_notebook_session.py:50](integrations/gemini_notebook_session.py#L50) — `_configuration`.
-- [marceloclaro/orchestrator.py:2408](marceloclaro/orchestrator.py#L2408) — `MarceloClaroOrchestrator.gemini_notebook_action`.
+- [marceloclaro/orchestrator.py:2593](marceloclaro/orchestrator.py#L2593) — `MarceloClaroOrchestrator.gemini_notebook_action`.
 
 **Limitações:**
 
@@ -2443,7 +2476,7 @@ flowchart TB
 
 - [integrations/gemini_cli.py:69](integrations/gemini_cli.py#L69) — `gemini_run`.
 - [integrations/gemini_notebook.py:41](integrations/gemini_notebook.py#L41) — `validate_notebook_config`.
-- [integrations/opencode_cli.py:551](integrations/opencode_cli.py#L551) — `build_config`.
+- [integrations/opencode_cli.py:579](integrations/opencode_cli.py#L579) — `build_config`.
 
 **Limitações:**
 
@@ -2489,8 +2522,8 @@ flowchart TB
 **Fontes de código:**
 
 - [mci/metacognitive_loop.py:23](mci/metacognitive_loop.py#L23) — `MetacognitiveLoop`.
-- [marceloclaro/orchestrator.py:456](marceloclaro/orchestrator.py#L456) — `MarceloClaroOrchestrator.delegate`.
-- [marceloclaro/orchestrator.py:904](marceloclaro/orchestrator.py#L904) — `MarceloClaroOrchestrator.report_completion`.
+- [marceloclaro/orchestrator.py:482](marceloclaro/orchestrator.py#L482) — `MarceloClaroOrchestrator.delegate`.
+- [marceloclaro/orchestrator.py:1063](marceloclaro/orchestrator.py#L1063) — `MarceloClaroOrchestrator.report_completion`.
 - [mci/reflexion.py:19](mci/reflexion.py#L19) — `ReflexionEngine`.
 
 **Limitações:**
@@ -2537,7 +2570,7 @@ flowchart TB
 
 - [agents/lifecycle.py:244](agents/lifecycle.py#L244) — `AgentLifecycleService`.
 - [agents/lifecycle.py:163](agents/lifecycle.py#L163) — `validate_managed_card`.
-- [marceloclaro/orchestrator.py:241](marceloclaro/orchestrator.py#L241) — `MarceloClaroOrchestrator.agent_profile_action`.
+- [marceloclaro/orchestrator.py:254](marceloclaro/orchestrator.py#L254) — `MarceloClaroOrchestrator.agent_profile_action`.
 
 **Limitações:**
 
@@ -2583,7 +2616,7 @@ flowchart TB
 
 - [integrations/local_ci.py:139](integrations/local_ci.py#L139) — `LocalCIService`.
 - [scripts/validate_scientific_profile.py:534](scripts/validate_scientific_profile.py#L534) — `main`.
-- [marceloclaro/orchestrator.py:334](marceloclaro/orchestrator.py#L334) — `MarceloClaroOrchestrator.local_ci_action`.
+- [marceloclaro/orchestrator.py:347](marceloclaro/orchestrator.py#L347) — `MarceloClaroOrchestrator.local_ci_action`.
 
 **Limitações:**
 
@@ -2633,7 +2666,7 @@ flowchart TB
 - [integrations/model_router.py:448](integrations/model_router.py#L448) — `ModelRouter.route`.
 - [integrations/model_router.py:591](integrations/model_router.py#L591) — `ModelRouter.route_free`.
 - [integrations/free_model_catalog.py:115](integrations/free_model_catalog.py#L115) — `best_free_model`.
-- [integrations/opencode_cli.py:551](integrations/opencode_cli.py#L551) — `build_config`.
+- [integrations/opencode_cli.py:579](integrations/opencode_cli.py#L579) — `build_config`.
 
 **Limitações:**
 
@@ -2727,7 +2760,7 @@ flowchart TB
 - [integrations/opencode_agent_sdk.py:232](integrations/opencode_agent_sdk.py#L232) — `_http_json_detailed`.
 - [integrations/opencode_agent_sdk.py:300](integrations/opencode_agent_sdk.py#L300) — `_probe_ollama_context`.
 - [integrations/opencode_agent_sdk.py:487](integrations/opencode_agent_sdk.py#L487) — `_query_loop`.
-- [integrations/opencode_cli.py:551](integrations/opencode_cli.py#L551) — `build_config`.
+- [integrations/opencode_cli.py:579](integrations/opencode_cli.py#L579) — `build_config`.
 
 **Limitações:**
 

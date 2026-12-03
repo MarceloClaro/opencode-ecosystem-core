@@ -1,13 +1,13 @@
 # PROGRESS — Estado corrente e arquivo de checkpoints
 
-## Estado atual — orientação de 12/11/2026
+## Estado atual — orientação de 03/12/2026
 
 A retomada parte do checkout e da tarefa atual. O bloco abaixo deriva as
 contagens das fontes locais; o histórico R414 preservado ao final não representa
 o último estado operacional do Core.
 
 <!-- core-state:start -->
-**337 agentes** · **32 MCPs** · **39 comandos** · **22 checks**
+**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -22,6 +22,34 @@ e [o contrato de interrupção](specs/SPEC-935-R825-execution-cancellation.md)
 explicam integrações e limites específicos. Recibos datados em `outputs/` e
 `docs/evidence/` são evidências de execuções determinadas; uma suíte interrompida
 não comprova o aceite integral.
+
+## Checkpoint R1275–R1430 — ciência local, voz, memória e geoespaço
+
+- **Superfície em 03/12/2026 (base `16a046ca`):** 341 agentes, 27 MCPs,
+  40 comandos, 22 checks, 792 specs, 756 arquivos de teste e 71 skills.
+  `doctor`: **17 pass / 5 warn / 0 fail**. Avisos: CLIs externas ausentes,
+  nenhum provedor LLM, LiteRT-LM, Colibri e `runai` ausentes.
+- **Ciência local e geoespaço:** R1335 (capacidade geoespacial), R1336 (DEM
+  Terrarium), R1342 (NDVI Crateús), R1344 (mapas) e R1430 (framework
+  científico com GeoTIFF/FITS/SBDB e manifesto de procedência). É engenharia
+  local; não há PDS4, SPICE, efeméride independente ou validação externa.
+- **Voz e memória:** R1371/R1374 (ponte e Piper), R1379 (TUI V2), R1395–R1423
+  (narração, briefing, dossiê, modo aula e explicador), R1424 (memória
+  declarativa `UNVERIFIED`) e R1427–R1429 (autostart e segurança). R1377
+  permanece **em progresso**.
+- **REA, vídeo e câmeras:** R1294 (Ghidra), R1386 (Playwright), R1426
+  (endurecimento do REA), contrato R1326 do `rea-video`, R1329/R1331/R1333
+  (MediaMTX, convite e kit). R1275 (túnel) segue **proposto**.
+- **Skills e agentes:** R1425 publica a skill de artigo de alto impacto; os
+  agentes geospatial e artigo geográfico entram no catálogo. Skill é instrução,
+  não execução.
+- **Ainda especificado:** R1282–R1324 (workbooks RNA/TEA e artigo v16),
+  R1345–R1364 (artigo de Crateús), R1404–R1417 (piloto de três domínios) e
+  R1327 (Reels). Não tratar como concluído.
+- **Limite:** contagens de configuração não comprovam disponibilidade,
+  autenticação, inferência ou validação. O retrato completo, com links e
+  comandos de reprodução, está em
+  [Estado atual R1430](docs/ESTADO_ATUAL_CORE_R1430.md).
 
 ## Checkpoint R1088–R1109 — MCP, autonomia, reconciliação e automação
 

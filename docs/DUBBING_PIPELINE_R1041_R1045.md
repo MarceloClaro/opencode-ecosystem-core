@@ -1,5 +1,10 @@
 # Pipeline de dublagem, editor universal e animação — R1041–R1045
 
+> **Evolução posterior:** a dublagem PT-BR governada foi consolidada em R1370
+> (`SPEC-935-R1370-traducao-dublagem-ptbr.md`) e na skill
+> `.opencode/skills/dubbing-video-ptbr/`. O retrato corrente está em
+> [ESTADO_ATUAL_CORE_R1430.md](ESTADO_ATUAL_CORE_R1430.md).
+
 Este documento descreve a infraestrutura criada a partir do piloto P0006 do
 episódio `02XpQTA-_XE`. Ele separa **capacidade implementada**, **evidência
 coletada** e **entrega aprovada**; nenhuma das três é equivalente.

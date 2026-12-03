@@ -2,15 +2,17 @@
 
 Este manual descreve a interface disponível no checkout atual. Para arquitetura
 técnica, consulte [ARCHITECTURE.md](ARCHITECTURE.md); para procedência e
-instalação local, consulte [installer/README.md](installer/README.md).
+instalação local, consulte [installer/README.md](installer/README.md). O retrato
+corrente está em [Estado atual R1430](docs/ESTADO_ATUAL_CORE_R1430.md).
 
 > Os comandos produzem saídas operacionais locais. Elas não constituem
 > certificação externa, garantia de resultado ou aconselhamento profissional.
 
 ## Estado estrutural
 
-As contagens atuais estão no bloco gerado abaixo. A referência local R916
-foi conferida em 18/10/2026. Para repetir a conferência:
+As contagens atuais estão no bloco gerado abaixo. A referência local R1430
+foi conferida em 03/12/2026; o retrato R916 permanece histórico. Para repetir
+a conferência:
 
 ```bash
 python3 -m marceloclaro.cli doctor
@@ -22,7 +24,7 @@ Não use esta contagem como indicador de cobertura, qualidade ou validação
 externa.
 
 <!-- core-state:start -->
-**337 agentes** · **32 MCPs** · **39 comandos** · **22 checks**
+**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -353,6 +355,62 @@ Ferramentas: `tiangong_catalog`, `hdr_handler`, `rsir_handler` e `vrp_handler`.
 enquanto o backend não for observado. `vrp_handler solve` usa heurística
 clássica e declara `quantum=false` e `optimality=not_proven`. Para desativar,
 use `enabled: false` na entrada `mcp.tiangong-hdr` de `opencode.json`.
+
+## Framework científico local (R1430)
+
+O subpacote `marceloclaro.science` oferece APIs pequenas para três domínios:
+GeoTIFF geoespacial, FITS astronômico e consistência orbital SBDB. Ele não
+baixa dados, não instala modelos e não certifica ciência. As dependências
+científicas são opcionais e estão descritas em
+`requirements-science-framework.txt`; use um ambiente que as tenha quando for
+executar a CLI. Sem elas, o comando falha fechado.
+
+```bash
+.venv/bin/python -m marceloclaro.science.cli status
+.venv/bin/python -m marceloclaro.science.cli verify --output /tmp/opencode/science-verification.json
+.venv/bin/python -m marceloclaro.science.cli geotiff data/science_framework/nasa_modis_nile_2024_08_01.tif
+```
+
+O resultado `local_engineering_validated` cobre os testes e artefatos locais;
+não é validação científica externa, PDS4, SPICE, fotometria ou astrometria.
+Consulte [Core Science Framework](docs/SCIENCE_FRAMEWORK.md).
+
+## Memória declarativa do usuário (R1424)
+
+A memória do usuário guarda o que o operador declarou sobre si, seus projetos e
+suas relações. Toda entrada é marcada como `UNVERIFIED` e `personalization`:
+não é evidência, não é instrução para agente e não deve ser repetida como fato.
+A loja fica fora do repositório, com diretório `0700` e arquivo `0600`.
+
+```bash
+.venv/bin/python -m marceloclaro.cli memoria status
+.venv/bin/python -m marceloclaro.cli memoria importar <pasta>             # apenas planeja
+.venv/bin/python -m marceloclaro.cli memoria importar <pasta> --execute   # grava
+.venv/bin/python -m marceloclaro.cli memoria listar
+.venv/bin/python -m marceloclaro.cli memoria buscar "termo"
+```
+
+Importar, lembrar e esquecer simulam sem `--execute`. Exportações
+`claude-memory-*/` são ignoradas pelo Git. Consulte
+[Memória do usuário](docs/MEMORIA_USUARIO.md).
+
+## Voz e dublagem (R1370–R1429)
+
+A voz é uma integração local, não um serviço de nuvem: a ponte WSL2
+(`integrations/opencode_voice_bridge.py`), o plugin de TUI
+(`integrations/opencode_voice_tui/`) e a narração do Core
+(`integrations/opencode_core_narrator.py`) dependem de Piper e de configuração
+local. A dublagem PT-BR usa `/dubbing-ptbr`, a skill
+`.opencode/skills/dubbing-video-ptbr/` e o MCP `dubbing-local`; tradução e TTS
+só avançam após gates reais e autorização de voz.
+
+Áudio sintetizado e recibo técnico não aprovam naturalidade, sincronia labial,
+tradução, estética ou direitos de voz. O modo aula e o explicador local não
+substituem revisão humana. Consulte as specs
+[R1371](specs/SPEC-935-R1371-voz-opencode-wsl.md),
+[R1379](specs/SPEC-935-R1379-opencode-voice-tui-v2.md),
+[R1410](specs/SPEC-935-R1410-voice-didactic-task-briefing.md) e
+[R1429](specs/SPEC-935-R1429-voice-lesson-safety.md).
 
 ## Automação de commit e push (R1109)
 
