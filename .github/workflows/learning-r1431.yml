@@ -1,0 +1,56 @@
+name: Ciclo de aprendizagem (R1431)
+
+on:
+  push:
+    branches: [main, master, develop, "feat/**"]
+    paths:
+      - "learning/**"
+      - "tests/test_r1431_learning_loop_criteria.py"
+      - "specs/SPEC-935-R1431-ciclo-aprendizagem-autonoma.md"
+      - "benchmarks/autonomy_tasks.json"
+      - "benchmarks/autonomy_suite.lock"
+      - "benchmarks/learning_dev_tasks.json"
+      - "benchmarks/autonomy_harness.py"
+      - "mci/metacognitive_gate.py"
+      - "hooks/**"
+      - "agents/catalog/learning-*.md"
+      - ".opencode/hooks/learning_suite_guard.sh"
+      - ".github/workflows/learning-r1431.yml"
+  pull_request:
+    paths:
+      - "learning/**"
+      - "tests/test_r1431_learning_loop_criteria.py"
+      - "benchmarks/**"
+      - "mci/metacognitive_gate.py"
+      - "hooks/**"
+      - "agents/catalog/learning-*.md"
+      - ".github/workflows/learning-r1431.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  r1431:
+    name: Trava da suíte, lint e critérios R1431
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependências mínimas do contrato
+        run: python -m pip install pytest pyyaml jsonschema ruff
+      - name: Trava da suíte heldout
+        run: bash .opencode/hooks/learning_suite_guard.sh "$GITHUB_WORKSPACE"
+      - name: Ruff (E4,E7,E9,F)
+        run: python -m ruff check --output-format=github --select E4,E7,E9,F learning tests/test_r1431_learning_loop_criteria.py scripts/r1431_registrar_ciclo.py
+      - name: Critérios C1–C11
+        env:
+          CORE_LEARNING_DIR: ${{ runner.temp }}/learning-state
+        run: python -m pytest tests/test_r1431_learning_loop_criteria.py -q -p no:cacheprovider
+      - name: Demo do mecanismo (rótulo harness_validation_only)
+        env:
+          CORE_LEARNING_DIR: ${{ runner.temp }}/learning-state
+        run: python -m learning demo
