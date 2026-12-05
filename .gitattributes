@@ -12,3 +12,7 @@
 data/science_framework/* -text
 data/science_framework/*.fits binary
 data/science_framework/*.tif binary
+
+# R1439: exclui do `git archive` (export-ignore). Não remove do repositório nem do
+# histórico; arquivos gerados pelo GitHub e pelo Zenodo podem ignorar esta regra.
+artigos/AIRAM?VERA-SISTEMA* export-ignore

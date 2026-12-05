@@ -100,6 +100,7 @@ avisos e o limite de cada frente.
 | Criar/registrar agentes | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) |
 | Workflows retomáveis | [Workflows](WORKFLOWS_R644.md) |
 | Memória e metacognição | [Ciclo metacognitivo](../README.md#ciclo-metacognitivo-integrado), [MCI](../mci/) |
+| Adoções do M1 | [Guardião cego, números com fonte, mutação por regra, DOI e intervenções](ADOCOES_M1_R1439.md), [spec R1439](../specs/SPEC-935-R1439-adocoes-m1.md) |
 | Memória declarativa do usuário | [Memória do usuário](MEMORIA_USUARIO.md), [spec R1424](../specs/SPEC-935-R1424-memoria-usuario-importacao-claude.md) |
 | Voz e TUI do OpenCode | [Spec R1371](../specs/SPEC-935-R1371-voz-opencode-wsl.md), [R1379](../specs/SPEC-935-R1379-opencode-voice-tui-v2.md), [R1410](../specs/SPEC-935-R1410-voice-didactic-task-briefing.md) |
 | Governança de custo de tokens | [Custo de tokens](GOVERNANCA_DE_CUSTO_DE_TOKENS.md), [Modelos e tokens](MODELOS_E_CUSTO_DE_TOKENS.md) |
@@ -172,7 +173,7 @@ avisos e o limite de cada frente.
 | **L0 — implementado** | código e contrato existem | `scientific_lab/`, `integrations/`, `marceloclaro/` |
 | **L1 — testado** | testes herméticos passam | `tests/`, [regressão R1054](../reports/r1054/final-regression.txt) |
 | **L2 — renderizado** | mídia/PDF/DOCX com recibo | [R1047](../reports/r1047/QUANTUM-DUB-EVIDENCE.md), [R1053](../reports/r1053/README.md) |
-| **L3 — benchmarkado** | replicação em dados públicos | [BCG R1054](../reports/r1054/real-meta-benchmark.json) |
+| **L3 — benchmarkado** | replicação em dados públicos | [BCG R1054](../reports/r1054/real-meta-benchmark.json) — referência visível; cego só com o [guardião](ADOCOES_M1_R1439.md) |
 | **L4 — validação externa** | artefato independente verificado | gate R1054; não emitido |
 | **L5 — aceite/publicação** | decisão do periódico | não emitido |
 

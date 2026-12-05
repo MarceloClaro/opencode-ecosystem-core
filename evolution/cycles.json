@@ -29435,6 +29435,41 @@
       "origin_commit": "",
       "state_merkle_root": "",
       "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1439",
+      "objective": "Adotar cinco práticas da comparação com o M1 — guardião cego do L3, números do README gerados de fatos.json, uma mutação por regra dos portões, preparo do DOI no Zenodo e contagem de intervenções humanas por ciclo — SPEC-935-R1439",
+      "changes": [
+        "Guardião cego do L3 (scientific_lab/blind_guardian.py): scrypt + Fernet, custódia fora do repositório em 0600, comparação única, recusa referência já visível, contrato alterado, tolerância negativa e rejulgamento com selo restaurado; veredito nunca guarda o segredo.",
+        "Benchmark BCG (scientific_lab/real_benchmark.py) passa a declarar blinding=reference_visible e recibo regenerado: a replicação atual não é cega.",
+        "scripts/reconcile_operational_docs.py + docs/fatos.json: 31 fatos com fonte e 38 números do README gerados da fonte; 4 valores corrigidos (584→576 nós, 776→768 arestas, 337→333 agentes, 54→50 skills).",
+        "scripts/gate_mutation.py: uma mutação por condição nos sete portões, 226 regras (215 protegidas, 11 redundantes justificadas), skipped reprova o mutante e redundância declarada inexistente vira erro.",
+        "evolution/interventions.py: conta mensagens e respostas da pessoa por ciclo sem ler o texto, delimita o identificador (R1 não casa R10) e declara cobertura (1019 ciclos datados, 835 anteriores ao banco, 184 medidos, 161 atribuídos).",
+        "evolution/cycles.py: removida a guarda record_audited: self.state_path, sem efeito próprio porque o except OSError já cobre caminho vazio ou inválido.",
+        "DOI preparado sem emitir: CITATION.cff e .gitattributes export-ignore; nenhum .zenodo.json criado.",
+        "requirements.txt: cryptography==50.0.2 para a cifra do guardião.",
+        "Testes: tests/test_r1439_gate_rules.py (167) e tests/test_r1439_adocoes.py (14)."
+      ],
+      "score": null,
+      "lessons": [
+        "Um mutante que faz o caso ser pulado não pode passar por verde: skipped é proteção perdida.",
+        "Revelar a referência só na resposta ao terminal; gravá-la no veredito transforma conferência em vazamento.",
+        "Custódia na mesma conta do repositório bloqueia rejulgamento acidental, não um adversário com a conta; declarar o limite em vez de escondê-lo.",
+        "Cobertura de medição precisa declarar os ciclos fora da janela (835 de 1019 anteriores ao banco) para que 184 não seja lido como o histórico inteiro.",
+        "Identificador de ciclo precisa ser delimitado na busca: R1 não pode casar com R10.",
+        "Números do README devem sair de uma fonte verificável; quatro valores publicados estavam errados e só a reconciliação os expôs."
+      ],
+      "timestamp": 1796440582.2253144,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
     }
   ],
   "legacy_migrations": [

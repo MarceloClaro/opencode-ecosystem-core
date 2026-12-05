@@ -699,7 +699,9 @@ class EvolutionRegistry:
 
         anchors = self._anchor(artifact_hashes)
         state_hash = ""
-        if anchor_state and self.state_path:
+        # O construtor garante um caminho não vazio; um caminho inválido cai no
+        # mesmo OSError. Não há guarda de veracidade separada a testar aqui.
+        if anchor_state:
             try:
                 with open(self.state_path, "rb") as f:
                     state_hash = EvolutionAuditGate().hash_state(f.read())

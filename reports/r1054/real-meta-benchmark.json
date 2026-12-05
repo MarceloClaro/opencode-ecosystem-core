@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "benchmark_id": "R1054-BCG",
-  "generated_at": "2026-11-04T02:28:58.301815Z",
+  "generated_at": "2026-12-05T03:13:34.553588Z",
   "status": "pass",
   "dataset": "dat.bcg (metafor) / Colditz et al. 1994",
   "csv_sha256": "892192ea82a30c6ae3aadd1f825661390637daf80fda45dd91d6d84cbe438c32",
@@ -128,8 +128,10 @@
   ],
   "truth_claim": false,
   "external_validation": false,
+  "blinding": "reference_visible",
   "human_review_required": true,
   "limitations": [
+    "A referência está no repositório: a replicação não é cega (SPEC-935-R1439).",
     "Validação numérica de um dataset público, não validação clínica.",
     "A referência é uma reanálise REML pública, não o texto original de 1994.",
     "O I² publicado difere ligeiramente da fórmula (Q-df)/Q; a discrepância é registrada.",

@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import sys
 
 
@@ -13,6 +14,9 @@ DOCUMENTS = (
     "README.md", "MANUAL.md", "ARCHITECTURE.md", "CLAUDE.md", "PROGRESS.md",
     "installer/README.md", "installer/windows/README.md",
 )
+# SPEC-935-R1439: cada número marcado no texto sai daqui, com fonte e método.
+FACTS = "docs/fatos.json"
+FACT = re.compile(r"(<!-- fato:([\w.-]+)(?::(\S+))? -->).*?(<!-- /fato -->)")
 
 
 def _replace_block(text: str, name: str, content: str) -> str:
@@ -25,6 +29,28 @@ def _replace_block(text: str, name: str, content: str) -> str:
     if last < first:
         raise ValueError(f"Marcadores invertidos: {name}.")
     return text[:first] + "\n" + content + "\n" + text[last:]
+
+
+def _measure(root: Path, fact: dict) -> int | float:
+    """Recalcula um fato a partir do arquivo citado como fonte."""
+    text = (root / fact["fonte"]).read_text(encoding="utf-8")
+    if "padrao" in fact:
+        return int(re.search(fact["padrao"], text).group(1))
+    value = json.loads(text)
+    for key in fact["campo"].split("."):
+        value = value[int(key) if isinstance(value, list) else key]
+    return len(value) if isinstance(value, list) else value
+
+
+def _fill_facts(text: str, facts: dict) -> str:
+    """Reescreve os números marcados, com vírgula decimal."""
+    def fill(mark: re.Match) -> str:
+        opening, name, style, closing = mark.groups()
+        if name not in facts:
+            raise ValueError(f"Número sem fonte em {FACTS}: {name}.")
+        number = format(facts[name]["valor"], style or "").replace("e-0", "e-")
+        return opening + number.translate(str.maketrans(".,", ",.")) + closing
+    return FACT.sub(fill, text)
 
 
 def _runtime_diagram(agents: int, mcps: int) -> str:
@@ -65,7 +91,13 @@ def synchronize(root: Path, check_count: int, *, write: bool = False) -> list[st
         if not isinstance(config.get(key), dict):
             raise ValueError(f"A configuração {key} deve ser um objeto JSON.")
     agents, mcps, commands = (len(config[key]) for key in ("agent", "mcp", "command"))
-    pending = {}
+    pending, facts = {}, {}
+    if (root / FACTS).exists():
+        old = (root / FACTS).read_text(encoding="utf-8")
+        facts = {name: {**fact, "valor": _measure(root, fact)} for name, fact in json.loads(old).items()}
+        new = json.dumps(facts, ensure_ascii=False, indent=2) + "\n"
+        if new != old:
+            pending[FACTS] = new
     for name in DOCUMENTS:
         path = root / name
         old = path.read_text(encoding="utf-8")
@@ -88,6 +120,7 @@ def synchronize(root: Path, check_count: int, *, write: bool = False) -> list[st
         if name == "README.md":
             new = _replace_block(new, "core-badges", _badges(agents, mcps, check_count))
             new = _replace_block(new, "core-runtime-diagram", _runtime_diagram(agents, mcps))
+        new = _fill_facts(new, facts)
         if new != old:
             pending[name] = new
     if write:

@@ -124,17 +124,17 @@ estados, hashes e validação humana:
 
 ### Validação real com meta-análise publicada
 
-O módulo quantitativo foi comparado ao dataset público **BCG** (13 ensaios;
+O módulo quantitativo foi comparado ao dataset público **BCG** (<!-- fato:bcg.k -->13<!-- /fato --> ensaios;
 Colditz et al. 1994), usando REML contra uma reanálise pública REML:
 
 | Métrica | Core | Referência | Diferença |
 |---|---|---|---|
-| k | 13 | 13 | 0 |
-| OR | **0,474649896** | 0,474649913 | 1,7e-8 |
-| tau² | **0,337772471** | 0,337772045 | 4,3e-7 |
-| Q | **163,164915** | 163,164915 | 1,1e-13 |
-| I² padrão | **92,6455%** | 92,6455% | 0 |
-| I² publicado | 92,6455% | 92,0727% | 0,5728 p.p. |
+| k | <!-- fato:bcg.k -->13<!-- /fato --> | <!-- fato:bcg.k.referencia -->13<!-- /fato --> | <!-- fato:bcg.k.diferenca:g -->0<!-- /fato --> |
+| OR | **<!-- fato:bcg.or:.9f -->0,474649896<!-- /fato -->** | <!-- fato:bcg.or.referencia:.9f -->0,474649913<!-- /fato --> | <!-- fato:bcg.or.diferenca:.1e -->1,7e-8<!-- /fato --> |
+| tau² | **<!-- fato:bcg.tau2:.9f -->0,337772471<!-- /fato -->** | <!-- fato:bcg.tau2.referencia:.9f -->0,337772045<!-- /fato --> | <!-- fato:bcg.tau2.diferenca:.1e -->4,3e-7<!-- /fato --> |
+| Q | **<!-- fato:bcg.q:.6f -->163,164915<!-- /fato -->** | <!-- fato:bcg.q.referencia:.6f -->163,164915<!-- /fato --> | <!-- fato:bcg.q.diferenca:.1e -->1,1e-13<!-- /fato --> |
+| I² padrão | **<!-- fato:bcg.i2:.4f -->92,6455<!-- /fato -->%** | <!-- fato:bcg.i2.referencia:.4f -->92,6455<!-- /fato -->% | <!-- fato:bcg.i2.diferenca:g -->0<!-- /fato --> |
+| I² publicado | <!-- fato:bcg.i2:.4f -->92,6455<!-- /fato -->% | <!-- fato:bcg.i2-publicado:.4f -->92,0727<!-- /fato -->% | <!-- fato:bcg.i2-publicado.diferenca:.4f -->0,5728<!-- /fato --> p.p. |
 
 O I² publicado na fonte não é exatamente `(Q-df)/Q`; a discrepância está
 registrada, não escondida. Evidência:
@@ -402,9 +402,8 @@ cd opencode-ecosystem-core
 .venv/bin/python -m marceloclaro.cli doctor
 ```
 
-Neste checkout foram observados **22/22 checks estruturais**; rode o `doctor`
-novamente na sua instalação. Uma passagem local não prova autenticação,
-inferência ou validação externa.
+O `doctor` separa checks aprovados, avisos e falhas; rode-o na sua instalação.
+Uma passagem local não prova autenticação, inferência ou validação externa.
 
 Primeiro projeto de pesquisa, sem rede:
 
@@ -420,15 +419,17 @@ Primeiro projeto de pesquisa, sem rede:
 | Nível | Significado | Exemplo |
 |---|---|---|
 | **L0 — implementado** | código e contrato existem | módulos `scientific_lab/*` |
-| **L1 — testado** | testes herméticos passam em escopo definido | registro histórico: 410 passed, 1 skipped na regressão R1033–R1054; não é a suíte inteira |
+| **L1 — testado** | testes herméticos passam em escopo definido | registro histórico: <!-- fato:r1054.aprovados -->410<!-- /fato --> passed, <!-- fato:r1054.pulados -->1<!-- /fato --> skipped na regressão R1033–R1054; não é a suíte inteira |
 | **L2 — renderizado** | vídeo/PDF/DOCX gerados com recibo | R1047, pacote R1053 |
-| **L3 — benchmarkado** | replicação numérica em dados públicos | BCG REML, R1054 |
+| **L3 — benchmarkado** | replicação numérica em dados públicos | BCG REML, R1054 — **referência visível**; o cego usa o [guardião](docs/ADOCOES_M1_R1439.md) |
 | **L4 — validação externa** | artefato independente verificado | gate R1054; **não emitido** |
 | **L5 — aceite/publicação** | decisão do periódico | **não emitido** |
 
 Essa escada é o antídoto contra o overclaim: **um nível não promove o outro**.
 Um render não é aprovação estética; um teste não é verdade científica; um gate
-não é aceite editorial.
+não é aceite editorial. Desde R1439, uma replicação só é chamada cega se a
+referência ficou cifrada fora do repositório sob a senha de uma pessoa guardiã e
+foi comparada por programa; a do BCG não é.
 
 ## Documentação
 
@@ -461,7 +462,8 @@ não é aceite editorial.
 | [Instalador](installer/README.md) | instalação segura e procedência |
 | [PROGRESS.md](PROGRESS.md) | estado, ciclos e checkpoints |
 | [CORRIGENDUM.md](CORRIGENDUM.md) | alegações históricas corrigidas |
-| [CITATION.cff](CITATION.cff) | citação do software |
+| [Adoções da comparação com o M1](docs/ADOCOES_M1_R1439.md) | guardião cego, números com fonte, mutação por regra, DOI e intervenções |
+| [CITATION.cff](CITATION.cff) | citação do software, com ORCID; DOI do Zenodo preparado em R1439, não emitido |
 | [scripts/generate_readme_gif.py](scripts/generate_readme_gif.py) | gera o GIF do pipeline |
 
 ## Roadmap
@@ -588,7 +590,7 @@ partes diarizadas; **nenhuma** foi dublada/montada como entrega final.
 **Dublagem R1026 (R1047):** o piloto ganhou uma versão de 20 s com voz
 sintética clonada por XTTS em CPU (`speed 1.0`), roteiro PT-BR mais explicativo,
 slide traduzido, SRT/ASS e **sem cartão**. O ASR large-v3 reconheceu o roteiro
-com **WER lexical de 2,17%**; loudness final **−16,10 LUFS**, true peak
+com **WER lexical de <!-- fato:r1047.wer:.2% -->2,17%<!-- /fato -->**; loudness final **−16,10 LUFS**, true peak
 **−2,16 dBTP**. A nova locução foi re-sincronizada com Wav2Lip em CPU; revisão
 visual humana, naturalidade e direitos continuam pendentes.
 Ver [evidência R1047](reports/r1047/QUANTUM-DUB-EVIDENCE.md).
@@ -607,7 +609,7 @@ Ver [evidência R1047](reports/r1047/QUANTUM-DUB-EVIDENCE.md).
 | 6. Palco com cartão | cenário totalmente novo, título, roadmap, conteúdo à esquerda e apresentadora em cartão à direita | `r1047-dub/out/quantum-ptbr-r1047-card-scene.mp4` — `7765afc0…7bbef581` |
 
 As imagens são contatos de frames e registram a **transformação técnica**, não
-um benchmark de qualidade. O áudio R1047 tem **2,17% de WER lexical** no ASR
+um benchmark de qualidade. O áudio R1047 tem **<!-- fato:r1047.wer:.2% -->2,17%<!-- /fato --> de WER lexical** no ASR
 large-v3, **−16,10 LUFS** e true peak **−2,16 dBTP**. O cartão do estágio 6 usa
 um vídeo de lip sync anterior à nova locução; a boca pode não corresponder
 exatamente às palavras novas. Os MP4/WAV ficam em
@@ -693,8 +695,8 @@ Nenhum código de terceiro foi copiado ou executado; instruções permissivas fo
 `reports/r1049/sources.json`. Ver [evidência R1049](reports/r1049/README.md).
 
 **Macro-rede e gate metacognitivo (R1050):** `mci/macro_network.py` projeta
-**584 nós e 776 arestas** no snapshot local conferido em 06/11/2026 — orquestrador, 337 agentes, 54 skills, 177
-skills K-Dense, 11 categorias e 4 gates. `mci/metacognitive_gate.py` impede que
+**<!-- fato:r1050.nos -->576<!-- /fato --> nós e <!-- fato:r1050.arestas -->768<!-- /fato --> arestas** no snapshot registrado — orquestrador, <!-- fato:r1050.agentes -->333<!-- /fato --> agentes, <!-- fato:r1050.skills -->50<!-- /fato --> skills, <!-- fato:r1050.cientificas -->177<!-- /fato -->
+skills K-Dense, <!-- fato:r1050.categorias -->11<!-- /fato --> categorias e <!-- fato:r1050.portoes -->4<!-- /fato --> gates. `mci/metacognitive_gate.py` impede que
 confiança, voto, nota ou payoff virem verdade; o conselho ganhou
 `validate_claims` com evidência literal, falseabilidade, mecanismo e
 contradições. Ver [evidência R1050](reports/r1050/README.md) e
@@ -722,8 +724,8 @@ O R1053 acrescenta meta-análise fixa/aleatória com Q, I², tau² e intervalo d
 predição, risco de viés e GRADE human-gated, sem extrair efeitos de PDFs. Também
 gera pacote de submissão em Markdown/LaTeX/DOCX, `.bib`, template ABNT genérico,
 checklist e declarações `pending_human`. Com `pandoc`, `latexmk` e `pdflatex`
-presentes, o teste de integração também gerou PDF. O exemplo sintético tem 3 estudos,
-efeito combinado 0,400, I² 93,75% e GRADE `low`; nenhum dado real de
+presentes, o teste de integração também gerou PDF. O exemplo sintético tem <!-- fato:r1053.estudos -->3<!-- /fato --> estudos,
+efeito combinado <!-- fato:r1053.efeito:.3f -->0,400<!-- /fato -->, I² <!-- fato:r1053.i2:.2f -->93,75<!-- /fato -->% e GRADE `low`; nenhum dado real de
 meta-análise foi usado. Ver
 [`docs/SCIENTIFIC_RESEARCH_PIPELINE_R1053.md`](docs/SCIENTIFIC_RESEARCH_PIPELINE_R1053.md)
 e [`reports/r1053/README.md`](reports/r1053/README.md).
@@ -732,8 +734,8 @@ O R1054 acrescenta extração automática de efeitos como `automated_draft`,
 sugestões automáticas de risco de viés/GRADE com `authoritative=false`, perfil
 real do PLOS ONE, submissão fail-closed com backend explícito, gate de validação
 externa/aceite e validação numérica BCG contra referência REML pública. O
-benchmark BCG replicou OR 0,47465, tau² 0,33777 e Q 163,1649; o I² publicado
-difere 0,5728 p.p. da fórmula e a discrepância está registrada. Nenhuma
+benchmark BCG replicou OR <!-- fato:bcg.or:.5f -->0,47465<!-- /fato -->, tau² <!-- fato:bcg.tau2:.5f -->0,33777<!-- /fato --> e Q <!-- fato:bcg.q:.4f -->163,1649<!-- /fato -->; o I² publicado
+difere <!-- fato:bcg.i2-publicado.diferenca:.4f -->0,5728<!-- /fato --> p.p. da fórmula e a discrepância está registrada. Nenhuma
 submissão, aceite ou publicação real foi executada. Ver
 [`docs/SCIENTIFIC_RESEARCH_PIPELINE_R1054.md`](docs/SCIENTIFIC_RESEARCH_PIPELINE_R1054.md)
 e [`reports/r1054/README.md`](reports/r1054/README.md).
@@ -1089,7 +1091,7 @@ O [aceite integral R889](docs/INDEXACAO_INTEGRAL_R889.md) adiciona auditoria
 de arquivos, hashes e relações do banco, com retomada limitada de candidatos
 privados. Um processo que termina sem erro continua insuficiente para aceitar
 um índice parcial. A recuperação preserva o corpus e os limites de isolamento. A execução local
-[R889](docs/verification-local-r889.json) concluiu as 763 fontes selecionadas;
+[R889](docs/verification-local-r889.json) concluiu as <!-- fato:r889.fontes -->763<!-- /fato --> fontes selecionadas;
 isso não mede cobertura funcional de todo o ecossistema.
 
 A [curadoria dos quinze projetos R890](docs/DECISOES_ADAPTACAO_REPOS_R890.md)

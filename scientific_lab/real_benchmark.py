@@ -167,8 +167,10 @@ def run(
         "notes": reference_doc.get("notes", []),
         "truth_claim": False,
         "external_validation": False,
+        "blinding": "reference_visible",
         "human_review_required": True,
         "limitations": [
+            "A referência está no repositório: a replicação não é cega (SPEC-935-R1439).",
             "Validação numérica de um dataset público, não validação clínica.",
             "A referência é uma reanálise REML pública, não o texto original de 1994.",
             "O I² publicado difere ligeiramente da fórmula (Q-df)/Q; a discrepância é registrada.",
