@@ -29470,6 +29470,37 @@
       "origin_commit": "",
       "state_merkle_root": "",
       "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1440",
+      "objective": "Relatório ABNT auditável (PDF e DOCX) que compara o Core com as práticas do M1, com manifesto de hashes, testes que derivam os números do código e do registro, e correção da justificativa sobre o código do M1 — SPEC-935-R1440",
+      "changes": [
+        "docs/comparacao-core-m1/main.tex e references.bib: relatório abnTeX2 com resumo, abstract, sumário, cinco capítulos e referências NBR 6023 (nome completo, local, data de acesso); Quadro 1 com as cinco práticas e Quadro 2 com os 12 achados, ambos com Fonte; seção das práticas do M1 que o Core não adotou.",
+        "docs/comparacao-core-m1/build.py: constrói PDF, DOCX e MANIFEST.json (SHA-256) de uma só fonte; falha em vez de descartar conteúdo (comando LaTeX não tratado, citação sem entrada, referência cruzada sem rótulo).",
+        "Metadados conferidos nos registros em 05/12/2026: DataCite (dois preprints), Crossref (Wurzel e Hsu) e API do GitHub (repositório do M1, público, Apache-2.0).",
+        "tests/test_r1440_documento_comparacao.py: 10 testes; os números saem do código vivo (226 regras por AST) e do registro R1439; oito sabotagens reversíveis dos artefatos, todas detectadas depois de um ajuste.",
+        "Correção do R1439: docs/ADOCOES_M1_R1439.md e SPEC-935-R1439 diziam que o código do M1 'não é público'; o repositório é público (Apache-2.0) e só o código da arquitetura reduzida é privado.",
+        "specs/SPEC-935-R1440: contrato criterion-runtime-v1 com seis critérios apontando para testes que existem."
+      ],
+      "score": null,
+      "lessons": [
+        "Uma justificativa herdada de rodada anterior deve ser reconferida na fonte antes de ser repetida em documento novo: a de que o código do M1 não é público estava errada.",
+        "Teste que passa de primeira prova pouco: a sabotagem dos artefatos achou um teste que só lia o PDF e não pegava edição no .tex.",
+        "Extração de texto de PDF precisa lidar com hifenização e ligaduras; checar frase literal sem normalizar torna o teste instável.",
+        "Em documento de comparação, o que o outro sistema faz e o Core não adotou precisa estar listado, não só o que foi adotado.",
+        "check-ignore -v imprime também padrões de negação; ler só o código de saída faz arquivo rastreável parecer ignorado."
+      ],
+      "timestamp": 1796448556.7153974,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
     }
   ],
   "legacy_migrations": [

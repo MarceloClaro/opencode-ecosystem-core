@@ -1,0 +1,252 @@
+%============================================================================%
+% SPEC-935-R1440: relatório técnico ABNT, comparação Core x M1.
+% Fonte única do PDF e do DOCX. Construção: python docs/comparacao-core-m1/build.py
+%============================================================================%
+\documentclass[
+	12pt,
+	oneside,
+	a4paper,
+	chapter=TITLE,
+	section=TITLE,
+	english,
+	brazilian,
+]{abntex2}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tgtermes}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+
+\usepackage[alf,abnt-full-initials=yes]{abntex2cite}
+
+% Os dois quadros são qualitativos: a ABNT chama de quadro, não de tabela. O abntex2 ajusta
+% "Referências" só no hook "brazil"; o idioma ativo aqui é "brazilian".
+\addto\captionsbrazilian{\renewcommand{\tablename}{Quadro}\renewcommand{\bibname}{Referências}}
+
+\definecolor{azulcore}{RGB}{41,5,195}
+\makeatletter
+\hypersetup{
+	pdftitle={\@title},
+	pdfauthor={\@author},
+	pdfsubject={Comparação entre o OpenCode Ecosystem Core e as práticas do sistema M1},
+	pdfkeywords={orquestração de agentes, reprodutibilidade, cegamento, teste de mutação, ABNT},
+	pdfcreator={LaTeX with abnTeX2},
+	colorlinks=true,
+	linkcolor=azulcore,
+	citecolor=azulcore,
+	filecolor=magenta,
+	urlcolor=azulcore,
+	bookmarksdepth=4
+}
+\makeatother
+
+\titulo{Comparação entre o OpenCode Ecosystem Core e as práticas do sistema M1: cinco adoções e seus limites}
+\autor{Marcelo Claro Laranjeira}
+\local{Brasil}
+\data{2026}
+\instituicao{Projeto OpenCode Ecosystem Core}
+\preambulo{Relatório técnico produzido de forma local, sem submissão, revisão por pares ou validação externa. Compara o OpenCode Ecosystem Core com cinco práticas do sistema M1, descreve as adaptações implementadas na rodada R1439 e declara os limites de cada uma.}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+\selectlanguage{brazilian}
+
+\pretextual
+\imprimircapa
+\imprimirfolhaderosto*
+
+\begin{resumo}
+Este relatório compara o OpenCode Ecosystem Core (Core) com cinco práticas descritas nos preprints do sistema M1, de pesquisa automatizada em fusão nuclear com modelo de linguagem local. O método é documental e comparativo: as práticas foram extraídas dos textos publicados e do repositório do M1, implementadas no Core na rodada R1439 e verificadas por especificação, testes e mutação. As cinco adoções são o guardião cego da referência, os números do README com fonte legível por máquina, uma mutação por regra dos portões de decisão, o preparo do DOI sem emissão e a contagem de intervenções humanas por ciclo. A rodada incluiu revisão de segurança com 12 achados, dos quais 10 foram corrigidos e 2 permanecem como limites declarados, e 181 testes. O relatório lista também práticas do M1 que o Core não adotou. A comparação é autoavaliação local: não constitui validação externa, revisão por pares nem aceite editorial. Os limites principais são a custódia do guardião na mesma conta do repositório, a mutação aplicada a condições da árvore sintática e não à semântica, e a cobertura parcial da medição de intervenções.
+
+\vspace{\onelineskip}
+\noindent\textbf{Palavras-chave}: orquestração de agentes; reprodutibilidade; cegamento; teste de mutação; ABNT.
+\end{resumo}
+
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+This report compares the OpenCode Ecosystem Core (Core) with five practices described in the preprints of M1, an automated nuclear-fusion research system driven by a local language model. The method is documentary and comparative: the practices were drawn from the published texts and from the M1 repository, implemented in the Core in round R1439 and verified through specification, tests and mutation. The five adoptions are a blind guardian of the reference answer, README numbers with machine-readable sources, one mutation per decision-gate rule, DOI preparation without issuance, and counting of human interventions per cycle. The round included a security review with 12 findings, of which 10 were fixed and 2 remain as declared limits, and 181 tests. The report also lists M1 practices that the Core did not adopt. The comparison is a local self-assessment: it is not external validation, peer review or editorial acceptance. The main limits are the guardian's custody under the same account as the repository, mutation applied to syntax-tree conditions rather than semantics, and the partial coverage of the intervention measurement.
+
+\vspace{\onelineskip}
+\noindent\textbf{Keywords}: agent orchestration; reproducibility; blinding; mutation testing; ABNT.
+\end{otherlanguage*}
+\end{resumo}
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+\textual
+
+\chapter{Introdução}
+
+O OpenCode Ecosystem Core (Core) é um núcleo de orquestração com múltiplos agentes, memória metacognitiva, pesquisa científica e ferramentas do protocolo de contexto de modelo (MCP), organizado em ciclos de evolução identificados por rodadas numeradas. A rodada R1439 comparou o Core com um sistema externo, o M1, e registrou cinco práticas adaptadas ao Core em \path{docs/ADOCOES_M1_R1439.md}. Este relatório converte aquele registro operacional em documento segundo a Associação Brasileira de Normas Técnicas (ABNT), com método, quadro comparativo, fontes e limites explícitos.
+
+O M1 é um sistema de pesquisa automatizada em fusão nuclear, executado com um modelo de linguagem local e descrito em dois preprints do mesmo autor: um estudo de caso de reprodução cega, verificada por contrato, de um passo computacional publicado \cite{correa2026reproducao}, e uma auditoria do sistema agêntico, sobre o que foi corrigido, reduzido e medido \cite{correa2026auditoria}. O passo reproduzido é o ganho científico de energia de um disparo da National Ignition Facility, tal como tratado por \citeonline{wurzel2025}. O primeiro preprint declara expressamente não ter passado por revisão por pares e informa que os autores do trabalho original não participaram do estudo, não o revisaram nem o endossaram.
+
+O objetivo é responder a uma pergunta delimitada: \emph{quais práticas do M1 o Core adotou, como cada uma foi implementada e quais são os limites de cada adoção?} A comparação é de práticas, não de desempenho: não se afirma que o Core reproduziu resultado científico do M1 nem que executa as mesmas tarefas. O repositório público do M1 \cite{correa2026repositorio} traz o código da primeira versão sob licença Apache-2.0 e os textos sob CC BY 4.0. Esta rodada não copiou nem executou código do M1; as adoções são implementações próprias do Core.
+
+Este documento é uma autoavaliação local, produzida pelo responsável pelo Core, sem revisão independente, sem submissão a periódico, sem aceite editorial e sem classificação Qualis. As seções seguintes descrevem o método, os resultados e, sobretudo, os limites, para que nenhuma adoção seja lida como prova de qualidade além do que foi verificado.
+
+\chapter{Método}
+
+\section{Delineamento}
+
+O método é documental e comparativo, com verificação local, em cinco etapas: (i) identificação das práticas do M1 nos textos publicados e no repositório; (ii) seleção das que respondiam a lacunas verificáveis do Core; (iii) especificação de cada adoção, com critérios de aceitação; (iv) implementação local com testes; e (v) verificação com os instrumentos do próprio Core, a saber, a suíte de testes, a mutação dos portões, a reconciliação de documentos e o diagnóstico de saúde.
+
+\section{Fontes e extensão da consulta}
+
+Os metadados dos dois preprints foram conferidos no registro DataCite do Zenodo (título, autoria, ano, tipo e licença), e os do artigo original de \citeonline{wurzel2025}, no registro Crossref, em 5 de dezembro de 2026. Nenhum identificador persistente foi inferido: todos foram resolvidos na fonte.
+
+Para ancorar as práticas, foram consultados o resumo do estudo de caso, o \emph{README} do repositório do M1 \cite{correa2026repositorio}, o \emph{README} da pasta de auditoria e as seções de métodos, limitações e conclusão do texto-fonte do artigo de auditoria, além de trechos sobre mutação e intervenções. A consulta foi dirigida: o texto integral dos dois preprints não foi lido nesta rodada, e a correspondência entre cada prática e passagens específicas não foi conferida por terceiro. Nenhum número do M1 foi reutilizado.
+
+\section{Critério de adoção e política de evidência}
+
+Uma prática foi considerada adotada quando cumpriu quatro condições simultâneas: existe especificação com critérios de aceitação; existe implementação no repositório; existem testes que exercitam o comportamento; e existe um instrumento de verificação capaz de reprovar a implementação. Prática que não cumpriu o ciclo completo foi registrada como recomendação, não como adoção.
+
+O documento segue a política do Core de não promover um nível de evidência a outro sem artefato verificável: implementação local não é validação externa, teste que passa não é revisão por pares e comparação com um sistema externo não é endosso mútuo. Os limites que não puderam ser removidos estão no Capítulo~\ref{cap:discussao}.
+
+\chapter{Resultados}
+
+\section{As cinco práticas e o que foi adotado}
+
+O Quadro~\ref{quadro:praticas} resume, para cada prática descrita pelo M1, o estado do Core antes da rodada R1439, o que foi adotado e a evidência local da adoção.
+
+\begin{table}[htbp]
+\caption{Comparação das cinco práticas do M1 e sua adoção no Core (R1439)}
+\label{quadro:praticas}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|L{3.3cm}|L{2.7cm}|L{4.5cm}|L{3.6cm}|}
+\hline
+\textbf{Prática no M1} & \textbf{Core antes de R1439} & \textbf{O que foi adotado} & \textbf{Evidência local} \\
+\hline
+Resposta de referência sob custódia humana, fora do alcance dos agentes; texto cego congelado antes da comparação \cite{correa2026reproducao} & Replicação com a referência visível; sem cegamento real & Guardião cego: \texttt{selar} cifra a referência (scrypt e Fernet) em custódia fora do repositório, com permissão \texttt{0600}; \texttt{julgar} compara uma vez e grava o veredito sem a referência & \path{scientific_lab/blind_guardian.py}; teste de ponta a ponta em pseudoterminal com referência fictícia \\
+\hline
+Texto-fonte em que cada número é um marcador de fato, com fonte e método; programa que reconstrói os textos e confere a identidade \cite{correa2026repositorio} & Números do README digitados à mão; quatro divergiam da fonte & Cada número marcado vem de \path{docs/fatos.json}, com valor, fonte e método; a reconciliação recalcula, reescreve e falha se divergir & 31 fatos; 38 marcações no README; 4 valores corrigidos \\
+\hline
+Mutação e teste próprios para cada regra do projeto, executados primeiro \cite{correa2026auditoria} & Portões com condições sem caso de teste (publicação: 25 de 36 na primeira medição) & Cada condição da função que decide é desligada sozinha e os testes são reexecutados; caso pulado reprova o mutante; redundâncias declaradas com motivo & 226 regras em 7 portões: 215 protegidas, 11 redundantes justificadas, 0 sem proteção \\
+\hline
+Preprints no Zenodo com DOI; repositório vinculado, com \path{CITATION.cff}, \path{PROVENIENCIA.json} e \path{SHA256SUMS} \cite{correa2026repositorio} & \path{CITATION.cff} válido, sem DOI & Preparo sem emissão: roteiro do Zenodo documentado; sem \texttt{.zenodo.json}; \texttt{export-ignore} no pacote de \texttt{git archive} & \texttt{CITATION.cff} com ORCID; nenhum DOI emitido \\
+\hline
+Intervenções humanas medidas antes e depois, com critério e limites declarados \cite{correa2026auditoria} & Registro de evolução sem campo de intervenção humana & Conta mensagens da pessoa e respostas dela por ciclo, sem ler o texto; ciclos sem sessão única ficam nulos; cobertura declarada & 1021 ciclos; 1019 datados; 835 anteriores ao banco; 184 medidos \\
+\hline
+\end{tabular}
+\fonte{Elaborado pelo autor, com base no registro da rodada R1439 e nos textos do M1 citados.}
+\end{table}
+
+\subsection{Guardião cego da referência}
+
+O benchmark BCG de uma rodada anterior continua sendo uma replicação com a referência visível: prova que a conta fecha, não que ninguém ajustou o código ao gabarito. O resultado passou a declarar o campo de cegamento como \texttt{reference\_visible}. Para uma replicação realmente cega, uma pessoa escolhe a referência e a guarda. O comando de selagem pergunta cada referência e uma senha, sem ecoar, e grava no repositório um contrato com métricas, tolerâncias, data e um compromisso SHA-256; o valor cifrado fica fora do repositório, com permissão \texttt{0600}. O comando de julgamento abre a referência com a senha, compara uma vez e grava o veredito com aprovação ou reprovação por métrica, sem a referência nem a diferença. A opção de revelação imprime a referência e o sal no terminal, para conferência por terceiros, sem gravá-los no repositório.
+
+O guardião recusa situações que quebrariam o cegamento: referência que já apareça em arquivo do repositório, contrato alterado depois de selado, compromisso do segredo trocado, tolerância negativa, senha curta, resultado com métricas erradas e segundo julgamento do mesmo contrato. O selo consumido vira um marcador de julgado, e um recibo \emph{append-only} fora do repositório, junto com o veredito, recusa um selo restaurado. Resultado errado é reprovação, com código de saída diferente de zero; entrada inválida não gasta o julgamento.
+
+\subsection{Números do README com fonte}
+
+Cada número marcado no README vem de \path{docs/fatos.json}, com valor, fonte (arquivo versionado) e método (campo, caminho no JSON ou expressão regular). O mesmo comando que sincroniza os inventários recalcula os fatos e reescreve os números; número marcado sem entrada no arquivo de fatos é erro. O primeiro passe corrigiu quatro valores: o README dizia 584 nós, 776 arestas, 337 agentes e 54 habilidades, mas o relatório de rede trazia 576, 768, 333 e 50. Também foi retirada a frase ``22/22 checks estruturais'', que confundia verificações avaliadas com aprovadas; hoje são 22 avaliadas, 17 aprovadas e 5 avisos.
+
+\subsection{Uma mutação por regra dos portões}
+
+Os portões são sete: publicação, submissão, alegações, auditoria, registro, guardião e entrega. Cada condição da função que decide é desligada sozinha, e os casos de teste correspondentes são reexecutados. Regra que ninguém nota é listada e faz o comando falhar. Na primeira medição, o portão de publicação tinha 25 das 36 condições sem nenhum caso de teste. Hoje os casos cobrem as 226 regras encontradas nos sete portões: 215 protegidas e 11 declaradas redundantes, cada uma com base verificável. Uma regra que aparentava ser redundante foi removida do código, porque o tratamento de exceção já cobria o caso. O caso de teste pulado passou a contar como proteção perdida: um mutante que faz o caso desaparecer não pode passar por verde.
+
+\subsection{DOI preparado, não emitido}
+
+O arquivo \texttt{CITATION.cff} traz o ORCID do autor e valida contra o esquema oficial 1.2.0. Não foi criado \texttt{.zenodo.json}, porque, existindo, só os metadados dele valeriam. Os passos do autor (retirar do repositório o que não pode ser publicado, ligar o repositório ao Zenodo, criar a \emph{release} e preencher o DOI) estão documentados, mas nenhum foi executado nesta rodada. A marcação \texttt{export-ignore} exclui um caminho apenas do pacote gerado por \texttt{git archive}; ela não remove conteúdo do repositório nem do histórico e não substitui a revisão do que pode ser publicado antes da emissão de um DOI.
+
+\subsection{Intervenções humanas por ciclo}
+
+O comando conta mensagens da pessoa e respostas dela à ferramenta de pergunta, na sessão principal que registrou o ciclo, desde o ciclo anterior da mesma sessão. Ele lê o banco de sessões sem escrita e sem extrair o texto das conversas. Ciclos com mais de uma sessão possível ficam nulos, não estimados. Na medição desta máquina, o banco começa em 11 de novembro de 2026: dos 1021 ciclos do registro, 1019 têm data e 835 são anteriores ao banco; só 184 são mensuráveis. Desses, 161 têm uma única sessão de origem (23 ficam nulos), com mediana de 2 intervenções por ciclo e média de 2,6. O relatório declara essa cobertura para que 184 não seja lido como o histórico inteiro, e o identificador do ciclo é delimitado na busca, de modo que ``R1'' não case com ``R10''.
+
+\section{Práticas do M1 que o Core não adotou}
+
+Os textos consultados descrevem outras práticas do M1 que esta rodada não adotou: (i) ato assinado do dono para qualquer mudança de critério e duas revisões externas para fechar cada bloco de trabalho \cite{correa2026reproducao}; (ii) passos de auditoria que só um programa marca como feitos, com a prova gravada no repositório e decisão assinada para adiar um passo \cite{correa2026auditoria}; (iii) revisões independentes por assistentes de empresas diferentes, incluindo uma rodada cega em que cada assistente recebeu só o código \cite{correa2026auditoria}; (iv) cópia reduzida do código de execução, com manifesto de impressões digitais e conferência na instalação \cite{correa2026auditoria}; e (v) registro prévio da corrida secundária \cite{correa2026reproducao}. Esta rodada não avaliou se o Core já possui equivalentes dessas práticas, e nenhuma equivalência é afirmada.
+
+\section{Revisão de segurança de 12 achados}
+
+A revisão da rodada levantou 12 achados e tratou todos; nenhum foi rejeitado. O Quadro~\ref{quadro:achados} registra cada achado e seu destino: dez foram corrigidos, e dois permanecem como limite aceito e declarado.
+
+\begin{table}[htbp]
+\caption{Revisão de segurança da rodada R1439: 12 achados e destino}
+\label{quadro:achados}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|c|L{7.6cm}|L{6.2cm}|}
+\hline
+\textbf{\#} & \textbf{Achado} & \textbf{Destino} \\
+\hline
+1 & A custódia usa senha da mesma pessoa, não de um terceiro humano & Limite aceito e declarado \\
+\hline
+2 & Rejulgar restaurando o selo & Corrigido: veredito, recibo \emph{append-only} e marcador de julgado recusam \\
+\hline
+3 & A revelação gravava a referência em claro no veredito & Corrigido: revelação só na resposta ao terminal \\
+\hline
+4 & O selo era criado com a permissão do \texttt{umask} & Corrigido: criação exclusiva com permissão \texttt{0600} no selo e no recibo \\
+\hline
+5 & O juiz não conferia o compromisso do segredo & Corrigido: confere o compromisso \\
+\hline
+6 & Tolerância negativa era aceita & Corrigido: tolerância maior ou igual a zero \\
+\hline
+7 & A mutação mede condições da árvore sintática, não a semântica & Limite aceito e declarado \\
+\hline
+8 & O portão de mutação contava caso pulado como verde & Corrigido: caso pulado reprova o mutante \\
+\hline
+9 & Uma guarda era declarada redundante sem base & Corrigido: guarda removida do código \\
+\hline
+10 & As demais redundâncias não traziam base & Corrigido: tabela de justificativa por regra \\
+\hline
+11 & A busca confundia ``R1'' com ``R10'' & Corrigido: identificador delimitado \\
+\hline
+12 & A cobertura de 184 ciclos era apresentada como o histórico inteiro & Corrigido: o relatório declara os 835 anteriores ao banco \\
+\hline
+\end{tabular}
+\fonte{Elaborado pelo autor, com base no registro da rodada R1439.}
+\end{table}
+
+\section{Métricas de verificação}
+
+A verificação da rodada reuniu os seguintes números, reproduzíveis no repositório: 181 testes nos dois arquivos da rodada (167 de regras de portão e 14 de integração das adoções); mutação completa dos sete portões com 226 regras e nenhuma sem proteção; reconciliação de documentos sem divergência; e diagnóstico de saúde com 22 verificações, 17 aprovadas, 5 avisos e nenhuma falha. O par formal de teste que falha antes e passa depois não foi emitido, porque o histórico de desenvolvimento guiado por testes está quebrado por defeito anterior a esta rodada; os casos de endurecimento acrescentados na revisão são regressões e não têm par próprio.
+
+\chapter{Discussão}
+\label{cap:discussao}
+
+A comparação mostra que cinco decisões de arquitetura e de processo do M1 eram transferíveis para o Core e podiam ser implementadas com testes e instrumentos de verificação próprios. O ganho mais concreto é epistemológico: cada adoção passou a ter um mecanismo que pode reprová-la. O guardião recusa um cegamento quebrado; a reconciliação falha quando um número diverge da fonte; a mutação reprova um portão que perde uma condição; a medição de intervenções declara os ciclos que não consegue medir.
+
+A adoção é parcial e, em um ponto central, mais fraca que a prática de origem. No M1, a custódia da resposta de referência se combina com ato assinado do dono para qualquer mudança de critério e com duas revisões externas por bloco de trabalho \cite{correa2026reproducao}; no Core, o guardião é um mecanismo local cuja custódia está na mesma conta do repositório. O M1 também declara limites próprios que ecoam os do Core: uma única corrida real; janelas de medição não idênticas; contagem de mensagens com critério alterado entre as janelas, o que impede medir redução; e um teste da regra de cegamento que só detecta mudanças nas pastas mostradas ao modelo, sem cobrir os demais caminhos possíveis \cite{correa2026auditoria}. A checagem de referência visível do guardião do Core também não é exaustiva.
+
+Os limites precisam ser lidos junto com os resultados.
+
+\textbf{A comparação é autoavaliação local.} O documento foi produzido pelo responsável pelo Core. Não houve auditor externo, revisão por pares, submissão a periódico ou aceite editorial. Os 12 achados vieram da revisão feita dentro da própria rodada e não foram submetidos a verificação por terceiro. O fato de os preprints do M1 também serem depositados como preprint não transfere crédito: são documentos independentes e nenhum deles traz evidência de revisão por pares.
+
+\textbf{A custódia do guardião é da mesma conta do repositório.} O recibo e o veredito bloqueiam rejulgamento acidental, não um processo com acesso à conta, que pode editar os três. O guardião impede ajustar o código ao gabarito depois de vê-lo, mas não impede que um modelo de linguagem já conheça o valor pelo treinamento, nem que uma senha fraca caia por tentativa e erro. Nenhum contrato cego real foi selado nesta rodada, porque isso depende de uma referência escolhida e guardada por uma pessoa.
+
+\textbf{A mutação mede condições da árvore sintática, não a semântica.} Desligar uma condição não reescreve o algoritmo, e o método não cobre condições fora das funções listadas. Ele mede a proteção daquelas regras, não a correção do portão inteiro.
+
+\textbf{A medição de intervenções é parcial.} Dos 1021 ciclos, 835 são anteriores ao banco de sessões e não podem ser medidos; 184 são mensuráveis e 161 têm sessão única. O número não é taxa de sucesso nem prova de que o Core reduz trabalho humano, e sessões de outras ferramentas não estão nesse banco. Só se comparam medições feitas com o mesmo critério.
+
+\textbf{A integração contínua não executou.} A conta do GitHub estava bloqueada por cobrança; portanto, a verificação de integração contínua não é evidência desta rodada. Os testes foram executados localmente, e esse é o escopo da evidência.
+
+\textbf{O preparo do DOI não é publicação.} Nenhum DOI foi emitido. Decidir o que pode ser publicado, antes de ligar o repositório ao Zenodo, é passo do responsável pelo projeto e não foi tomado nesta rodada.
+
+\textbf{A consulta ao M1 foi dirigida.} Os textos dos preprints não foram lidos integralmente nesta rodada, e a correspondência entre prática e passagem não foi conferida por terceiro. Uma versão anterior do registro da rodada afirmava que o código do M1 não é público; isso estava impreciso, pois o código da primeira versão é público sob Apache-2.0, e o do desenho reduzido descrito na auditoria permanece privado, segundo o próprio \emph{README} da auditoria. O registro foi corrigido. Essa licença exigiria atribuição caso código do M1 fosse reutilizado, o que não ocorreu.
+
+Uma afirmação mais forte do que a feita aqui exigiria, no mínimo, auditoria independente das cinco adoções; um contrato cego real selado e julgado por pessoa distinta de quem o implementou; e integração contínua executada em infraestrutura sob controle, com os resultados anexados. Nada disso foi feito, e o documento não o sugere.
+
+\chapter{Conclusão}
+
+O Core adotou cinco práticas descritas pelo M1: guardião cego da referência, números com fonte legível por máquina, uma mutação por regra dos portões, preparo do DOI sem emissão e contagem de intervenções humanas por ciclo. Cada uma tem especificação, implementação, testes e instrumento de verificação. A rodada incluiu revisão de segurança com 12 achados, todos tratados, e 181 testes verdes no estado final. O que se pode afirmar é modesto e delimitado: as práticas estão implementadas localmente e há mecanismos que podem reprová-las.
+
+O que não se pode afirmar também é claro: não há validação externa, revisão por pares nem aceite editorial; nenhum resultado científico do M1 foi reproduzido pelo Core; e permanecem os limites de custódia, de semântica da mutação e de cobertura da medição. Várias práticas do M1 não foram adotadas. Este relatório foi escrito para deixar essa fronteira visível, e não para apagá-la. O próximo passo coerente com o que foi medido não é declarar qualidade, mas submeter as cinco adoções a auditoria independente e a um contrato cego real, com os resultados anexados ao repositório.
+
+\postextual
+\bibliography{references}
+
+\end{document}

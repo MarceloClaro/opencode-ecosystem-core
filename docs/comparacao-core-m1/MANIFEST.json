@@ -1,0 +1,74 @@
+{
+  "spec": "SPEC-935-R1440",
+  "gerado_em": "2026-12-05T05:28:28Z",
+  "fonte_unica": "docs/comparacao-core-m1/main.tex",
+  "natureza": "autoavaliação local; não é validação externa, revisão por pares nem aceite editorial",
+  "arquivos": {
+    "main.tex": {
+      "sha256": "16e8093c24ab48ce57a3ab15cd0879aaefd8a314dcec6cd76ec19bb499bd970c",
+      "normalizacao": "fim de linha LF"
+    },
+    "references.bib": {
+      "sha256": "0b4c8c443278e3e23e1602a1635b0b150227e701eb3be5a2308f4705a39210c1",
+      "normalizacao": "fim de linha LF"
+    },
+    "main.pdf": {
+      "sha256": "efbc3356681ffeb7459bfc4f7103580c9c7047c3dab7954c951decb89805e00e",
+      "bytes": 254011,
+      "paginas": 15
+    },
+    "comparacao-core-m1.docx": {
+      "sha256": "ba3beb37bc20e3bff24bde4dba79e4b072d452a47a12527ceacae11e46cf2eb9",
+      "bytes": 49315,
+      "paragrafos": 95,
+      "quadros": 2,
+      "referencias": 4,
+      "secoes": 3
+    }
+  },
+  "ferramentas": {
+    "latexmk": "Latexmk, John Collins, 8 November 2026. Version 4.89",
+    "pdflatex": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "python-docx": "1.2.0",
+    "pypdf": "6.14.2"
+  },
+  "fontes_conferidas": {
+    "em": "2026-12-05",
+    "como": "manual, por consulta aos registros; o construtor não acessa a rede",
+    "itens": [
+      {
+        "chave": "correa2026a",
+        "doi": "10.5281/zenodo.23891979",
+        "registro": "DataCite",
+        "tipo": "preprint",
+        "licenca": "CC-BY-4.0"
+      },
+      {
+        "chave": "correa2026b",
+        "doi": "10.5281/zenodo.24785071",
+        "registro": "DataCite",
+        "tipo": "preprint",
+        "licenca": "CC-BY-4.0"
+      },
+      {
+        "chave": "wurzel2025",
+        "doi": "10.1063/5.0297357",
+        "registro": "Crossref",
+        "tipo": "artigo"
+      },
+      {
+        "chave": "correa2026c",
+        "url": "https://github.com/JorgeYuriDj/pesquisa-automatizada-m1",
+        "registro": "API do GitHub",
+        "tipo": "repositório",
+        "licenca": "Apache-2.0 (código); CC-BY-4.0 (textos)"
+      }
+    ]
+  },
+  "limites": [
+    "autoavaliação local feita pelo responsável pelo Core",
+    "consulta ao M1 dirigida: texto integral dos preprints não lido nesta rodada",
+    "DOCX deriva do mesmo main.tex; o sumário do DOCX é um campo que o Word atualiza",
+    "nenhuma renderização visual do PDF ou do DOCX por revisor humano foi registrada"
+  ]
+}
