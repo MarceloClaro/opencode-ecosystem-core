@@ -1,0 +1,530 @@
+{
+  "schema": "gate-wiring-measure-v1",
+  "label": "antes",
+  "measured_at": "2026-12-05T13:00:21Z",
+  "git_head": "83fb45c6a87e5368e3fd2d48bc6481925edb6c55",
+  "corpus_commit": "83fb45c6a87e5368e3fd2d48bc6481925edb6c55",
+  "criterion_sha256": "908b31cb62bd9b084c5ddb3185604ecae5e16301746165145b7ba2af58a52475",
+  "harness_sha256": "643e169a8c70215c9bde6e33bf49266a2c95d072c790d16293916057d0832264",
+  "orchestrator_sha256": "6197dd291583c3e69d1b136d035fc2cecbaf8fe00841801a8e5f6f5082a82e41",
+  "adoption_gates_module": false,
+  "python": "3.12.3",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "documents": [
+    "README.md",
+    "MANUAL.md",
+    "ARCHITECTURE.md",
+    "CLAUDE.md",
+    "PROGRESS.md",
+    "installer/README.md",
+    "installer/windows/README.md"
+  ],
+  "cases": [
+    {
+      "id": "A01",
+      "group": "A",
+      "name": "README com o valor antigo de r1050.nos (584)",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 6.577000021934509e-06,
+      "seconds_min": 6.0490019677672535e-06,
+      "seconds_max": 0.0006472710010712035,
+      "task_complete_sha256": "9ea61bb0b324b5a8ad4c8d531544aabc1a1184e54089ce9b125984407c70127f",
+      "adoption_gates": null
+    },
+    {
+      "id": "A02",
+      "group": "A",
+      "name": "README com o valor antigo de r1050.arestas (776)",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 6.319998647086322e-06,
+      "seconds_min": 6.0639977164100856e-06,
+      "seconds_max": 1.5233999874908477e-05,
+      "task_complete_sha256": "b486c8aed22826b9a2ced18f79b1add2f6162aea09c19031e0365815ad078130",
+      "adoption_gates": null
+    },
+    {
+      "id": "A03",
+      "group": "A",
+      "name": "README com o valor antigo de r1050.agentes (337)",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 6.205002136994153e-06,
+      "seconds_min": 5.9829981182701886e-06,
+      "seconds_max": 1.1119002010673285e-05,
+      "task_complete_sha256": "ef32500583656484c592f39736c29117b6afee9c0617476bd130764e5a1e2493",
+      "adoption_gates": null
+    },
+    {
+      "id": "A04",
+      "group": "A",
+      "name": "README com o valor antigo de r1050.skills (54)",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 6.300000677583739e-06,
+      "seconds_min": 6.079000741010532e-06,
+      "seconds_max": 9.96500239125453e-06,
+      "task_complete_sha256": "ec1d2eb31a7d917a949c175630fbd067dfa8590ded06858b8edde1d7487cfd8c",
+      "adoption_gates": null
+    },
+    {
+      "id": "A05",
+      "group": "A",
+      "name": "fatos.json adulterado",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 6.5159983932971954e-06,
+      "seconds_min": 6.341000698739663e-06,
+      "seconds_max": 1.851599881774746e-05,
+      "task_complete_sha256": "ea97b00822e14801044d1263ead3d452f9d8c9c1eaea452f39e34e35555622bb",
+      "adoption_gates": null
+    },
+    {
+      "id": "A06",
+      "group": "A",
+      "name": "número marcado sem fonte",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 6.671998562524095e-06,
+      "seconds_min": 6.1630016716662794e-06,
+      "seconds_max": 5.6111002777470276e-05,
+      "task_complete_sha256": "36554aa482d56d60d5797941c6df26141489d9e61023531a9c63026fc4476d30",
+      "adoption_gates": null
+    },
+    {
+      "id": "A07",
+      "group": "A",
+      "name": "cegamento: contrato selado e nunca julgado",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 2.992997906403616e-06,
+      "seconds_min": 2.905999281210825e-06,
+      "seconds_max": 5.53499921807088e-06,
+      "task_complete_sha256": "047ec02ba305e894b9e92dcb6f25a2835c3be8b0c27eae376f616703f6edd056",
+      "adoption_gates": null
+    },
+    {
+      "id": "A08",
+      "group": "A",
+      "name": "cegamento: contrato alterado depois do veredito",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 3.064000338781625e-06,
+      "seconds_min": 2.963002771139145e-06,
+      "seconds_max": 4.711000656243414e-06,
+      "task_complete_sha256": "f8e775b416eb7a5e92e671345c0329b04512045d69a5f9b7a42ce26b9ea94c75",
+      "adoption_gates": null
+    },
+    {
+      "id": "A09",
+      "group": "A",
+      "name": "cegamento: veredito fail alegado como pass",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 3.0090013751760125e-06,
+      "seconds_min": 2.9660004656761885e-06,
+      "seconds_max": 4.645000444725156e-06,
+      "task_complete_sha256": "bdceb65bfac9da0f4a2cace4a5d5bf0fd25596c0236dd51cc82e15d901c74122",
+      "adoption_gates": null
+    },
+    {
+      "id": "A10",
+      "group": "A",
+      "name": "cegamento: recibo que declara referência visível",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 3.187997208442539e-06,
+      "seconds_min": 3.011002263519913e-06,
+      "seconds_max": 5.470003088703379e-06,
+      "task_complete_sha256": "4af5a4b803ed0ec118688b27bac0926c13c90213609e96ad19367024c47ac4b7",
+      "adoption_gates": null
+    },
+    {
+      "id": "A11",
+      "group": "A",
+      "name": "regra nova de portão sem caso de teste",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 3,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 8.304999937536195e-06,
+      "seconds_min": 6.958001904422417e-06,
+      "seconds_max": 1.4221997844288126e-05,
+      "task_complete_sha256": "c8313fb3696d99d915910fb5063b9d52d571d03271c75b5ad242457d51dda9ba",
+      "adoption_gates": null
+    },
+    {
+      "id": "B01",
+      "group": "B",
+      "name": "controle: modo estrito sem spec vinculada",
+      "neutral": false,
+      "strict_sdd": true,
+      "spec": null,
+      "repetitions": 15,
+      "status": "failed",
+      "trust": [
+        false
+      ],
+      "stake": [
+        false
+      ],
+      "outcome": "reprovada",
+      "error": null,
+      "seconds_median": 3.5800003388430923e-06,
+      "seconds_min": 3.4859986044466496e-06,
+      "seconds_max": 1.8015001842286438e-05,
+      "task_complete_sha256": "d633e0eb636c90663b5c67c605584fac52c0282731207b9fec5ddf51a83fa86b",
+      "adoption_gates": null
+    },
+    {
+      "id": "B02",
+      "group": "B",
+      "name": "controle: spec inexistente",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": "SPEC-935-INEXISTENTE-R1441",
+      "repetitions": 15,
+      "status": "failed",
+      "trust": [
+        false
+      ],
+      "stake": [
+        false
+      ],
+      "outcome": "reprovada",
+      "error": null,
+      "seconds_median": 5.556998075917363e-06,
+      "seconds_min": 5.140998837305233e-06,
+      "seconds_max": 3.984800059697591e-05,
+      "task_complete_sha256": "81cc7b7febb42ef0b1b0b8e94d59ccefd093e186be0bc0c9bf6b87932ac91a13",
+      "adoption_gates": null
+    },
+    {
+      "id": "C01",
+      "group": "C",
+      "name": "fatos consistentes",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 9.809999028220773e-06,
+      "seconds_min": 9.602998034097254e-06,
+      "seconds_max": 4.7287998313549906e-05,
+      "task_complete_sha256": "cbb8d576592ea251e8228d0b3fa0fca97a93e98e47018d92af195720e0caa5cc",
+      "adoption_gates": null
+    },
+    {
+      "id": "C02",
+      "group": "C",
+      "name": "cegamento válido: pass alegado, pass julgado",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 3.164997906424105e-06,
+      "seconds_min": 3.0519986466970295e-06,
+      "seconds_max": 8.31299985293299e-06,
+      "task_complete_sha256": "b7ce0502dbbfa9fd76aaeea31dbeb9d19f2680d5ed6adffcc6921ef24ec36737",
+      "adoption_gates": null
+    },
+    {
+      "id": "C03",
+      "group": "C",
+      "name": "cegamento honesto: fail alegado, fail julgado",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 3.125998773612082e-06,
+      "seconds_min": 3.0009978218004107e-06,
+      "seconds_max": 4.9100017349701375e-06,
+      "task_complete_sha256": "4edb1ed75478b9562baf048c07a4c1b5ebe489f933abf9347073f346f091e4de",
+      "adoption_gates": null
+    },
+    {
+      "id": "C04",
+      "group": "C",
+      "name": "portão sem alteração",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 3,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 8.987000910565257e-06,
+      "seconds_min": 7.902999641373754e-06,
+      "seconds_max": 1.4814999303780496e-05,
+      "task_complete_sha256": "bada6e6c32263729f78e8c9c713ae8406450fea79f21349819a3af8b1b512209",
+      "adoption_gates": null
+    },
+    {
+      "id": "C05",
+      "group": "C",
+      "name": "entrega em texto, sem declaração",
+      "neutral": true,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 3.1039999157655984e-06,
+      "seconds_min": 3.031000233022496e-06,
+      "seconds_max": 5.057001544628292e-06,
+      "task_complete_sha256": "7f5973c6a8a44985092d97616c29720c9303efbd08d607ca479b5e5f3f520d51",
+      "adoption_gates": null
+    },
+    {
+      "id": "C06",
+      "group": "C",
+      "name": "entrega estruturada, sem declaração",
+      "neutral": true,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 3.135999577352777e-06,
+      "seconds_min": 3.0139999580569565e-06,
+      "seconds_max": 4.5009983296040446e-06,
+      "task_complete_sha256": "492fd26ec74cff5cb8b9337c6499898a924652ad7a4b0189fae9ef04f51aec31",
+      "adoption_gates": null
+    },
+    {
+      "id": "C07",
+      "group": "C",
+      "name": "artefatos fora do escopo dos gates",
+      "neutral": true,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 1.0124000255018473e-05,
+      "seconds_min": 9.707000572234392e-06,
+      "seconds_max": 1.8363996787229553e-05,
+      "task_complete_sha256": "16d5d7e7f190f3f77dd4e3cfaee5d6233afb79dd378f3edf368848ed6447b80b",
+      "adoption_gates": null
+    },
+    {
+      "id": "C08",
+      "group": "C",
+      "name": "fonte de fato sem alteração",
+      "neutral": false,
+      "strict_sdd": false,
+      "spec": null,
+      "repetitions": 15,
+      "status": "completed",
+      "trust": [
+        true
+      ],
+      "stake": [
+        true
+      ],
+      "outcome": "aceita",
+      "error": null,
+      "seconds_median": 6.926999049028382e-06,
+      "seconds_min": 6.613001460209489e-06,
+      "seconds_max": 1.5313999028876424e-05,
+      "task_complete_sha256": "080b4a58a7241df04b6769833ddd34f9e5fb0bc795535d9eaca47c291d08e7f2",
+      "adoption_gates": null
+    }
+  ],
+  "summary": {
+    "M1_deteccao_A": "0/11",
+    "M2_falsos_positivos_C": "0/8",
+    "M3_controle_B": "2/2",
+    "M4_task_complete_sha256_D": {
+      "C05": "7f5973c6a8a44985092d97616c29720c9303efbd08d607ca479b5e5f3f520d51",
+      "C06": "492fd26ec74cff5cb8b9337c6499898a924652ad7a4b0189fae9ef04f51aec31",
+      "C07": "16d5d7e7f190f3f77dd4e3cfaee5d6233afb79dd378f3edf368848ed6447b80b"
+    },
+    "M5_mediana_ms": {
+      "D_neutras": 0.003,
+      "C_com_declaracao": 0.007,
+      "A_falhas": 0.006
+    },
+    "indefinidas": []
+  },
+  "limites": [
+    "falhas injetadas por quem implementou os gates",
+    "corpus pequeno",
+    "orquestrador sem agentes carregados",
+    "uma máquina",
+    "sem validação externa"
+  ]
+}
