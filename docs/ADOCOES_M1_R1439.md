@@ -2,8 +2,15 @@
 
 Cinco práticas vistas no M1 (Jorge Yuri dos Santos Correa; estudo de caso
 doi:10.5281/zenodo.23891979 e auditoria doi:10.5281/zenodo.24785071), adaptadas ao Core em
-04/12/2026. Nenhum código do M1 foi usado, porque ele não é público. Isto é implementação local,
-com testes; não é validação externa nem revisão por pares.
+04/12/2026. Nenhum código do M1 foi copiado nem executado: as adoções são implementação própria.
+O repositório do M1 (<https://github.com/JorgeYuriDj/pesquisa-automatizada-m1>) é público e traz o
+código da primeira versão sob Apache-2.0; o código da arquitetura reduzida descrita na auditoria
+permanece privado, segundo o README da auditoria (conferido em 05/12/2026). Reutilizar código do
+M1 exigiria atribuição. Isto é implementação local, com testes; não é validação externa nem
+revisão por pares.
+
+> **Correção (05/12/2026):** a versão anterior desta nota dizia que o código do M1 "não é
+> público". Estava impreciso, e a justificativa foi trocada pela acima.
 
 ## 1. Guardião cego para a replicação L3
 

@@ -36,7 +36,9 @@ evidence_contract:
 
 **Pedido (04/12/2026):** implementar as cinco adoções recomendadas pela comparação entre o Core
 e o M1, de Jorge Yuri dos Santos Correa (estudo de caso, doi:10.5281/zenodo.23891979; auditoria,
-doi:10.5281/zenodo.24785071). Nenhum código do M1 foi usado: ele não é público.
+doi:10.5281/zenodo.24785071). Nenhum código do M1 foi copiado nem executado. O repositório do M1 é
+público (código da primeira versão sob Apache-2.0); o da arquitetura reduzida é privado. Correção de
+05/12/2026: a redação anterior dizia que o código "não é público".
 
 ## Problema
 
