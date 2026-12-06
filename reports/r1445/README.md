@@ -34,8 +34,17 @@ o novo bloco; essas alterações anteriores permanecem fora do commit. A spec R1
 sessão não foi alterada ou usada como autorização para recolher todos os arquivos pendentes.
 O índice temporário também inclui apenas o ciclo R1445 do registro compartilhado.
 
-Hooks são desativados por invocação para impedir push automático. O pull será feito sem rebase
-em worktree separado; a promoção para `main` só poderá ocorrer por fast-forward e sem colisões
-com alterações pendentes. O resultado operacional — sucesso, conflito ou impedimento — será
-registrado por comandos/ancestrais reais no relatório local em `/tmp/opencode/r1445-readme/` e
-na memória metacognitiva, não presumido pelo plano. Nenhum push está autorizado nesta operação.
+Hooks foram desativados por invocação para impedir push automático. O commit documental é
+`1473448fa248e84b073f8d02510b594f8ee3cffe`. O pull sem rebase foi executado em worktree separado,
+produziu o merge `8c2f4a0eeca2a35ead8b9d8dd8810612a809c78c` e integrou o `origin/main` consultado
+(`89f4612820b5cf9b0b86691ad49faf684a554e11`) sem conflitos. A promoção para `main` foi por
+fast-forward, preservando ambos os históricos, 26 arquivos modificados, 165 arquivos não rastreados
+e o conteúdo anteriormente preparado no índice. A conferência abortou uma preparação inicial
+quando outra sessão reconciliou contagens no README; essas alterações foram reexaminadas e
+preservadas, não incorporadas ao bloco próprio nem sobrescritas.
+
+Depois da integração: **16 testes documentais passando**, Ruff sem apontamentos no teste novo e
+doctor com 17 pass, cinco avisos e zero falhas estruturais. Isso não reexecuta a suíte global nem
+certifica todo o código trazido pelo remoto. O recibo operacional está em `git-result.json`, os
+testes em `recibos/pos-pull.*` e os logs completos em `/tmp/opencode/r1445-readme/`. A operação foi
+registrada na memória metacognitiva; nenhum push foi realizado.

@@ -8,12 +8,15 @@
   "review_kind": "internal_static_reading",
   "failure_reflection": "767ebe52-e46e-4022-bec3-7eccbe908e27",
   "external_validation": false,
-  "git_integration_status": "not_yet_executed",
+  "git_integration_status": "completed_without_conflicts",
   "cycle_r1445_canonical_sha256": "583277aa27d55bcbcc7c7dfd904f572e0e0f28394379e028082d0476877b3917",
   "artifacts": {
-    "reports/r1445/README.md": "54c9fe1f058e78c8bad806a00bbe88e1b713d3075fffb54bd90fd62bcffb5723",
+    "reports/r1445/README.md": "14295d7806dce07fbcebd8b1e45ae65baf86d7d30d0cbb2ff532b04b6baec032",
+    "reports/r1445/git-result.json": "cc4fb186a6496b61d1062a1f7662e1a1b5784eb4f2f8f34391b085e54f12efda",
     "reports/r1445/recibos/green.log": "dc73d5669fe02105037ac272969a74c0e92d8e4eda11ab9f36efd14f0fd1c648",
     "reports/r1445/recibos/green.xml": "cc22c62fdb5b8c8b9d199d265b32047d1bffdbace9736a20f6a84dacbf6c15a0",
+    "reports/r1445/recibos/pos-pull.log": "c08ab5f54f9e666b55d18a44d1a5a7fae18da494c5cdea11248f9cf0b46fb24d",
+    "reports/r1445/recibos/pos-pull.xml": "c6dbd9968b369d3162c456b1a31b9e4e71e96b0e5b5a0f67009ce81b96c12ec8",
     "reports/r1445/recibos/red.log": "afb9c3dc4c438621a313524909531ec17e8c1a27c6a243e26f9e653c34c2238b",
     "reports/r1445/recibos/red.xml": "3dec22a302bc9c8e8400d5f03d06a50ca4ac734e6ce5515f6c7e8d83595bafc9",
     "reports/r1445/recibos/regressao-final.log": "97b6b9ec85e5a750b2fbf03e54d8d6878caff82a3872c588cef664c4dcd14c65",
@@ -22,5 +25,18 @@
     "reports/r1445/recibos/spec-verifier.json": "49694be8076d3d87ba99c20b7dc1d6cfcfbd3f548ef565ca32bdc1e47b9c3646",
     "specs/SPEC-935-R1445-readme-pos-m1.md": "4bf18fa02b4142dce20af5e4b17c415b53c48051386373427f4f954df44c267d",
     "tests/test_r1445_readme_pos_m1.py": "063636d3fe7c8482dfe195d03081a5d75b57036ca6c378b27831eb8ae781071f"
+  },
+  "git_result": {
+    "documentation_commit": "1473448fa248e84b073f8d02510b594f8ee3cffe",
+    "integration_commit": "8c2f4a0eeca2a35ead8b9d8dd8810612a809c78c",
+    "origin_main": "89f4612820b5cf9b0b86691ad49faf684a554e11",
+    "promoted_by_fast_forward": true,
+    "push": false
+  },
+  "post_pull_documentation_tests": {
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
   }
 }
