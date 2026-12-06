@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_spec_tem_tres_criterios_executaveis ___________________
+tests/test_r1445_readme_pos_m1.py:80: in test_spec_tem_tres_criterios_executaveis
+    assert {criterion.criterion_id for criterion in spec.criteria} == {"R1445-1", "R1445-2", "R1445-3"}
+E   AssertionError: assert set() == {'R1445-1', '...2', 'R1445-3'}
+E     
+E     Extra items in the right set:
+E     'R1445-1'
+E     'R1445-3'
+E     'R1445-2'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+INFO     mci-metabus:metabus.py:345 Subscribed to topic: agent.register
+INFO     mci-metabus:metabus.py:345 Subscribed to topic: task.post
+INFO     mci-metabus:metabus.py:345 Subscribed to topic: task.volunteer
+INFO     mci-metabus:metabus.py:345 Subscribed to topic: task.complete
+INFO     mci-metabus:metabus.py:345 Subscribed to topic: metacognition.reflect_request
+INFO     sdd-engine:spec_engine.py:1086 425 especificações formais carregadas.
+INFO     sdd-engine:spec_engine.py:1086 425 especificações formais carregadas.
+=========================== short test summary info ============================
+FAILED tests/test_r1445_readme_pos_m1.py::test_spec_tem_tres_criterios_executaveis
+1 failed in 14.10s

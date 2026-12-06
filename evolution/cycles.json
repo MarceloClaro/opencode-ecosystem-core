@@ -29572,6 +29572,36 @@
       "origin_commit": "",
       "state_merkle_root": "",
       "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1445",
+      "objective": "Atualizar README com implementações, evidências e avaliação pós-M1 e preparar commit/pull sem destruição de alterações concorrentes — SPEC-935-R1445",
+      "changes": [
+        "README: bloco próprio R1439–R1443 com evolução da governança, recibos pareados, papéis/custódia e fronteira honesta; 40 focais contidos nos 538, sem alegar suíte global ou superioridade ao M1.",
+        "Seis testes R1445; cinco RED antes do bloco e um RED para título de critérios; regressão documental R1440/R1445 com 16 testes passando e Ruff sem apontamentos no teste novo.",
+        "SpecVerifier emite 3/3 critérios aprovados no escopo criteria_only, não aprovação formal de entrega de software.",
+        "Revisão interna independente da redação por readme-contract-audit, task-15d41ef8; números/escopos conferem por leitura, sem validação externa.",
+        "Preparação do README de commit parte de HEAD mais somente o novo bloco, sem capturar edições prévias de outra sessão; índice isolado e ciclo R1445 isolado do registro compartilhado.",
+        "Pull planejado com merge em worktree temporário; promover somente por fast-forward sem colisões. Resultado efetivo será registrado após os comandos, sem presumir conclusão."
+      ],
+      "score": null,
+      "lessons": [
+        "README compartilhado pode conter trabalho alheio: montar o blob do commit a partir de HEAD e do bloco próprio, preservando o restante no working tree.",
+        "Título da seção faz parte do contrato do parser SDD. Testar a extração dos IDs evita tratar YAML presente como critério executável carregado.",
+        "Pull com commits divergentes e índice sujo exige preservar ambos os lados e o índice existente; integrar em árvore isolada e só depois promover com fast-forward seguro.",
+        "Avaliar evolução como mudança de controle de entrega e rastreabilidade, com corpus e escopo delimitados; não transformar contagens ou revisão interna em mérito científico."
+      ],
+      "timestamp": 1796589189.7215078,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
     }
   ],
   "legacy_migrations": [

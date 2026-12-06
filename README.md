@@ -204,6 +204,58 @@ disponibilidade. O detalhamento com status por spec e limites está em
 (artigo de Crateús) e R1404–R1417 (piloto de três domínios) contêm etapas
 `specified`/`draft`; elas não são apresentadas aqui como concluídas.
 
+<!-- pos-m1-r1445:start -->
+## Evolução após a comparação com o M1 (R1439–R1443)
+
+**Avaliação: avanço em governança e rastreabilidade da entrega, não em mérito científico
+demonstrado.** O Core passou de componentes separados a gates ligados ao orquestrador, com
+contratos, recibos e contraprovas. Essa evolução **não demonstra superioridade** ao M1, não
+reproduz seus resultados e não equivale a uma avaliação comparativa de inteligência. A comparação
+documental foi dirigida; não houve leitura integral de todos os preprints nem execução do código
+do M1 nesta sequência de adoções.
+
+| Rodada | Implementação observável | O que mudou e o que não garante |
+|---|---|---|
+| **R1439** | guardião cego, números ligados às fontes, mutação por condição, registro de intervenções e preparação da citação do software | Práticas de auditabilidade viraram código e registros locais; DOI preparado não é DOI emitido. [Registro das adoções](docs/ADOCOES_M1_R1439.md). |
+| **R1440** | relatório técnico ABNT com fontes, PDF/DOCX e manifesto | A comparação ganhou um documento rastreável; as contagens do relatório são históricas, não a contagem atual. [Relatório e artefatos](docs/comparacao-core-m1/main.tex). |
+| **R1441** | gates de fatos, cegamento, mutação e infraestrutura chamados na conclusão da entrega pelo orquestrador | A reprovação passa a impedir sucesso/stake; o gate só confere o que a entrega declara e a revisão de infraestrutura é autorização do operador, não prova humana autenticada. [Spec da integração](specs/SPEC-935-R1441-gates-no-orquestrador.md). |
+| **R1443** | papéis distintos, resolução de especialistas, relator ligado ao implementador e custódia vinculada ao veredito inteiro | Papéis declarados precisam corresponder ao contrato; o recibo cobre também juiz, marca interna e resultado. Contratos legados genuinamente sem papéis continuam aceitos, marcados como separação ausente. Resolver um ID não comprova identidade ou execução do especialista. [Spec dos papéis](specs/SPEC-935-R1443-verificacao-cega-papeis.md). |
+
+### Evidências locais e escopo da avaliação
+
+- **Medição pareada R1441:** no mesmo corpus e critério, a detecção dos casos inválidos passou de
+  **0/11 para 11/11**, com **0/8 falsos positivos** e **2/2 controles SDD** preservados.
+  É uma medição de ligação dos gates em casos definidos, não de descoberta científica nem de
+  generalização para qualquer tarefa. [Recibo antes/depois](reports/r1441/comparacao.json).
+- **Snapshot R1443:** **40 testes** focais e uma regressão selecionada de **538 testes** aprovados;
+  **não é a suíte global**. A mutação examinou **42 condições** do guardião e **102 condições** do
+  gate de adoções, com **zero sobreviventes** pelo instrumento usado.
+  Os 40 focais estão incluídos nos 538, não são uma bateria adicional.
+  [Manifesto e hashes](reports/r1443/manifest.json) e [escopo dos testes](reports/r1443/REVISAO.md).
+- **Correção guiada por revisão interna:** um executor separado encontrou quatro falhas:
+  vínculo contrato/veredito ausente, juiz fora do recibo, resolução de catálogo isolada e resumo
+  dependente da última alegação. As 13 contraprovas falharam antes da correção; o reprodutor
+  arquivado executou 13 RED, três controles e 16 GREEN. Outro especialista do Core confirmou as
+  correções por leitura estática. [Revisão, reprodução e limites](reports/r1443/REVISAO.md).
+
+**O aprendizado de engenharia foi específico:** ter um hash do contrato não protege os campos
+copiados para o veredito; ter zero condições sobreviventes não demonstra uma invariável que
+nunca foi implementada ou testada. Por isso os vínculos e as contraprovas foram acrescentados,
+em vez de transformar uma contagem de testes em nota de qualidade.
+
+### Pendências e fronteira de confiança
+
+No checkpoint R1443, o **histórico TDD formal** continua **pendente**: cinco critérios passaram
+somente no escopo `criteria_only`, com `red_history_valid: false`. Havia também **duas falhas
+preexistentes** de consistência dos guias fora do escopo da rodada; a suíte global não foi
+declarada aprovada. Novas verificações devem distinguir esse snapshot do estado posterior.
+
+Esta é **revisão interna** e **não é validação externa**. Pelo limite **A5**, um processo com acesso
+à **mesma conta** ainda pode forjar selo, contrato, veredito e custódia; um modelo pode já conhecer
+a referência pelo treinamento. Sem custódia configurada, a autenticidade é `nao_verificada`.
+Esta sequência **não promove L4**, não emite aceite editorial nem certificação científica.
+<!-- pos-m1-r1445:end -->
+
 ## MCP, autonomia e métricas (R1088–R1109)
 
 Esta rodada corrigiu a camada de integração MCP, publicou um servidor local

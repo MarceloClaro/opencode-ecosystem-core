@@ -1,0 +1,59 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_________________ test_readme_explica_as_implementacoes_pos_m1 _________________
+tests/test_r1445_readme_pos_m1.py:20: in test_readme_explica_as_implementacoes_pos_m1
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x81301e0>('<!-- pos-m1-r1445:end -->')
+E    +    where <built-in method count of str object at 0x81301e0> = '<div align="center">\n\n<img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n</div>\n'.count
+_______________ test_medicao_pareada_confere_com_o_recibo_r1441 ________________
+tests/test_r1445_readme_pos_m1.py:27: in test_medicao_pareada_confere_com_o_recibo_r1441
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x82be460>('<!-- pos-m1-r1445:end -->')
+E    +    where <built-in method count of str object at 0x82be460> = '<div align="center">\n\n<img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n</div>\n'.count
+____________ test_resultados_r1443_conferem_com_manifesto_e_recibos ____________
+tests/test_r1445_readme_pos_m1.py:40: in test_resultados_r1443_conferem_com_manifesto_e_recibos
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x8361c10>('<!-- pos-m1-r1445:end -->')
+E    +    where <built-in method count of str object at 0x8361c10> = '<div align="center">\n\n<img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n</div>\n'.count
+_________ test_avaliacao_distingue_rigor_interno_de_validacao_externa __________
+tests/test_r1445_readme_pos_m1.py:54: in test_avaliacao_distingue_rigor_interno_de_validacao_externa
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x84053c0>('<!-- pos-m1-r1445:end -->')
+E    +    where <built-in method count of str object at 0x84053c0> = '<div align="center">\n\n<img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n</div>\n'.count
+___________ test_links_locais_da_atualizacao_apontam_para_artefatos ____________
+tests/test_r1445_readme_pos_m1.py:63: in test_links_locais_da_atualizacao_apontam_para_artefatos
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x84a8b70>('<!-- pos-m1-r1445:end -->')
+E    +    where <built-in method count of str object at 0x84a8b70> = '<div align="center">\n\n<img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n</div>\n'.count
+=========================== short test summary info ============================
+FAILED tests/test_r1445_readme_pos_m1.py::test_readme_explica_as_implementacoes_pos_m1
+FAILED tests/test_r1445_readme_pos_m1.py::test_medicao_pareada_confere_com_o_recibo_r1441
+FAILED tests/test_r1445_readme_pos_m1.py::test_resultados_r1443_conferem_com_manifesto_e_recibos
+FAILED tests/test_r1445_readme_pos_m1.py::test_avaliacao_distingue_rigor_interno_de_validacao_externa
+FAILED tests/test_r1445_readme_pos_m1.py::test_links_locais_da_atualizacao_apontam_para_artefatos
+5 failed in 0.28s

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="5" time="0.253" timestamp="2026-12-06T17:23:38.876788-03:00" hostname="OPENCODE"><testcase classname="tests.test_r1445_readme_pos_m1" name="test_readme_explica_as_implementacoes_pos_m1" time="0.004"><failure message="AssertionError: falta bloco pós-M1 delimitado e único&#10;assert 0 == 1&#10; +  where 0 = &lt;built-in method count of str object at 0x81301e0&gt;('&lt;!-- pos-m1-r1445:end --&gt;')&#10; +    where &lt;built-in method count of str object at 0x81301e0&gt; = '&lt;div align=&quot;center&quot;&gt;\n\n&lt;img src=&quot;docs/images/readme-hero.svg&quot; alt=&quot;OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count">tests/test_r1445_readme_pos_m1.py:20: in test_readme_explica_as_implementacoes_pos_m1
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = &lt;built-in method count of str object at 0x81301e0&gt;('&lt;!-- pos-m1-r1445:end --&gt;')
+E    +    where &lt;built-in method count of str object at 0x81301e0&gt; = '&lt;div align="center"&gt;\n\n&lt;img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count</failure></testcase><testcase classname="tests.test_r1445_readme_pos_m1" name="test_medicao_pareada_confere_com_o_recibo_r1441" time="0.003"><failure message="AssertionError: falta bloco pós-M1 delimitado e único&#10;assert 0 == 1&#10; +  where 0 = &lt;built-in method count of str object at 0x82be460&gt;('&lt;!-- pos-m1-r1445:end --&gt;')&#10; +    where &lt;built-in method count of str object at 0x82be460&gt; = '&lt;div align=&quot;center&quot;&gt;\n\n&lt;img src=&quot;docs/images/readme-hero.svg&quot; alt=&quot;OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count">tests/test_r1445_readme_pos_m1.py:27: in test_medicao_pareada_confere_com_o_recibo_r1441
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = &lt;built-in method count of str object at 0x82be460&gt;('&lt;!-- pos-m1-r1445:end --&gt;')
+E    +    where &lt;built-in method count of str object at 0x82be460&gt; = '&lt;div align="center"&gt;\n\n&lt;img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count</failure></testcase><testcase classname="tests.test_r1445_readme_pos_m1" name="test_resultados_r1443_conferem_com_manifesto_e_recibos" time="0.002"><failure message="AssertionError: falta bloco pós-M1 delimitado e único&#10;assert 0 == 1&#10; +  where 0 = &lt;built-in method count of str object at 0x8361c10&gt;('&lt;!-- pos-m1-r1445:end --&gt;')&#10; +    where &lt;built-in method count of str object at 0x8361c10&gt; = '&lt;div align=&quot;center&quot;&gt;\n\n&lt;img src=&quot;docs/images/readme-hero.svg&quot; alt=&quot;OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count">tests/test_r1445_readme_pos_m1.py:40: in test_resultados_r1443_conferem_com_manifesto_e_recibos
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = &lt;built-in method count of str object at 0x8361c10&gt;('&lt;!-- pos-m1-r1445:end --&gt;')
+E    +    where &lt;built-in method count of str object at 0x8361c10&gt; = '&lt;div align="center"&gt;\n\n&lt;img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count</failure></testcase><testcase classname="tests.test_r1445_readme_pos_m1" name="test_avaliacao_distingue_rigor_interno_de_validacao_externa" time="0.002"><failure message="AssertionError: falta bloco pós-M1 delimitado e único&#10;assert 0 == 1&#10; +  where 0 = &lt;built-in method count of str object at 0x84053c0&gt;('&lt;!-- pos-m1-r1445:end --&gt;')&#10; +    where &lt;built-in method count of str object at 0x84053c0&gt; = '&lt;div align=&quot;center&quot;&gt;\n\n&lt;img src=&quot;docs/images/readme-hero.svg&quot; alt=&quot;OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count">tests/test_r1445_readme_pos_m1.py:54: in test_avaliacao_distingue_rigor_interno_de_validacao_externa
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = &lt;built-in method count of str object at 0x84053c0&gt;('&lt;!-- pos-m1-r1445:end --&gt;')
+E    +    where &lt;built-in method count of str object at 0x84053c0&gt; = '&lt;div align="center"&gt;\n\n&lt;img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count</failure></testcase><testcase classname="tests.test_r1445_readme_pos_m1" name="test_links_locais_da_atualizacao_apontam_para_artefatos" time="0.003"><failure message="AssertionError: falta bloco pós-M1 delimitado e único&#10;assert 0 == 1&#10; +  where 0 = &lt;built-in method count of str object at 0x84a8b70&gt;('&lt;!-- pos-m1-r1445:end --&gt;')&#10; +    where &lt;built-in method count of str object at 0x84a8b70&gt; = '&lt;div align=&quot;center&quot;&gt;\n\n&lt;img src=&quot;docs/images/readme-hero.svg&quot; alt=&quot;OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count">tests/test_r1445_readme_pos_m1.py:63: in test_links_locais_da_atualizacao_apontam_para_artefatos
+    text = section()
+           ^^^^^^^^^
+tests/test_r1445_readme_pos_m1.py:15: in section
+    assert readme.count(START) == readme.count(END) == 1, "falta bloco pós-M1 delimitado e único"
+E   AssertionError: falta bloco pós-M1 delimitado e único
+E   assert 0 == 1
+E    +  where 0 = &lt;built-in method count of str object at 0x84a8b70&gt;('&lt;!-- pos-m1-r1445:end --&gt;')
+E    +    where &lt;built-in method count of str object at 0x84a8b70&gt; = '&lt;div align="center"&gt;\n\n&lt;img src="docs/images/readme-hero.svg" alt="OpenCode Ecosystem Core — evidência antes da narr...adge/License-MIT-green?style=for-the-badge)](LICENSE)\n\n**[⬆ voltar ao topo](#-opencode-ecosystem-core)**\n\n&lt;/div&gt;\n'.count</failure></testcase></testsuite></testsuites>
