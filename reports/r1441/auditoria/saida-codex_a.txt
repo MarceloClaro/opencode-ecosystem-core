@@ -1,0 +1,123 @@
+{
+  "revisor": "codex",
+  "escopo_lido": [
+    "reports/r1441/auditoria/escopo.md",
+    "scientific_lab/blind_guardian.py",
+    "scripts/reconcile_operational_docs.py",
+    "docs/fatos.json",
+    "README.md (marcadores de fatos e contagem de checks)",
+    "marceloclaro/adoption_gates.py",
+    "marceloclaro/orchestrator.py (report_completion e _verify_adoption_gates)",
+    "scripts/gate_mutation.py (tabela GATES e execução da mutação)",
+    "scripts/gate_mutation_adocoes.py",
+    "tests/test_r1439_gate_rules.py (casos do guardião)",
+    "tests/test_r1439_adocoes.py (casos do guardião, dos fatos e da mutação)",
+    "tests/test_r1441_gates_no_orquestrador.py (inventário dos casos)",
+    "tests/test_r1441_gate_rules.py (trechos pertinentes aos achados)",
+    "specs/SPEC-935-R1439-adocoes-m1.md (critérios pertinentes)",
+    "specs/SPEC-935-R1441-gates-no-orquestrador.md (contrato e critério de medição)",
+    "docs/ADOCOES_M1_R1439.md (seções pertinentes)",
+    "docs/comparacao-core-m1/main.tex (trechos pertinentes)",
+    "reports/r1441/comparacao.json (trecho inicial)",
+    "reports/r1441/mutacao.json (trecho inicial)"
+  ],
+  "achados": [
+    {
+      "id": "A1",
+      "frente": 1,
+      "severidade": "alta",
+      "arquivo": "scientific_lab/blind_guardian.py",
+      "linhas": "161-207",
+      "afirmacao": "CWE-362. Dois julgamentos concorrentes do mesmo contrato podem comparar resultados distintos e gravar vereditos ou recibos conflitantes.",
+      "como_reproduzir": "Na análise do fluxo, considere duas chamadas que passem pela verificação de julgamento prévio e leiam o selo antes da primeira renomeação. Ambas calculam e gravam o veredito e acrescentam o recibo antes de disputar a renomeação. A falha da segunda renomeação ocorre depois dessas gravações.",
+      "correcao_sugerida": "Adquirir um bloqueio exclusivo por contrato antes de ler o selo, repetir as verificações dentro dele e publicar o veredito de forma atômica. Definir como recuperar interrupções entre a gravação do veredito, do recibo e o consumo do selo.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A2",
+      "frente": 1,
+      "severidade": "baixa",
+      "arquivo": "docs/ADOCOES_M1_R1439.md",
+      "linhas": "24-29",
+      "afirmacao": "A documentação orienta usar `--revelar` depois do julgamento, mas essa sequência encerra antes de revelar a referência.",
+      "como_reproduzir": "Compare a sequência documentada com `judge`. A primeira chamada renomeia o selo na linha 207. A segunda exige o selo original na linha 162, antes de avaliar `reveal`.",
+      "correcao_sugerida": "Documentar `--revelar` como opção do primeiro julgamento ou implementar uma operação separada que confira o compromisso e revele o conteúdo sem comparar novamente.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A3",
+      "frente": 2,
+      "severidade": "media",
+      "arquivo": "scripts/reconcile_operational_docs.py",
+      "linhas": "17-19,45-53",
+      "afirmacao": "CWE-20. Um marcador de fato que abrange mais de uma linha é ignorado e pode deixar um número divergente passar pela conferência.",
+      "como_reproduzir": "Considere um marcador existente cujo valor divergente esteja em uma linha separada do comentário de abertura. O trecho `.*?` não atravessa a quebra de linha e a substituição não analisa esse marcador.",
+      "correcao_sugerida": "Validar os pares de marcadores e definir explicitamente se conteúdo multilinha será reconciliado ou rejeitado. Cobrir marcadores incompletos e aninhados com testes.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A4",
+      "frente": 2,
+      "severidade": "media",
+      "arquivo": "scripts/reconcile_operational_docs.py",
+      "linhas": "34-42",
+      "afirmacao": "CWE-22 e CWE-20. A reconciliação aceita fontes fora da raiz e valores que não são números, embora o registro descreva fontes versionadas e fatos numéricos.",
+      "como_reproduzir": "Na leitura estática, um caminho absoluto em `fonte` substitui a raiz, e um caminho relativo com `..` pode sair dela. Um campo JSON textual chega intacto à formatação, que aceita texto quando o marcador não especifica um formato numérico.",
+      "correcao_sugerida": "Validar o esquema do catálogo, exigir que cada fonte seja um arquivo regular cujo caminho canônico permaneça na raiz e aceitar apenas inteiros ou números finitos como resultado da medição.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A5",
+      "frente": 6,
+      "severidade": "alta",
+      "arquivo": "marceloclaro/adoption_gates.py",
+      "linhas": "154-177",
+      "afirmacao": "CWE-345. O gate de cegamento aceita documentos produzidos sem a custódia do guardião, pois o hash verifica a consistência entre arquivos públicos e não autentica o veredito.",
+      "como_reproduzir": "A própria fixture `sealed` em `tests/test_r1441_gate_rules.py`, linhas 51–62, escreve o contrato e o veredito à mão, calcula o hash público e serve aos casos positivos sem usar a custódia. O gate também não vincula o veredito à entrega analisada.",
+      "correcao_sugerida": "Exigir uma atestação autenticada do guardião, com a credencial fora do alcance de quem escreve os artefatos da entrega. Vincular a atestação ao contrato, ao resultado e ao identificador ou hash da entrega.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A6",
+      "frente": 6,
+      "severidade": "media",
+      "arquivo": "marceloclaro/adoption_gates.py",
+      "linhas": "112-124",
+      "afirmacao": "CWE-20. O gate de fatos usa a contagem declarada no README como valor esperado para os inventários de checks, sem consultar o diagnóstico.",
+      "como_reproduzir": "Compare `check_facts`, que extrai a contagem do README, com `main` de `scripts/reconcile_operational_docs.py`, que a obtém de `run_doctor()`. Se os inventários gerados concordarem entre si com uma contagem errada, o gate aceita essa contagem. O teste de `tests/test_r1439_adocoes.py`, linhas 57–75, adota a mesma fonte circular.",
+      "correcao_sugerida": "Obter a contagem de uma fonte independente do texto conferido e testar uma divergência em que todos os inventários concordem entre si, mas discordem dessa fonte.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A7",
+      "frente": 6,
+      "severidade": "media",
+      "arquivo": "marceloclaro/adoption_gates.py",
+      "linhas": "91-107,240-243",
+      "afirmacao": "CWE-754. Quando o motor de mutação está ausente, uma entrega que declara o arquivo de casos deixa de acionar a verificação em vez de ser reprovada por indisponibilidade.",
+      "como_reproduzir": "O próprio teste em `tests/test_r1441_gate_rules.py`, linhas 159–160, confirma que um motor ausente produz uma lista vazia de alvos. Esse retorno ocorre antes da condição que reconhece o arquivo de casos. Sem outro gate aplicável, `verify_delivery` retorna `None`.",
+      "correcao_sugerida": "Determinar a aplicabilidade com uma lista confiável de módulos e arquivos de casos. Para uma entrega aplicável, reprovar explicitamente se o motor ou seu catálogo estiver indisponível.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A8",
+      "frente": 6,
+      "severidade": "media",
+      "arquivo": "marceloclaro/adoption_gates.py",
+      "linhas": "195-225",
+      "afirmacao": "CWE-20. O gate de mutação aceita como aprovação um relatório com zero regras avaliadas.",
+      "como_reproduzir": "Na análise estática, a linha de resumo `0 regras, 0 sem proteção`, com código de saída zero, atende a todas as condições de aprovação. A verificação usa a ausência de sobreviventes sem exigir que alguma regra tenha sido avaliada.",
+      "correcao_sugerida": "Tratar medições vazias como inconclusivas para portões que exigem cobertura. Validar o total e a lista de sobreviventes contra um contrato de saída explícito.",
+      "confianca": "alta"
+    }
+  ],
+  "nada_encontrado_em": [
+    "Propagação de uma reprovação retornada pelo gate em `report_completion`. No fluxo lido, `success` passa a `False` antes da publicação de `task.complete` e é repassado ao Trust Engine e à Token Economy.",
+    "Validação numérica antes de gravar o julgamento. O fluxo revisado rejeita booleanos, números não finitos, tolerâncias negativas e conjuntos divergentes de métricas antes da primeira gravação."
+  ],
+  "limites_da_revisao": [
+    "A revisão foi estática e somente leitura. As condições descritas em `como_reproduzir` foram deduzidas do código e dos testes existentes. Testes, hooks, scripts importados, diagnóstico e subprocessos dos gates não foram executados.",
+    "As frentes 3, 4 e 5 não foram auditadas. A leitura do motor R1439 se limitou à sua interação com a frente 6.",
+    "As fontes citadas por `docs/fatos.json`, o histórico do Git e o código do harness de medição ficaram fora da leitura. Os resultados registrados em R1441 não foram recalculados."
+  ]
+}

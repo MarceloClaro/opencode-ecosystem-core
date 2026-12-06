@@ -1,0 +1,235 @@
+{
+  "schema": "red-green-v1",
+  "spec": "SPEC-935-R1441",
+  "teste": "tests/test_r1441_auditoria.py",
+  "registrado_em": "2026-12-05T19:24:47Z",
+  "sha256_do_teste": "9891de994d7edd1436f8dd83ba25d558efae24101d515e79ed7296dc8fb019dd",
+  "versoes_antigas_do_head": {
+    "scientific_lab/blind_guardian.py": "c229abff0ae068dee4b7fd6c3db19a06cdacca92",
+    "scripts/reconcile_operational_docs.py": "2cf9231631d912fa19f7a1f88a1064df59fd971f",
+    "scripts/gate_mutation.py": "56dd3edf95d9d3b16a7df4ed533f0067b5164e7a",
+    "evolution/interventions.py": "5930f0d5c2914b18163e084466055c7a6809ef94",
+    "docs/ADOCOES_M1_R1439.md": "62035443ef31b99b806acd70d02591d246f94fef",
+    "specs/SPEC-935-R1439-adocoes-m1.md": "9801d20a95e773ce232a3bd885b7a06eab0555f5"
+  },
+  "resumo": {
+    "testes": 40,
+    "falham_no_codigo_antigo": 31,
+    "controles_que_passam_nos_dois": 9,
+    "falham_no_codigo_corrigido": 0
+  },
+  "controles": [
+    "test_motor_controle_positivo_com_um_portao_de_brinquedo",
+    "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[R1 terminou-True]",
+    "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[SPEC-935-R1 ok-True]",
+    "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[\"R1\"-True]",
+    "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[R1.-True]",
+    "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[R10 terminou-False]",
+    "test_resposta_a_pergunta_conta_pelo_horario_em_que_foi_respondida[2500-2]",
+    "test_resposta_a_pergunta_conta_pelo_horario_em_que_foi_respondida[3000-2]",
+    "test_revelar_so_existe_no_primeiro_julgamento_como_o_registro_diz"
+  ],
+  "linhas": [
+    {
+      "teste": "test_dois_julgamentos_concorrentes_deixam_um_unico_veredito_e_um_unico_recibo",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_selo_reivindicado_e_interrupcao_nao_deixam_a_referencia_reutilizavel",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_marcador_de_fato_partido_em_linhas_e_recusado_em_vez_de_ignorado",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_marcador_aberto_sem_fechar_e_recusado",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_fonte_fora_da_raiz_e_recusada[ABSOLUTA]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_fonte_fora_da_raiz_e_recusada[../fora.json]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_fonte_fora_da_raiz_e_recusada[elo/fora.json]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_valor_que_nao_e_numero_e_recusado_sem_repetir_o_texto_da_fonte",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_padrao_que_nao_captura_inteiro_nao_vaza_o_texto_capturado",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_padrao_que_nao_encontra_o_fato_e_recusado",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_catalogo_malformado_e_recusado[<lambda>-malformado0]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_catalogo_malformado_e_recusado[<lambda>-malformado1]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_catalogo_malformado_e_recusado[<lambda>-malformado2]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_catalogo_malformado_e_recusado[<lambda>-longo demais]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_catalogo_que_nao_e_objeto_e_recusado",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_estilo_hostil_vindo_do_readme_e_recusado_sem_alocar_nada",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_os_estilos_que_os_guias_usam_de_verdade_continuam_aceitos",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_motor_controle_positivo_com_um_portao_de_brinquedo",
+      "codigo_antigo": "PASSED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_motor_recusa_caso_que_le_a_chave_da_mutacao",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_motor_reconhece_a_chave_da_mutacao_em_qualquer_forma[MUTANT]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_motor_reconhece_a_chave_da_mutacao_em_qualquer_forma[builtins.MUTANT]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_motor_reconhece_a_chave_da_mutacao_em_qualquer_forma[getattr(builtins, 'MUTANT')]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_motor_recusa_funcao_do_portao_ausente_no_modulo",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_motor_recusa_portao_sem_nenhuma_regra",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[XR1 terminou-False]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[ABR1 -False]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[R1 terminou-True]",
+      "codigo_antigo": "PASSED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[SPEC-935-R1 ok-True]",
+      "codigo_antigo": "PASSED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[\"R1\"-True]",
+      "codigo_antigo": "PASSED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[R1.-True]",
+      "codigo_antigo": "PASSED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[R10 terminou-False]",
+      "codigo_antigo": "PASSED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[R1x-False]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_identificador_do_ciclo_e_delimitado_dos_dois_lados[R1_b-False]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_resposta_a_pergunta_conta_pelo_horario_em_que_foi_respondida[2500-2]",
+      "codigo_antigo": "PASSED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_resposta_a_pergunta_conta_pelo_horario_em_que_foi_respondida[3000-2]",
+      "codigo_antigo": "PASSED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_resposta_a_pergunta_conta_pelo_horario_em_que_foi_respondida[3500-1]",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_criterio_das_intervencoes_foi_trocado_e_o_registro_diz_o_efeito_nos_dados_reais",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_registro_nao_manda_revelar_depois_do_julgamento_nem_fala_em_sal",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_revelar_so_existe_no_primeiro_julgamento_como_o_registro_diz",
+      "codigo_antigo": "PASSED",
+      "codigo_corrigido": "PASSED"
+    },
+    {
+      "teste": "test_registro_do_doi_nao_afirma_o_que_nao_foi_verificado",
+      "codigo_antigo": "FAILED",
+      "codigo_corrigido": "PASSED"
+    }
+  ],
+  "nota": "RED = os testes falham nas versões do HEAD; GREEN = passam na árvore de trabalho. Os controles passam nas duas e provam que o ambiente da árvore antiga funciona."
+}

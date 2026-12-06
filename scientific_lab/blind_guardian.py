@@ -105,9 +105,9 @@ def _ledger(contract_id: str, custody: Path) -> Path:
 
 
 def _already_judged(folder: Path, sealed: Path, ledger: Path) -> bool:
-    """Um veredito existente vence o selo restaurado ou a custódia copiada."""
-    return (sealed.with_suffix(".judged").exists() or (folder / "verdict.json").exists()
-            or (ledger.exists() and ledger.stat().st_size > 0))
+    """Um veredito, um julgamento em andamento ou um recibo vencem o selo restaurado ou a custódia copiada."""
+    return (sealed.with_suffix(".judged").exists() or sealed.with_suffix(".judging").exists()
+            or (folder / "verdict.json").exists() or (ledger.exists() and ledger.stat().st_size > 0))
 
 
 def _append_judgment(ledger: Path, verdict: dict) -> None:
@@ -200,11 +200,18 @@ def judge(contract_id: str, observed: dict, passphrase: str, *, reveal: bool = F
         "contract_sha256": sealed_contract_hash,
         "external_validation": False,
     }
-    # Grava primeiro o veredito (sem segredo), depois o recibo e só então
-    # consome o selo: uma interrupção não deixa a referência reutilizável.
+    # Reivindica o selo por renomeação atômica ANTES de gravar qualquer coisa: de dois julgamentos
+    # concorrentes só um passa daqui; o outro sai sem deixar veredito nem recibo. Depois grava o
+    # veredito (sem segredo) e o recibo. Uma interrupção deixa o selo como ``.judging``, nunca
+    # reutilizável: recuperar é decisão da pessoa guardiã.
+    claim = sealed.with_suffix(".judging")
+    try:
+        sealed.rename(claim)
+    except FileNotFoundError:
+        raise ValueError("este contrato já foi julgado") from None
     dump(folder / "verdict.json", verdict)
     _append_judgment(ledger, verdict)
-    sealed.rename(sealed.with_suffix(".judged"))
+    claim.rename(sealed.with_suffix(".judged"))
     if reveal:
         return {**verdict, "secret": secret}
     return verdict

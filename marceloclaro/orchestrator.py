@@ -97,6 +97,17 @@ class MarceloClaroOrchestrator:
         self.strict_sdd = strict_sdd
         self.task_specs: Dict[str, str] = {}  # task_id -> spec_id
 
+        # R1441: gates das adoções do M1 (fatos, cegamento, mutação) em report_completion.
+        # Só olham o que a entrega declara ter tocado ou alegado; desligáveis.
+        self.adoption_gates_enabled = True
+        self.adoption_gates_mutation = True
+        self.adoption_gates_root = None  # None = raiz do repositório
+        # Entrega que altera o instrumento do próprio gate só passa com revisão humana: ligar isto é
+        # uma declaração do operador, não prova (ver marceloclaro/adoption_gates.py).
+        self.adoption_gates_infra_review = False
+        self.adoption_gates_custody = None  # pasta de custódia do guardião; None = autenticidade não verificada
+        self.adoption_gates_mutation_budget = None  # segundos para todos os portões; None = padrão do gate
+
         # LLM Reduction Layer (SPEC-967): substitui AttentionRouter para
         # tarefas com alta confiança no roteamento determinístico.
         self.reduction_layer = reduction_layer or LLMReductionLayer()
@@ -1141,13 +1152,33 @@ class MarceloClaroOrchestrator:
             # R828 legado: aceita sem verificar, mas declara explicitamente.
             verification = {"verified": False, "status": "legacy_unverified"}
 
-        metabus.publish("task.complete", {
+        # R1441: gates das adoções. Só rodam para entrega que ainda não falhou e que declarou
+        # arquivos tocados ou alegações; reprovar propaga success=False ao Trust Engine e à
+        # Token Economy, como o gate SDD, e nunca transforma falha em sucesso.
+        adoption = self._verify_adoption_gates(task_id, agent_id, result) if success else None
+        if adoption is not None and not adoption["passed"]:
+            logger.warning(
+                f"[{self.id}] GATES DAS ADOÇÕES: entrega de {agent_id} para {task_id} "
+                f"REPROVADA ({'; '.join(adoption['reasons'])[:300]}); registrando como falha."
+            )
+            metabus.memory.add_reflection(
+                agent_id=agent_id,
+                task_context=f"gates das adoções da tarefa {task_id}",
+                reflection="Gates das adoções reprovaram a entrega: " + "; ".join(adoption["reasons"])[:500],
+                score=0.0,
+            )
+            success = False
+
+        event = {
             "task_id": task_id,
             "agent_id": agent_id,
             "status": "completed" if success else "failed",
             "result": result,
             "sdd_verification": verification,
-        }, source_agent=agent_id)
+        }
+        if adoption is not None:
+            event["adoption_gates"] = adoption
+        metabus.publish("task.complete", event, source_agent=agent_id)
         # R1416: dossiê estruturado para o fechamento falado; sem resultado,
         # descrição ou erro. Falha do dossiê nunca impede a conclusão.
         try:
@@ -1180,6 +1211,36 @@ class MarceloClaroOrchestrator:
                 del self.task_stakes[task_id]
             except Exception as exc:
                 logger.debug(f"[{self.id}] Resolução econômica falhou: {exc}")
+
+    def _verify_adoption_gates(self, task_id: str, agent_id: str, result: Any) -> Optional[Dict[str, Any]]:
+        """R1441: aplica os gates das adoções ao que a entrega declarou; ``None`` se nada se aplica.
+
+        Falha do próprio gate reprova a entrega que declarou algo (fail-closed) e não afeta a que
+        não declarou nada. O veredito não é validação externa.
+        """
+        if not getattr(self, "adoption_gates_enabled", True):
+            return None
+        try:
+            from marceloclaro import adoption_gates
+            options = {}
+            budget = getattr(self, "adoption_gates_mutation_budget", None)
+            if budget is not None:
+                options["mutation_budget"] = budget
+            return adoption_gates.verify_delivery(
+                result,
+                root=getattr(self, "adoption_gates_root", None) or adoption_gates.ROOT,
+                mutation=getattr(self, "adoption_gates_mutation", True),
+                infra_review=getattr(self, "adoption_gates_infra_review", False),
+                custody=getattr(self, "adoption_gates_custody", None),
+                **options,
+            )
+        except Exception as exc:  # noqa: BLE001 - qualquer falha do gate reprova a entrega que declarou algo
+            if not (isinstance(result, dict) and (result.get("artifacts") or result.get("claims"))):
+                return None
+            logger.warning(f"[{self.id}] Gates das adoções indisponíveis para {task_id}: {exc}")
+            return {"gate": "R1441-ADOPTION-GATES", "applicable": ["indisponivel"], "passed": False,
+                    "reasons": [f"gate_indisponivel: {type(exc).__name__}: {exc}"], "checks": {},
+                    "external_validation": False, "truth_claim": False}
 
     def _on_reflected(self, event: Dict[str, Any]):
         payload = event.get("payload", {})

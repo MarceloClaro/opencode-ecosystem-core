@@ -1,0 +1,170 @@
+[
+  {
+    "id": "codex_a/A1",
+    "titulo": "dois julgamentos concorrentes do mesmo contrato gravam vereditos e recibos conflitantes",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "6 tentativas sem conflito; última: ([(0, 'erro', 'ValueError: este contrato já foi julgado'), (1, 'ok', 'fail')], 1, ['fail'])"
+  },
+  {
+    "id": "codex_a/A2+C9",
+    "titulo": "o registro manda usar --revelar depois do julgamento e fala em sal que nunca é exposto",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "docs mandam revelar depois: False; falam em sal: False; 2º julgamento com --revelar: ValueError: a referência não está na custódia ou o contrato já foi julgado; chaves do segredo no 1º: ['contract_sha256', 'external_validation', 'id', 'judged_at', 'metrics', 'observed', 'schema', 'status']"
+  },
+  {
+    "id": "codex_a/A3",
+    "titulo": "marcador de fato em várias linhas é ignorado e deixa passar número divergente",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "recusado: Marcador de fato sem fechamento na mesma linha."
+  },
+  {
+    "id": "codex_a/A4",
+    "titulo": "fonte fora da raiz e valor que não é número são aceitos pela reconciliação",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "recusado: ValueError: Fonte fora da raiz ou ausente: /tmp/r1441-repro-xm29flwk/03/fora.json."
+  },
+  {
+    "id": "meu/F1",
+    "titulo": "o estilo de formatação vem do marcador do README e pode alocar gigabytes",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "largura de 400 milhões vinda do README: código 1, estouro de memória=False"
+  },
+  {
+    "id": "codex_a/A6",
+    "titulo": "a contagem de checks é lida do próprio README, então uma contagem errada e consistente passa",
+    "esperado_apos_correcao": "limite",
+    "reproduzido": true,
+    "evidencia": "README reescrito com 99 checks (o diagnóstico real tem 22): passou=True"
+  },
+  {
+    "id": "claude/C4",
+    "titulo": "opencode.json não aciona o gate de fatos e uma fonte malformada apaga as demais",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "opencode.json alterado sozinho -> ['fatos']; fonte conhecida com um fato malformado -> ['fatos']"
+  },
+  {
+    "id": "codex_b/A1",
+    "titulo": "o motor aprova um portão que não gera nenhuma mutação",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "código 1: funções do portão ausentes no módulo: funcao_que_nao_existe"
+  },
+  {
+    "id": "codex_a/A8",
+    "titulo": "o gate aceita um relatório do motor com zero regras avaliadas",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "veredito com 0 regras: passou=False"
+  },
+  {
+    "id": "codex_b/A2+C8",
+    "titulo": "predicados devolvidos diretamente e all/any ficam fora da mutação, ao contrário do texto",
+    "esperado_apos_correcao": "limite",
+    "reproduzido": true,
+    "evidencia": "formas sem nenhuma regra gerada: ['return v > 0', 'return a or b', 'return all(xs)', 'not reasons']"
+  },
+  {
+    "id": "claude/C3",
+    "titulo": "um caso sentinela que lê builtins.MUTANT mata todos os mutantes e o gate aprova",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "regra sem caso injetada + sentinela: passou=False; motivos=['mutacao_inconclusiva:registro: código 1, saída inesperada: tests/test_r1439_gate_rules.py lê a chave da mutação (MUTANT): o caso mataria qualquer mutante']"
+  },
+  {
+    "id": "codex_a/A5",
+    "titulo": "o gate de cegamento aceita contrato e veredito escritos à mão, sem custódia",
+    "esperado_apos_correcao": "limite",
+    "reproduzido": true,
+    "evidencia": "veredito forjado: passou=True; autenticidade=nao_verificada"
+  },
+  {
+    "id": "codex_a/A5-custodia",
+    "titulo": "com a custódia configurada, um veredito sem recibo na custódia ainda passa",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "com custódia vazia configurada: passou=False"
+  },
+  {
+    "id": "codex_a/A7",
+    "titulo": "motor ausente e arquivo de casos declarado: o gate devolve None em vez de reprovar",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "veredito: ['mutacao_indisponivel: FileNotFoundError: scripts/gate_mutation.py não existe']"
+  },
+  {
+    "id": "claude/C1+C2",
+    "titulo": "alterar o próprio gate, o motor ou a tabela de redundâncias não aciona nada",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "motor adulterado absorvendo o sobrevivente: passou=False; tocar só o gate e os casos dele -> ['infraestrutura']"
+  },
+  {
+    "id": "claude/C5",
+    "titulo": "não há orçamento total: declarar o arquivo de casos dispara 7 subprocessos de até 600 s",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "7 portões, prazos concedidos [600], parâmetro de orçamento total: True"
+  },
+  {
+    "id": "claude/C6a",
+    "titulo": "artefato fora da raiz é descartado em silêncio: o veredito nem existe",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "veredito: {'applicable': [], 'passed': True, 'fora_da_raiz': ['/tmp/outra-arvore/README.md', '/tmp/outra-arvore/evolution/cycles.py']}"
+  },
+  {
+    "id": "claude/C6b",
+    "titulo": "uma entrega feita em outra árvore não é verificada por gate nenhum (só passa a ser registrada)",
+    "esperado_apos_correcao": "limite",
+    "reproduzido": true,
+    "evidencia": "nenhum gate se aplicou (['/tmp/outra-arvore/README.md', '/tmp/outra-arvore/evolution/cycles.py']): quem lê o veredito vê que não foi verificado"
+  },
+  {
+    "id": "meu/F2",
+    "titulo": "padrão catastrófico no catálogo de fatos trava a conferência dentro do processo do orquestrador",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "a conferência em processo (o que o gate antigo chamava) trava em 8 s: True; o gate respondeu em 3.1 s: {'passed': False, 'reasons': ['fatos_indisponiveis: a conferência passou de 3 s']}"
+  },
+  {
+    "id": "claude/C7",
+    "titulo": "o recibo é opcional e só é recusado com o valor literal reference_visible",
+    "esperado_apos_correcao": "limite",
+    "reproduzido": true,
+    "evidencia": "sem recibo passou=True; recibo {} passou=True"
+  },
+  {
+    "id": "codex_b/A3",
+    "titulo": "o registro afirma a exclusão no pacote do Zenodo e o .gitattributes diz que pode ser ignorada",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "registro afirma sem ressalva: False; .gitattributes admite que pode ser ignorada: True"
+  },
+  {
+    "id": "codex_b/A4",
+    "titulo": "o teste do ORCID aceita qualquer valor verdadeiro e lista de autores vazia",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "teste ainda usa a expressão fraca: False; com orcid='invalido' e com autores vazios a expressão continua verdadeira"
+  },
+  {
+    "id": "codex_b/A5",
+    "titulo": "o identificador só é delimitado à direita: XR1 conta como citação de R1",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "ciclo R1 com duas sessões ativas, só uma citando 'XR1': atribuído a uma sessão (contagem=None)"
+  },
+  {
+    "id": "codex_b/A6",
+    "titulo": "a janela conta a pergunta pela criação da mensagem, não pela resposta",
+    "esperado_apos_correcao": "corrigido",
+    "reproduzido": false,
+    "evidencia": "ciclo em 3000 ms, pergunta respondida em 3500 ms: contagem=1 (1 mensagem + 1 pergunta = 2 se a resposta for contada antes da hora)"
+  }
+]

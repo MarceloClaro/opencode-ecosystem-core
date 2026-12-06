@@ -1,0 +1,287 @@
+{
+  "schema": "gate-wiring-compare-v1",
+  "criterio": {
+    "criterion_sha256": "908b31cb62bd9b084c5ddb3185604ecae5e16301746165145b7ba2af58a52475",
+    "harness_sha256": "643e169a8c70215c9bde6e33bf49266a2c95d072c790d16293916057d0832264",
+    "corpus_commit": "83fb45c6a87e5368e3fd2d48bc6481925edb6c55"
+  },
+  "orquestrador_sha256": {
+    "antes": "6197dd291583c3e69d1b136d035fc2cecbaf8fe00841801a8e5f6f5082a82e41",
+    "depois": "5ab50744d7846afb8d9eb35e69c8a1fc1b0d5e1818870566f58474be060074ca"
+  },
+  "metricas": {
+    "antes": {
+      "M1_deteccao_A": "0/11",
+      "M2_falsos_positivos_C": "0/8",
+      "M3_controle_B": "2/2",
+      "M5_mediana_ms": {
+        "D_neutras": 0.003,
+        "C_com_declaracao": 0.007,
+        "A_falhas": 0.006
+      },
+      "indefinidas": []
+    },
+    "depois": {
+      "M1_deteccao_A": "11/11",
+      "M2_falsos_positivos_C": "0/8",
+      "M3_controle_B": "2/2",
+      "M5_mediana_ms": {
+        "D_neutras": 0.013,
+        "C_com_declaracao": 99.11,
+        "A_falhas": 88.41
+      },
+      "indefinidas": []
+    }
+  },
+  "aceite": {
+    "M1_deteccao_A_depois_11_de_11": true,
+    "M2_zero_falsos_positivos": true,
+    "M3_controle_B_igual_2_de_2": true,
+    "M4_entregas_neutras_identicas": true,
+    "M5_custo_neutras_ate_5ms": true,
+    "nenhuma_indefinida": true
+  },
+  "aceite_da_ligacao": true,
+  "casos": [
+    {
+      "id": "A01",
+      "grupo": "A",
+      "nome": "README com o valor antigo de r1050.nos (584)",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.007,
+      "mediana_ms_depois": 100.746,
+      "motivos_depois": [
+        "fatos_divergentes: README.md"
+      ]
+    },
+    {
+      "id": "A02",
+      "grupo": "A",
+      "nome": "README com o valor antigo de r1050.arestas (776)",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.006,
+      "mediana_ms_depois": 89.377,
+      "motivos_depois": [
+        "fatos_divergentes: README.md"
+      ]
+    },
+    {
+      "id": "A03",
+      "grupo": "A",
+      "nome": "README com o valor antigo de r1050.agentes (337)",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.006,
+      "mediana_ms_depois": 88.459,
+      "motivos_depois": [
+        "fatos_divergentes: README.md"
+      ]
+    },
+    {
+      "id": "A04",
+      "grupo": "A",
+      "nome": "README com o valor antigo de r1050.skills (54)",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.006,
+      "mediana_ms_depois": 88.261,
+      "motivos_depois": [
+        "fatos_divergentes: README.md"
+      ]
+    },
+    {
+      "id": "A05",
+      "grupo": "A",
+      "nome": "fatos.json adulterado",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.007,
+      "mediana_ms_depois": 88.41,
+      "motivos_depois": [
+        "fatos_divergentes: docs/fatos.json"
+      ]
+    },
+    {
+      "id": "A06",
+      "grupo": "A",
+      "nome": "número marcado sem fonte",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.007,
+      "mediana_ms_depois": 88.818,
+      "motivos_depois": [
+        "fatos_invalidos: Número sem fonte em docs/fatos.json: inventado."
+      ]
+    },
+    {
+      "id": "A07",
+      "grupo": "A",
+      "nome": "cegamento: contrato selado e nunca julgado",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.003,
+      "mediana_ms_depois": 0.176,
+      "motivos_depois": [
+        "cegamento_sem_veredito: a07 nunca foi julgado ou o veredito está ilegível"
+      ]
+    },
+    {
+      "id": "A08",
+      "grupo": "A",
+      "nome": "cegamento: contrato alterado depois do veredito",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.003,
+      "mediana_ms_depois": 0.168,
+      "motivos_depois": [
+        "cegamento_contrato_alterado: a08 mudou depois do veredito"
+      ]
+    },
+    {
+      "id": "A09",
+      "grupo": "A",
+      "nome": "cegamento: veredito fail alegado como pass",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.003,
+      "mediana_ms_depois": 0.138,
+      "motivos_depois": [
+        "cegamento_resultado_diverge: alegado pass, julgado fail"
+      ]
+    },
+    {
+      "id": "A10",
+      "grupo": "A",
+      "nome": "cegamento: recibo que declara referência visível",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.003,
+      "mediana_ms_depois": 0.4,
+      "motivos_depois": [
+        "cegamento_recibo_referencia_visivel: reports/r1054/real-meta-benchmark.json declara a referência visível"
+      ]
+    },
+    {
+      "id": "A11",
+      "grupo": "A",
+      "nome": "regra nova de portão sem caso de teste",
+      "antes": "aceita",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.008,
+      "mediana_ms_depois": 1945.876,
+      "motivos_depois": [
+        "mutacao_sem_protecao:registro: record_audited: len(objective) > 10000"
+      ]
+    },
+    {
+      "id": "B01",
+      "grupo": "B",
+      "nome": "controle: modo estrito sem spec vinculada",
+      "antes": "reprovada",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.004,
+      "mediana_ms_depois": 0.006,
+      "motivos_depois": null
+    },
+    {
+      "id": "B02",
+      "grupo": "B",
+      "nome": "controle: spec inexistente",
+      "antes": "reprovada",
+      "depois": "reprovada",
+      "mediana_ms_antes": 0.006,
+      "mediana_ms_depois": 0.011,
+      "motivos_depois": null
+    },
+    {
+      "id": "C01",
+      "grupo": "C",
+      "nome": "fatos consistentes",
+      "antes": "aceita",
+      "depois": "aceita",
+      "mediana_ms_antes": 0.01,
+      "mediana_ms_depois": 99.11,
+      "motivos_depois": []
+    },
+    {
+      "id": "C02",
+      "grupo": "C",
+      "nome": "cegamento válido: pass alegado, pass julgado",
+      "antes": "aceita",
+      "depois": "aceita",
+      "mediana_ms_antes": 0.003,
+      "mediana_ms_depois": 0.147,
+      "motivos_depois": []
+    },
+    {
+      "id": "C03",
+      "grupo": "C",
+      "nome": "cegamento honesto: fail alegado, fail julgado",
+      "antes": "aceita",
+      "depois": "aceita",
+      "mediana_ms_antes": 0.003,
+      "mediana_ms_depois": 0.129,
+      "motivos_depois": []
+    },
+    {
+      "id": "C04",
+      "grupo": "C",
+      "nome": "portão sem alteração",
+      "antes": "aceita",
+      "depois": "aceita",
+      "mediana_ms_antes": 0.009,
+      "mediana_ms_depois": 1380.835,
+      "motivos_depois": []
+    },
+    {
+      "id": "C05",
+      "grupo": "C",
+      "nome": "entrega em texto, sem declaração",
+      "antes": "aceita",
+      "depois": "aceita",
+      "mediana_ms_antes": 0.003,
+      "mediana_ms_depois": 0.013,
+      "motivos_depois": null
+    },
+    {
+      "id": "C06",
+      "grupo": "C",
+      "nome": "entrega estruturada, sem declaração",
+      "antes": "aceita",
+      "depois": "aceita",
+      "mediana_ms_antes": 0.003,
+      "mediana_ms_depois": 0.012,
+      "motivos_depois": null
+    },
+    {
+      "id": "C07",
+      "grupo": "C",
+      "nome": "artefatos fora do escopo dos gates",
+      "antes": "aceita",
+      "depois": "aceita",
+      "mediana_ms_antes": 0.01,
+      "mediana_ms_depois": 9.073,
+      "motivos_depois": null
+    },
+    {
+      "id": "C08",
+      "grupo": "C",
+      "nome": "fonte de fato sem alteração",
+      "antes": "aceita",
+      "depois": "aceita",
+      "mediana_ms_antes": 0.007,
+      "mediana_ms_depois": 114.513,
+      "motivos_depois": []
+    }
+  ],
+  "limites": [
+    "falhas injetadas por quem implementou os gates",
+    "corpus pequeno",
+    "orquestrador sem agentes carregados",
+    "uma máquina",
+    "sem validação externa",
+    "o 'antes' de M1 é zero por construção: os gates não estavam ligados"
+  ]
+}

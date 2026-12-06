@@ -1,0 +1,92 @@
+{
+  "revisor": "codex",
+  "escopo_lido": [
+    "reports/r1441/auditoria/escopo.md",
+    "scripts/gate_mutation.py",
+    "tests/test_r1439_gate_rules.py",
+    "tests/test_r1439_adocoes.py",
+    "CITATION.cff",
+    ".gitattributes",
+    "evolution/interventions.py",
+    "specs/SPEC-935-R1439-adocoes-m1.md",
+    "docs/ADOCOES_M1_R1439.md",
+    "docs/comparacao-core-m1/main.tex"
+  ],
+  "achados": [
+    {
+      "id": "A1",
+      "frente": 3,
+      "severidade": "media",
+      "arquivo": "scripts/gate_mutation.py",
+      "linhas": "123-146",
+      "afirmacao": "O comando pode aprovar um portão com zero mutações, e o teste de integração aceita esse resultado porque verifica apenas o código de saída.",
+      "como_reproduzir": "Em uma cópia de teste, configure a frente de publicação para selecionar um nome de função inexistente no mesmo módulo e mantenha os casos originais. A execução de referência continua usando o código original. Com a lista de regras vazia e sem redundâncias aplicáveis, o laço não executa mutantes e o comando retorna 0.",
+      "correcao_sugerida": "Exigir que cada função configurada seja localizada e que o total por portão seja positivo. Acrescentar um caso de regressão que exija falha quando nenhum mutante é gerado.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A2",
+      "frente": 3,
+      "severidade": "media",
+      "arquivo": "scripts/gate_mutation.py",
+      "linhas": "73-88",
+      "afirmacao": "Predicados retornados diretamente por uma função selecionada podem ficar fora da mutação, embora R1439-3 exija cobertura para cada condição.",
+      "como_reproduzir": "Por inspeção da AST de uma função selecionada cujo corpo seja `return valor > 0`, o predicado é um nó `Compare` dentro de `Return`. Nenhum dos três ramos de instrumentação o seleciona. O mesmo ocorre com `return a or b`, pois esse `or` está fora de `in_test`.",
+      "correcao_sugerida": "Instrumentar predicados de retorno das funções selecionadas ou delimitar na especificação as formas sintáticas cobertas. Incluir casos de regressão para comparação direta e disjunção retornada.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A3",
+      "frente": 4,
+      "severidade": "media",
+      "arquivo": "docs/ADOCOES_M1_R1439.md",
+      "linhas": "124-133",
+      "afirmacao": "O registro da adoção garante a exclusão no pacote arquivado pelo Zenodo com base em `export-ignore`, enquanto `.gitattributes` declara que pacotes gerados pelo GitHub e pelo Zenodo podem ignorar a regra.",
+      "como_reproduzir": "Compare a garantia das linhas 131–132 e o critério R1439-4 com `.gitattributes`, linhas 21–23, e com o teste das linhas 110–116 de `tests/test_r1439_adocoes.py`. O teste consulta `git check-attr` para dois caminhos e não inspeciona o conteúdo de um pacote.",
+      "correcao_sugerida": "Alinhar o registro e o critério à evidência disponível. Testar a exclusão no artefato local gerado por `git archive` e exigir a conferência da lista de arquivos do pacote efetivamente destinado ao depósito antes de declarar atendido o critério de exclusão.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A4",
+      "frente": 4,
+      "severidade": "baixa",
+      "arquivo": "tests/test_r1439_adocoes.py",
+      "linhas": "110-116",
+      "afirmacao": "O teste associado ao ORCID aceita qualquer valor verdadeiro e permite regressões nos metadados de autoria.",
+      "como_reproduzir": "Na leitura do teste, substitua hipoteticamente o valor de `orcid` por `invalido`. A expressão `all(author[\"orcid\"] for author in citation[\"authors\"])` continua verdadeira. Uma lista de autores vazia também satisfaz `all`.",
+      "correcao_sugerida": "Validar `CITATION.cff` contra o esquema 1.2.0, exigir uma lista de autores não vazia e conferir o formato e o dígito verificador de cada ORCID.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A5",
+      "frente": 5,
+      "severidade": "media",
+      "arquivo": "evolution/interventions.py",
+      "linhas": "74-81",
+      "afirmacao": "O padrão de busca do identificador valida apenas o caractere seguinte e pode atribuir um ciclo à sessão errada.",
+      "como_reproduzir": "Use duas sessões principais ativas no mesmo instante para o ciclo `R1`. Faça uma mencionar apenas `XR1` e a outra mencionar `R1`. Ambas satisfazem `*R1[^0-9]*` quando há um caractere seguinte não numérico. Se apenas a primeira mencionar `XR1` e a segunda não mencionar `R1`, a primeira será escolhida.",
+      "correcao_sugerida": "Definir a fronteira do identificador nos dois lados e buscar a referência em um campo estruturado ou em uma parte específica da mensagem. Acrescentar casos com prefixo, sufixo e identificadores mais longos.",
+      "confianca": "alta"
+    },
+    {
+      "id": "A6",
+      "frente": 5,
+      "severidade": "media",
+      "arquivo": "evolution/interventions.py",
+      "linhas": "37-45",
+      "afirmacao": "A janela de contagem usa o horário de criação da mensagem do assistente para uma resposta cuja conclusão pode ocorrer depois do ciclo.",
+      "como_reproduzir": "Considere uma sessão única cuja mensagem do assistente foi criada em 1500 ms e atualizada em 4000 ms, com a pergunta respondida em 3500 ms. Para um ciclo em 3000 ms, o registro final já traz `completed`, e a consulta conta a resposta pelo horário 1500 ms. O fixture das linhas 123–150 de `tests/test_r1439_adocoes.py` permite essa situação porque não fixa a hora da resposta.",
+      "correcao_sugerida": "Usar o horário do evento de resposta para aplicar a janela. Se o banco não oferecer esse horário, declarar a limitação e distinguir estimativas de contagens com janela confirmada.",
+      "confianca": "alta"
+    }
+  ],
+  "nada_encontrado_em": [
+    "Cobertura da frente 5: a leitura confirma que o relatório separa ciclos anteriores ao início do banco e contabiliza as atribuições conhecidas. O registro da adoção também explicita que uma janela pode abranger mais de um ciclo quando há atribuições intermediárias nulas."
+  ],
+  "limites_da_revisao": [
+    "As reproduções são traçadas por inspeção estática. Nenhum teste, hook, script do repositório ou verificador formal foi executado.",
+    "A consulta metacognitiva direta não estava disponível entre as ferramentas expostas. A memória histórica fornecida serviu apenas como contexto.",
+    "Os arquivos permitidos não incluem o banco real de sessões, o esquema oficial de `CITATION.cff` ou um pacote efetivamente depositado. A medição histórica, a conformidade integral dos metadados e a composição do pacote recebido pelo Zenodo ficaram sem confirmação nesta revisão.",
+    "A revisão se concentrou nas frentes 3, 4 e 5. As frentes 1, 2 e 6 ficaram fora da análise."
+  ]
+}

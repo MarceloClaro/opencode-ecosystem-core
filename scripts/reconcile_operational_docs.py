@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -17,6 +18,12 @@ DOCUMENTS = (
 # SPEC-935-R1439: cada número marcado no texto sai daqui, com fonte e método.
 FACTS = "docs/fatos.json"
 FACT = re.compile(r"(<!-- fato:([\w.-]+)(?::(\S+))? -->).*?(<!-- /fato -->)")
+OPENING = re.compile(r"<!-- fato:")
+# Só os estilos que os guias usam de verdade: o estilo vem do texto marcado, que pode ser de uma
+# entrega, e uma largura como ">400000000" alocaria gigabytes.
+STYLE = re.compile(r"\.\d{1,2}[fge%]|g")
+MAX_SOURCE_BYTES = 10_000_000
+MAX_PATTERN = 200
 
 
 def _replace_block(text: str, name: str, content: str) -> str:
@@ -32,22 +39,53 @@ def _replace_block(text: str, name: str, content: str) -> str:
 
 
 def _measure(root: Path, fact: dict) -> int | float:
-    """Recalcula um fato a partir do arquivo citado como fonte."""
-    text = (root / fact["fonte"]).read_text(encoding="utf-8")
+    """Recalcula um fato a partir do arquivo citado como fonte: dentro da raiz e um número finito."""
+    path = (root / fact["fonte"]).resolve()
+    if not path.is_relative_to(root.resolve()) or not path.is_file():
+        raise ValueError(f"Fonte fora da raiz ou ausente: {fact['fonte']}.")
+    if path.stat().st_size > MAX_SOURCE_BYTES:
+        raise ValueError(f"Fonte grande demais: {fact['fonte']}.")
+    text = path.read_text(encoding="utf-8")
     if "padrao" in fact:
-        return int(re.search(fact["padrao"], text).group(1))
-    value = json.loads(text)
-    for key in fact["campo"].split("."):
-        value = value[int(key) if isinstance(value, list) else key]
-    return len(value) if isinstance(value, list) else value
+        found = re.search(fact["padrao"], text)
+        if found is None:
+            raise ValueError(f"O padrão não encontrou o fato em {fact['fonte']}.")
+        try:
+            value = int(found.group(1))
+        except ValueError:  # sem repetir o texto capturado: a fonte pode ser qualquer arquivo
+            raise ValueError(f"O padrão não capturou um inteiro em {fact['fonte']}.") from None
+    else:
+        value = json.loads(text)
+        for key in fact["campo"].split("."):
+            value = value[int(key) if isinstance(value, list) else key]
+        value = len(value) if isinstance(value, list) else value
+    if type(value) not in (int, float) or not math.isfinite(value):
+        raise ValueError(f"O fato de {fact['fonte']} não é um número finito.")
+    return value
+
+
+def _check_catalog(facts: object) -> None:
+    if not isinstance(facts, dict):
+        raise ValueError(f"{FACTS} deve ser um objeto JSON.")  # noqa: TRY004 - main() captura ValueError
+    for name, fact in facts.items():
+        if not (isinstance(fact, dict) and isinstance(fact.get("fonte"), str)
+                and isinstance(fact.get("padrao", fact.get("campo")), str)):
+            raise ValueError(f"Fato malformado em {FACTS}: {name}.")  # noqa: TRY004 - idem
+        if len(fact.get("padrao", "")) > MAX_PATTERN:
+            raise ValueError(f"Padrão longo demais em {FACTS}: {name}.")
 
 
 def _fill_facts(text: str, facts: dict) -> str:
     """Reescreve os números marcados, com vírgula decimal."""
+    if len(OPENING.findall(text)) != len(FACT.findall(text)):  # marcador partido em linhas seria ignorado
+        raise ValueError("Marcador de fato sem fechamento na mesma linha.")
+
     def fill(mark: re.Match) -> str:
         opening, name, style, closing = mark.groups()
         if name not in facts:
             raise ValueError(f"Número sem fonte em {FACTS}: {name}.")
+        if style and not STYLE.fullmatch(style):
+            raise ValueError(f"Estilo de número inválido em {name}: {style[:30]}.")
         number = format(facts[name]["valor"], style or "").replace("e-0", "e-")
         return opening + number.translate(str.maketrans(".,", ",.")) + closing
     return FACT.sub(fill, text)
@@ -94,7 +132,9 @@ def synchronize(root: Path, check_count: int, *, write: bool = False) -> list[st
     pending, facts = {}, {}
     if (root / FACTS).exists():
         old = (root / FACTS).read_text(encoding="utf-8")
-        facts = {name: {**fact, "valor": _measure(root, fact)} for name, fact in json.loads(old).items()}
+        catalog = json.loads(old)
+        _check_catalog(catalog)
+        facts = {name: {**fact, "valor": _measure(root, fact)} for name, fact in catalog.items()}
         new = json.dumps(facts, ensure_ascii=False, indent=2) + "\n"
         if new != old:
             pending[FACTS] = new

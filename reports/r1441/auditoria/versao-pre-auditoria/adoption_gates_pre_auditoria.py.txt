@@ -1,0 +1,252 @@
+"""R1441 — gates das adoções do M1 ligados à verificação do orquestrador.
+
+``MarceloClaroOrchestrator.report_completion`` chama ``verify_delivery`` com o que o agente
+entregou. O gate só olha o que a entrega declara: ``artifacts`` (arquivos tocados) e ``claims``
+(alegações estruturadas). Entrega sem nada disso passa sem mudança, e uma alteração não declarada
+não é descoberta. Falha do próprio gate, tempo esgotado ou saída que não se entende reprovam a
+entrega que declarou algo; não a deixam passar. O veredito não é validação externa.
+
+Três gates, cada um disparado pelo que a entrega declara:
+
+- ``fatos``: toca um guia reconciliado, ``docs/fatos.json`` ou uma fonte que ele cita.
+- ``cegamento``: alega ``blinded_replication``; exige contrato e veredito do guardião.
+- ``mutacao``: toca um módulo de portão ou o arquivo de casos; roda o motor em subprocesso.
+"""
+from __future__ import annotations
+
+import ast
+import functools
+import hashlib
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+GATE_ID = "R1441-ADOPTION-GATES"
+CLAIM_BLINDED = "blinded_replication"
+CASES_FILE = "tests/test_r1439_gate_rules.py"
+MUTATION_TIMEOUT = 600
+MAX_RECEIPT_BYTES = 1_000_000
+CONTRACT_ID = re.compile(r"[a-z0-9-]{1,64}")
+CHECKS = re.compile(r"\*\*(\d+) checks\*\*")
+ENGINE_SUMMARY = re.compile(r"(\d+) regras, (\d+) sem proteção")
+
+Runner = Callable[[str, Path, int], tuple[int, str, str]]
+
+
+# --- o que a entrega declarou ---------------------------------------------------------------
+
+def _relative(path: str, root: Path) -> str | None:
+    """Caminho em forma canônica dentro da raiz; ``None`` se escapar dela (inclusive por link)."""
+    try:  # ``root / absoluto`` já devolve o absoluto; byte nulo também cai em ValueError
+        return (root / path).resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return None
+
+
+def declared(result: Any, root: Path) -> tuple[set[str], list[dict]]:
+    """Arquivos tocados e alegações estruturadas; qualquer outra forma é ignorada."""
+    if not isinstance(result, dict):
+        return set(), []
+    paths: set[str] = set()
+    artifacts, claims = result.get("artifacts"), result.get("claims")
+    for item in artifacts if isinstance(artifacts, list) else []:
+        raw = (item.get("path") or item.get("name")) if isinstance(item, dict) else item
+        relative = _relative(raw, root) if isinstance(raw, str) else None
+        if relative is not None:
+            paths.add(relative)
+    return paths, [claim for claim in claims if isinstance(claim, dict)] if isinstance(claims, list) else []
+
+
+@functools.cache
+def _load(path: Path):
+    spec = importlib.util.spec_from_file_location(f"_r1441_{path.stem}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _reconcile():
+    return _load(ROOT / "scripts/reconcile_operational_docs.py")
+
+
+def _fact_paths(root: Path) -> set[str]:
+    """Guias reconciliados, ``fatos.json`` e as fontes que ele cita (as ilegíveis não aparecem)."""
+    reconcile = _reconcile()
+    paths = {*reconcile.DOCUMENTS, reconcile.FACTS}
+    try:
+        facts = json.loads((root / reconcile.FACTS).read_text(encoding="utf-8"))
+        paths |= {fact["fonte"] for fact in facts.values()}
+    except (OSError, LookupError, TypeError, AttributeError, ValueError):
+        pass
+    return paths
+
+
+def _gate_modules(engine: Path) -> dict[str, str]:
+    """Portão -> arquivo do módulo, lido da tabela ``GATES`` do motor sem importá-lo."""
+    for node in ast.parse(engine.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "GATES" for t in node.targets):
+            return {gate: Path(*module.split(".")).with_suffix(".py").as_posix()
+                    for gate, (module, _) in ast.literal_eval(node.value).items()}
+    raise ValueError("o motor não declara GATES")
+
+
+def _mutation_targets(paths: set[str], root: Path) -> list[str]:
+    engine = root / "scripts/gate_mutation.py"
+    if not engine.is_file():
+        return []
+    modules = _gate_modules(engine)
+    if CASES_FILE in paths:  # mexer nos casos pode enfraquecer qualquer portão
+        return list(modules)
+    return [gate for gate, module in modules.items() if module in paths]
+
+
+# --- fatos --------------------------------------------------------------------------------
+
+def check_facts(root: Path) -> dict:
+    try:
+        match = CHECKS.search((root / "README.md").read_text(encoding="utf-8"))
+        if match is None:
+            raise LookupError("README sem o marcador de checks")
+        pending = _reconcile().synchronize(root, int(match[1]))
+    except (OSError, LookupError, TypeError, AttributeError, json.JSONDecodeError) as error:
+        return {"passed": False, "reasons": [f"fatos_indisponiveis: {type(error).__name__}: {error}"]}
+    except ValueError as error:  # número marcado sem fonte
+        return {"passed": False, "reasons": [f"fatos_invalidos: {error}"]}
+    if pending:
+        return {"passed": False, "reasons": [f"fatos_divergentes: {', '.join(pending)}"]}
+    return {"passed": True, "reasons": []}
+
+
+# --- cegamento ----------------------------------------------------------------------------
+
+def _digest(value: dict) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def _read_json(path: Path) -> dict | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _receipt_reasons(receipt: Any, root: Path) -> list[str]:
+    relative = _relative(receipt, root) if isinstance(receipt, str) else None
+    if relative is None:
+        return ["cegamento_recibo_fora_da_raiz: o recibo precisa ser um arquivo da raiz"]
+    path = root / relative
+    data = _read_json(path) if path.is_file() and path.stat().st_size <= MAX_RECEIPT_BYTES else None
+    if data is None:
+        return [f"cegamento_recibo_ilegivel: {relative}"]
+    if data.get("blinding") == "reference_visible":
+        return [f"cegamento_recibo_referencia_visivel: {relative} declara a referência visível"]
+    return []
+
+
+def _blinded_reasons(item: dict, root: Path) -> list[str]:
+    contract_id, reported = item.get("contract_id"), item.get("reported")
+    if not (isinstance(contract_id, str) and CONTRACT_ID.fullmatch(contract_id) and reported in ("pass", "fail")):
+        return ["cegamento_alegacao_invalida: contract_id e reported (pass ou fail) são obrigatórios"]
+    folder = root / "reports/guardian" / contract_id
+    contract = _read_json(folder / "contract.json")
+    if contract is None:
+        return [f"cegamento_sem_contrato: {contract_id} ausente ou ilegível"]
+    verdict = _read_json(folder / "verdict.json")
+    if verdict is None:
+        return [f"cegamento_sem_veredito: {contract_id} nunca foi julgado ou o veredito está ilegível"]
+    sound = (contract.get("schema") == verdict.get("schema") == "guardian-v1"
+             and contract.get("id") == verdict.get("id") == contract_id
+             and verdict.get("status") in ("pass", "fail") and verdict.get("external_validation") is False)
+    if not sound:
+        return [f"cegamento_veredito_invalido: {contract_id} não segue o esquema guardian-v1"]
+    if verdict.get("contract_sha256") != _digest(contract):
+        return [f"cegamento_contrato_alterado: {contract_id} mudou depois do veredito"]
+    reasons = []
+    if verdict["status"] != reported:
+        reasons.append(f"cegamento_resultado_diverge: alegado {reported}, julgado {verdict['status']}")
+    if "receipt" in item:
+        reasons += _receipt_reasons(item["receipt"], root)
+    return reasons
+
+
+def check_blinding(claims: list[dict], root: Path) -> dict:
+    reasons = [reason for claim in claims if claim.get("type") == CLAIM_BLINDED
+               for reason in _blinded_reasons(claim, root)]
+    return {"passed": not reasons, "reasons": reasons}
+
+
+# --- mutação ------------------------------------------------------------------------------
+
+def default_runner(gate: str, root: Path, timeout: int) -> tuple[int, str, str]:
+    """O motor troca ``sys.meta_path`` e roda ``pytest.main``: só em subprocesso."""
+    done = subprocess.run([sys.executable, str(root / "scripts/gate_mutation.py"), gate], cwd=root,
+                          capture_output=True, text=True, timeout=timeout, check=False)
+    return done.returncode, done.stdout, done.stderr
+
+
+def _engine_report(returncode: int, stdout: str) -> tuple[int, int, list[str]] | None:
+    """(regras, sem proteção, regras sem proteção) se a saída for coerente com o código de saída."""
+    lines = stdout.splitlines()
+    match = ENGINE_SUMMARY.fullmatch(lines[0]) if lines else None
+    if match is None:
+        return None
+    total, alive = int(match[1]), int(match[2])
+    listed = [line for line in lines[1:] if line.strip()]
+    coherent = (returncode, alive) == (0, 0) or (returncode == 1 and alive > 0 and len(listed) == alive)
+    return (total, alive, listed) if coherent else None
+
+
+def check_mutation(gates: list[str], root: Path, runner: Runner, timeout: int) -> dict:
+    report: dict[str, dict] = {}
+    for gate in gates:
+        try:
+            returncode, stdout, stderr = runner(gate, root, timeout)
+        except (subprocess.TimeoutExpired, OSError) as error:
+            return {"passed": False, "gates": report,
+                    "reasons": [f"mutacao_inconclusiva:{gate}: {type(error).__name__}: {error}"]}
+        parsed = _engine_report(returncode, stdout)
+        if parsed is None:
+            detail = (stderr or stdout).strip()[:200]
+            return {"passed": False, "gates": report,
+                    "reasons": [f"mutacao_inconclusiva:{gate}: código {returncode}, saída inesperada: {detail}"]}
+        total, alive, listed = parsed
+        report[gate] = {"regras": total, "sem_protecao": alive}
+        if alive:
+            return {"passed": False, "gates": report,
+                    "reasons": [f"mutacao_sem_protecao:{gate}: " + "; ".join(listed)]}
+    return {"passed": True, "gates": report, "reasons": []}
+
+
+# --- ponto de entrada ---------------------------------------------------------------------
+
+def verify_delivery(result: Any, *, root: Path = ROOT, mutation: bool = True,
+                    mutation_timeout: int = MUTATION_TIMEOUT, mutation_runner: Runner | None = None) -> dict | None:
+    """Veredito dos gates que a entrega aciona, ou ``None`` se ela não declara nada que algum verifique."""
+    root = Path(root)
+    paths, claims = declared(result, root)
+    jobs: dict[str, Callable[[], dict]] = {}
+    if paths and paths & _fact_paths(root):
+        jobs["fatos"] = lambda: check_facts(root)
+    if any(claim.get("type") == CLAIM_BLINDED for claim in claims):
+        jobs["cegamento"] = lambda: check_blinding(claims, root)
+    if mutation and paths and (targets := _mutation_targets(paths, root)):
+        jobs["mutacao"] = lambda: check_mutation(targets, root, mutation_runner or default_runner, mutation_timeout)
+    if not jobs:
+        return None
+    checks = {}
+    for name, job in jobs.items():
+        started = time.perf_counter()
+        checks[name] = {**job(), "seconds": round(time.perf_counter() - started, 4)}
+    return {
+        "gate": GATE_ID, "applicable": sorted(checks), "passed": all(check["passed"] for check in checks.values()),
+        "reasons": [reason for check in checks.values() for reason in check["reasons"]],
+        "checks": checks, "external_validation": False, "truth_claim": False,
+    }

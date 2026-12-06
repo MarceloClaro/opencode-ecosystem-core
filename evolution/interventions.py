@@ -9,6 +9,12 @@ a consulta usa horários, tipos, nomes de ferramenta e se o ciclo foi citado.
 
 Sessões de outros programas (Claude Code, Codex) não estão nesse banco. Só
 compare medições com o mesmo critério.
+
+Critério r1441-v2 (muda o r1439-v1 depois da auditoria cruzada do R1441): o identificador do
+ciclo é delimitado dos dois lados ("XR1" não cita "R1") e a resposta à ferramenta de pergunta
+conta pelo horário em que foi respondida, não pelo da criação da mensagem do assistente. Com os
+dados desta máquina o efeito foi pequeno: 2 de 186 ciclos mudaram em uma intervenção, e a mediana e
+a média ficaram iguais.
 """
 from __future__ import annotations
 
@@ -23,11 +29,11 @@ from pathlib import Path
 from statistics import mean, median
 
 ROOT = Path(__file__).resolve().parents[1]
-CRITERION = "r1439-v1"
+CRITERION = "r1441-v2"
 DATABASE = Path.home() / ".local/share/opencode/opencode.db"
 
 # Sessões principais cujo assistente trabalhava no instante do registro do ciclo.
-# O GLOB delimita o identificador: "R1" não pode casar com "R10".
+# O GLOB delimita o identificador dos dois lados: "R1" não casa com "R10" nem com "XR1".
 WORKING = """
     SELECT DISTINCT m.session_id, m.data GLOB :pattern
     FROM session_message m JOIN session_v2 s ON s.id = m.session_id
@@ -40,7 +46,8 @@ INTERVENTIONS = """
               AND time_created > :since AND time_created <= :moment)
          + (SELECT count(*) FROM session_message m, json_each(m.data, '$.content') part
             WHERE m.session_id = :session AND m.type = 'assistant'
-              AND m.time_created > :since AND m.time_created <= :moment
+              AND json_extract(part.value, '$.time.completed') > :since
+              AND json_extract(part.value, '$.time.completed') <= :moment
               AND json_extract(part.value, '$.name') = 'question'
               AND json_extract(part.value, '$.state.status') = 'completed')
 """
@@ -71,7 +78,7 @@ def measure(database: Path, cycles: list[dict], directory: str,
                 if stats is not None:
                     stats["anteriores_ao_banco"] += 1
                 continue
-            working = db.execute(WORKING, {"pattern": f"*{round_id}[^0-9]*",
+            working = db.execute(WORKING, {"pattern": f"*[^A-Za-z0-9_]{round_id}[^A-Za-z0-9_]*",
                                            "directory": directory, "moment": moment}).fetchall()
             sessions = {session for session, _ in working}
             if len(sessions) > 1:

@@ -1,0 +1,24 @@
+{
+  "schema": "tdd-phase-v1",
+  "fase": "green",
+  "spec": "SPEC-935-R1441",
+  "registrado_em": "2026-12-05T23:33:27Z",
+  "comando": "python -m pytest -q --no-header -p no:cacheprovider tests/test_r1441_gates_no_orquestrador.py tests/test_r1441_gate_rules.py -rfEp --tb=line",
+  "codigo_de_saida": 0,
+  "resultado": "245 passed in 346.31s (0:05:46)",
+  "falharam": [],
+  "erros": [],
+  "sha256": {
+    "marceloclaro/adoption_gates.py": "3b9981ff598b8be0726b74a5e7680f28b3f807c9bdf7b1f5b8712e2b68307ed5",
+    "marceloclaro/orchestrator.py": "5ab50744d7846afb8d9eb35e69c8a1fc1b0d5e1818870566f58474be060074ca",
+    "tests/test_r1441_gates_no_orquestrador.py": "a171f8e358c07904145b1fa52bdfd1d9e1196c286dd2b283f4f5d3ceb0c07062",
+    "tests/test_r1441_gate_rules.py": "f14e6806922caae2316586fa9e3e8d0e50acf3079a06eb97cf9e2c7cdfda5114",
+    "scripts/gate_mutation_adocoes.py": "552a067f510616312c5d89a073947934e9352eccc05a6ab1f95b4eef8024cb68"
+  },
+  "red_de_referencia": {
+    "registrado_em": "2026-12-05T13:04:19Z",
+    "resultado": "70 failed, 6 passed in 19.26s",
+    "teste_sha256": "b2cafd2285968c24be8e4b196ee5745ac57cd51eeebd3dc0d9fa1d7b77493b50"
+  },
+  "nota": "A suíte de integração ganhou testes depois do RED, e a auditoria cruzada mudou o contrato de um deles (artefato fora da raiz: antes 'não aciona nada', agora 'não aciona gate mas fica registrado como não verificado'); os outros testes do RED seguem na suíte. O ledger formal do TDD segue quebrado; este recibo é a evidência simples de GREEN."
+}

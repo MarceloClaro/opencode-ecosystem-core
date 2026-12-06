@@ -1,0 +1,80 @@
+{
+  "schema": "mutation-receipt-v1",
+  "spec": "SPEC-935-R1441",
+  "registrado_em": "2026-12-05T23:37:18Z",
+  "alvo": "marceloclaro/adoption_gates.py",
+  "casos": "tests/test_r1441_gate_rules.py",
+  "motor_descricao": "scripts/gate_mutation.py (R1439), apontado por scripts/gate_mutation_adocoes.py",
+  "sha256": {
+    "marceloclaro/adoption_gates.py": "3b9981ff598b8be0726b74a5e7680f28b3f807c9bdf7b1f5b8712e2b68307ed5",
+    "tests/test_r1441_gate_rules.py": "f14e6806922caae2316586fa9e3e8d0e50acf3079a06eb97cf9e2c7cdfda5114",
+    "scripts/gate_mutation_adocoes.py": "552a067f510616312c5d89a073947934e9352eccc05a6ab1f95b4eef8024cb68",
+    "scripts/gate_mutation.py": "af4d267db2d5f9433b3670de814999c4f15dba5b7b52708d5e57a661cfc0a010"
+  },
+  "redundantes_declaradas": [],
+  "resultado": {
+    "codigo_de_saida": 0,
+    "regras": 85,
+    "sobreviventes": 0,
+    "segundos": 230.6,
+    "saida": "85 regras, 0 sem proteção"
+  },
+  "controle_de_vacuidade": {
+    "o_que_e": "o mesmo motor com um único caso que só importa o módulo; toda regra tem de sobreviver",
+    "codigo_de_saida": 0,
+    "regras": 85,
+    "sobreviventes": 85,
+    "segundos": 0.5,
+    "saida": "85 regras, 85 sobrevivem",
+    "coerente": true
+  },
+  "custo_dos_portoes_do_r1439": {
+    "nota": "tempo de cada portão no motor, nesta máquina; ordem de grandeza, não benchmark; gerado por `receipts.py portoes`",
+    "portoes": [
+      {
+        "portao": "publicacao",
+        "segundos": 6.5,
+        "codigo_de_saida": 0,
+        "resumo": "36 regras, 0 sem proteção"
+      },
+      {
+        "portao": "submissao",
+        "segundos": 3.3,
+        "codigo_de_saida": 0,
+        "resumo": "20 regras, 0 sem proteção"
+      },
+      {
+        "portao": "alegacoes",
+        "segundos": 8.8,
+        "codigo_de_saida": 0,
+        "resumo": "50 regras, 0 sem proteção"
+      },
+      {
+        "portao": "auditoria",
+        "segundos": 1.4,
+        "codigo_de_saida": 0,
+        "resumo": "9 regras, 0 sem proteção"
+      },
+      {
+        "portao": "registro",
+        "segundos": 1.8,
+        "codigo_de_saida": 0,
+        "resumo": "7 regras, 0 sem proteção"
+      },
+      {
+        "portao": "guardiao",
+        "segundos": 166.4,
+        "codigo_de_saida": 0,
+        "resumo": "27 regras, 0 sem proteção"
+      },
+      {
+        "portao": "entrega",
+        "segundos": 31.1,
+        "codigo_de_saida": 0,
+        "resumo": "77 regras, 0 sem proteção"
+      }
+    ],
+    "total_segundos": 219.3
+  },
+  "limite": "a mutação desliga condições da árvore sintática; não reescreve o algoritmo nem mede a semântica."
+}

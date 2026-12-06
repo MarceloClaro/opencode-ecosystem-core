@@ -24,7 +24,7 @@ dela, na raiz do projeto:
 ```bash
 .venv/bin/python -m scientific_lab.blind_guardian selar <nome> METRICA=TOLERANCIA [...]
 .venv/bin/python -m scientific_lab.blind_guardian julgar <nome> resultado.json
-# para conferência por terceiros, depois do julgamento:
+# ou, para a conferência por terceiros, no mesmo ato (o selo é consumido: não há segunda chance):
 .venv/bin/python -m scientific_lab.blind_guardian julgar <nome> resultado.json --revelar
 ```
 
@@ -33,15 +33,19 @@ dela, na raiz do projeto:
   cifrado em `~/.local/state/opencode-ecosystem-core/guardian/`, fora do repositório, com permissão
   `0600`. Outra pasta pode ser dada com `--custodia`; dentro do repositório é recusado.
 - `julgar` abre a referência com a senha, compara uma vez e grava `verdict.json` com `pass`/`fail`
-  por métrica, sem a referência nem a diferença. Com `--revelar`, a referência e o sal são
-  **impressos no terminal**, não gravados no repositório; qualquer pessoa confere que são os mesmos
-  do compromisso fixado antes.
+  por métrica, sem a referência nem a diferença. Com `--revelar`, no mesmo ato do julgamento, a
+  referência e o *nonce* são **impressos no terminal**, não gravados no repositório; qualquer pessoa
+  confere que são os mesmos do compromisso fixado antes: `sha256(json.dumps(segredo,
+  sort_keys=True))` tem de ser igual ao `secret_sha256` do `contract.json`.
 
 Regras: recusa referência que já apareça em arquivo do repositório (o BCG é recusado), contrato
 alterado depois de selado, compromisso do segredo trocado, tolerância negativa, senha curta,
 resultado com métricas erradas e segundo julgamento do mesmo contrato. O selo consumido vira
 `<nome>.judged`, e um recibo append-only fora do repositório (`<nome>.judgments.jsonl`) mais o
-`verdict.json` recusam um selo restaurado. Resultado errado é `fail`, com código de saída 1;
+`verdict.json` recusam um selo restaurado. De dois julgamentos concorrentes só um segue: o selo é
+reivindicado por renomeação atômica (`<nome>.judging`) antes de qualquer gravação, e se o processo
+morrer depois disso o selo fica assim, sem poder ser reutilizado. Resultado errado é `fail`, com
+código de saída 1;
 entrada inválida não gasta o julgamento.
 
 **Limites.** Impede ajustar o código ao gabarito depois de vê-lo. Não impede que um modelo de
@@ -84,8 +88,8 @@ legível por máquina no clone. Cada um deles pode virar fato quando a fonte for
 ```
 
 Portões: `publicacao`, `submissao`, `alegacoes`, `auditoria`, `registro`, `guardiao`, `entrega`.
-Cada condição da função que decide é desligada sozinha e os casos de `tests/test_r1439_gate_rules.py`
-são reexecutados. Regra que ninguém nota é listada e faz o comando falhar. Entra na suíte por
+Cada condição `if`, expressão condicional, `and`/`or` dentro de um teste e filtro de compreensão das
+funções listadas é desligada sozinha, e os casos de `tests/test_r1439_gate_rules.py` são reexecutados. Regra que ninguém nota é listada e faz o comando falhar. Entra na suíte por
 `tests/test_r1439_adocoes.py`.
 
 Na primeira medição, o portão de publicação tinha **25 das 36 condições sem nenhum caso de teste**.
@@ -113,7 +117,13 @@ Cada redundância declarada tem uma base verificável:
 
 Isso mede a proteção daquelas regras, não a correção do portão inteiro, nem a semântica: a mutação
 desliga condições da AST, não reescreve o algoritmo. Também não cobre as condições fora das funções
-listadas. A CI do GitHub não executou: a conta está bloqueada por cobrança.
+listadas. **Não são mutados** predicados devolvidos ou atribuídos diretamente (`return a > b`,
+`ok = not r`), `or` fora de teste e chamadas como `all()` e `any()`. O motor passou a recusar casos
+que leem a chave da mutação (`MUTANT`, que mataria qualquer mutante), função do portão que não existe
+no módulo e portão sem nenhuma regra; um caso que esconda a chave (por exemplo, montando o nome em
+partes) ainda pode contornar a primeira recusa, porque o teste roda no mesmo processo. A mutação
+mostra regra sem caso, não prova que o caso presta. A CI do GitHub não executou: a conta está
+bloqueada por cobrança.
 
 ## 4. DOI no Zenodo — preparado, não publicado
 
@@ -128,9 +138,11 @@ Passos do autor, nenhum executado aqui:
 3. Criar uma release no GitHub. O Zenodo arquiva o pacote de código e emite o DOI.
 4. Preencher `doi` no `CITATION.cff` com o DOI da versão e citar o DOI-conceito (todas as versões).
 
-O Zenodo arquiva o pacote de código da release, gerado com `git archive`. Por isso a pasta
-`artigos/AIRAM VERA-SISTEMA*` está marcada `export-ignore`: ela não entra no pacote, mas continua
-no repositório e no histórico, e nada disso substitui a remoção de dados pessoais já publicados.
+O Zenodo arquiva o `.zip` que o GitHub gera para a release. A pasta `artigos/AIRAM VERA-SISTEMA*`
+está marcada `export-ignore` para ficar de fora do pacote gerado por `git archive` (o teste confere
+isso num repositório temporário). **Não foi verificado** que o pacote que o Zenodo recebe honre a
+marca: conferir a lista de arquivos dele é do autor, antes de depositar. A marca não remove nada do
+repositório nem do histórico e não substitui a retirada de dados pessoais já publicados.
 
 ## 5. Intervenções humanas por ciclo
 
@@ -143,13 +155,19 @@ OpenCode que registrou o ciclo, desde o ciclo anterior da mesma sessão. Lê o b
 sem escrita e sem extrair o texto das conversas. Ciclos com mais de uma sessão possível ficam
 `null`, não estimados.
 
-Medição desta máquina (critério `r1439-v1`): o banco de sessões começa em 11/11/2026. Dos 1021
+Medição de 04/12/2026 nesta máquina (critério `r1439-v1`): o banco de sessões começa em 11/11/2026. Dos 1021
 ciclos do registro, 1019 têm data e **835 são anteriores ao banco**; só 184 são mensuráveis. Desses,
 161 têm uma única sessão de origem (23 ficam `null`), com mediana de 2 intervenções por ciclo e
 média de 2,6; medianas semanais de 1, 2, 2 e 2. O relatório passou a declarar essa cobertura
 (`ciclos_no_arquivo`, `anteriores_ao_banco`) para que 184 não seja lido como o histórico inteiro.
 
-O identificador do ciclo agora é delimitado na busca (`R1` não casa com `R10`). Um ciclo sem sessão
+O identificador do ciclo é delimitado dos dois lados (`R1` não casa com `R10` nem com `XR1`), e a
+resposta à ferramenta de pergunta conta pelo horário em que foi respondida (o banco o guarda em
+`time.completed`), não pelo da criação da mensagem do assistente. É o critério `r1441-v2`, motivado
+pela auditoria cruzada do R1441. Na comparação de 05/12/2026 o efeito foi pequeno: com 186 ciclos
+mensuráveis (dois a mais que na medição de 04/12, registrados depois dela), 2 de 186 ciclos mudaram em uma
+intervenção (R1274 de 18 para 17, R1278 de 2 para 3),
+a atribuição de nenhum mudou, e a mediana (2) e a média (2,62) ficaram iguais. Um ciclo sem sessão
 única não atualiza a janela da sessão; o próximo ciclo atribuído conta desde o último atribuído,
 o que pode somar mais de um ciclo. Não é taxa de sucesso nem prova de que o Core reduz trabalho:
 sessões do Claude Code e do Codex não estão nesse banco, e só se comparam medições com o mesmo
@@ -175,6 +193,29 @@ critério.
 Achados rejeitados: nenhum. O que não foi corrigido por decisão está na coluna de limite, não
 como se estivesse resolvido.
 
+## Auditoria cruzada (R1441)
+
+Depois da ligação dos gates ao orquestrador, as cinco adoções e a ligação foram revisadas por três
+execuções de IA em leitura estática: duas do Codex e uma do Claude (o mesmo fornecedor de quem escreveu o
+código). O Antigravity estava indisponível. **Isto não é validação externa nem L4**: o gate do R1054 só
+confere o hash de um manuscrito e o campo `independent=true`, e nada foi anexado a ele.
+
+- 23 achados distintos dos revisores e 2 meus (F1, F2). Todos os 23 se reproduziram **por execução** no
+  código antigo antes de qualquer correção; o revisor cruzado confirmou só 11 dos 14 do Codex (a entrega
+  do `codex_b` chegou truncada).
+- Desfecho dos 25: 18 corrigidos, 3 mitigados e 4 mantidos como limite. Entre os limites: a contagem de checks
+  vem do próprio README, o recibo da alegação de cegamento é opcional e a mutação não instrumenta predicados
+  devolvidos ou atribuídos diretamente.
+- Correções nos módulos do R1439: o guardião passou a reivindicar o selo por renomeação atômica; a conciliação de
+  fatos recusa marcador partido, fonte fora da raiz, valor que não é número e estilo de formatação fora de uma
+  lista fechada; o motor de mutação recusa caso que lê `MUTANT`, função ausente e portão sem regra; o critério
+  das intervenções mudou para `r1441-v2`.
+- Prova das correções: 31 dos 40 testes de regressão falham no código antigo e passam no corrigido (9 são
+  controles que passam nos dois); a medição antes/depois do gate no orquestrador, com o mesmo harness,
+  manteve o aceite pré-registrado.
+- Tudo, com a tabela de achados, os comandos e o que um auditor humano ainda precisa fazer, está em
+  [`reports/r1441/auditoria/RELATORIO.md`](../reports/r1441/auditoria/RELATORIO.md).
+
 ## Evidência e limites desta rodada
 
 - RED observado com os testes originais e a implementação fora da árvore: 18 falhas em 4,81 s
@@ -182,7 +223,10 @@ como se estivesse resolvido.
   observado depois da implementação, com os mesmos testes. O par formal não foi emitido porque o
   ledger do histórico TDD está quebrado por defeito anterior (ver abaixo). Os casos de
   endurecimento acrescentados na revisão são regressões: não têm par RED/GREEN próprio.
-- Testes: `tests/test_r1439_gate_rules.py` (167) e `tests/test_r1439_adocoes.py` (14).
+- Testes na rodada R1439: `tests/test_r1439_gate_rules.py` (167) e `tests/test_r1439_adocoes.py` (14).
+  A auditoria do R1441 acrescentou um teste ao segundo (hoje 15) e criou `tests/test_r1441_gate_rules.py`
+  (155), `tests/test_r1441_gates_no_orquestrador.py` (90) e `tests/test_r1441_auditoria.py` (40, regressões
+  das correções).
 - Mutação completa dos sete portões depois da revisão: 226 regras, 0 sem proteção.
 - Guardião exercitado de ponta a ponta em pseudo-terminal, com referência de mentira: senha errada
   recusada, julgamento emitido e nenhum arquivo com o valor em claro.

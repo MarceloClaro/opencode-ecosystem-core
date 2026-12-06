@@ -90,15 +90,29 @@ def arm(tree: ast.Module, functions: set[str]) -> list[str]:
     return rules
 
 
+def _refuse_mutant_probe(cases: str) -> None:
+    """Um caso que lê a chave da mutação falha em todo mutante e não protege regra nenhuma."""
+    for name in (cases, "tests/conftest.py"):
+        path = Path(name) if Path(name).is_absolute() else ROOT / name
+        if not path.is_file():
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if "MUTANT" in (getattr(node, "id", None), getattr(node, "attr", None), getattr(node, "value", None)):
+                raise SystemExit(f"{name} lê a chave da mutação (MUTANT): o caso mataria qualquer mutante")
+
+
 def survivors(gate: str) -> tuple[int, list[str]]:
     """Total de regras do portão e as que nenhum caso protege."""
+    _refuse_mutant_probe(CASES)
     module, functions = GATES[gate]
     rules: list[str] = []
     alive: list[str] = []
+    absent: list[str] = []
 
     class Loader(importlib.machinery.SourceFileLoader):
         def get_code(self, name):
             tree = ast.parse(self.get_data(self.path))
+            absent.extend(sorted(functions - {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}))
             rules.extend(arm(tree, functions))
             return compile(tree, self.path, "exec")
 
@@ -132,6 +146,10 @@ def survivors(gate: str) -> tuple[int, list[str]]:
         code = pytest.main(["-q", "-p", "no:cacheprovider", CASES, "-k", f"test_{gate}_"], plugins=[Rerun()])
     if code:
         raise SystemExit(output.getvalue())
+    if absent:  # um nome errado na tabela faria o portão "passar" sem mutação nenhuma
+        raise SystemExit("funções do portão ausentes no módulo: " + ", ".join(absent))
+    if not rules:
+        raise SystemExit("o portão não gerou nenhuma regra: o módulo não foi carregado pelos casos")
     declared = {rule for rule in REDUNDANT if rule.split(":", 1)[0] in functions}
     missing = sorted(declared - set(rules))
     if missing:

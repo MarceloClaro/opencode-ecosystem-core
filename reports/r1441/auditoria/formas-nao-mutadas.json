@@ -1,0 +1,90 @@
+{
+  "schema": "formas-nao-mutadas-v1",
+  "spec": "SPEC-935-R1441",
+  "formas": {
+    "retorno_de_predicado": "return a > b / not x / a and b / a or b",
+    "atribuicao_de_predicado": "ok = a > b / not x / a and b",
+    "chamada_all_any": "all(...) / any(...)",
+    "assert": "assert",
+    "while": "while",
+    "match": "match",
+    "or_fora_de_teste": "x or padrao (valor padrão)",
+    "excecao_que_decide": "try/except que muda o resultado",
+    "limite_superior_expressoes_booleanas_fora_de_teste": "Compare / not / or / all-any de topo fora de teste e fora de and, em qualquer posição (inclui as que não decidem nada); as outras linhas contam só return e atribuição diretos, que é o limite inferior"
+  },
+  "portoes": {
+    "publicacao": {
+      "modulo": "scientific_lab/external_validation.py",
+      "regras_instrumentadas": 36,
+      "formas_nao_instrumentadas": {
+        "limite_superior_expressoes_booleanas_fora_de_teste": 1,
+        "excecao_que_decide": 1,
+        "atribuicao_de_predicado": 1
+      }
+    },
+    "submissao": {
+      "modulo": "scientific_lab/submission_portal.py",
+      "regras_instrumentadas": 20,
+      "formas_nao_instrumentadas": {
+        "limite_superior_expressoes_booleanas_fora_de_teste": 2,
+        "excecao_que_decide": 2,
+        "or_fora_de_teste": 1
+      }
+    },
+    "alegacoes": {
+      "modulo": "mci/metacognitive_gate.py",
+      "regras_instrumentadas": 50,
+      "formas_nao_instrumentadas": {
+        "limite_superior_expressoes_booleanas_fora_de_teste": 3
+      }
+    },
+    "auditoria": {
+      "modulo": "evolution/audit_gate.py",
+      "regras_instrumentadas": 9,
+      "formas_nao_instrumentadas": {
+        "limite_superior_expressoes_booleanas_fora_de_teste": 0
+      }
+    },
+    "registro": {
+      "modulo": "evolution/cycles.py",
+      "regras_instrumentadas": 7,
+      "formas_nao_instrumentadas": {
+        "limite_superior_expressoes_booleanas_fora_de_teste": 4,
+        "excecao_que_decide": 1,
+        "or_fora_de_teste": 4
+      }
+    },
+    "guardiao": {
+      "modulo": "scientific_lab/blind_guardian.py",
+      "regras_instrumentadas": 27,
+      "formas_nao_instrumentadas": {
+        "limite_superior_expressoes_booleanas_fora_de_teste": 0,
+        "excecao_que_decide": 3
+      }
+    },
+    "entrega": {
+      "modulo": "sdd/spec_engine.py",
+      "regras_instrumentadas": 77,
+      "formas_nao_instrumentadas": {
+        "limite_superior_expressoes_booleanas_fora_de_teste": 0
+      }
+    },
+    "adocoes (R1441)": {
+      "modulo": "marceloclaro/adoption_gates.py",
+      "regras_instrumentadas": 85,
+      "formas_nao_instrumentadas": {
+        "limite_superior_expressoes_booleanas_fora_de_teste": 7,
+        "excecao_que_decide": 12,
+        "or_fora_de_teste": 5,
+        "atribuicao_de_predicado": 1
+      }
+    }
+  },
+  "total_nos_7_portoes_do_r1439": {
+    "limite_superior_expressoes_booleanas_fora_de_teste": 10,
+    "excecao_que_decide": 7,
+    "atribuicao_de_predicado": 1,
+    "or_fora_de_teste": 5
+  },
+  "limite": "conta formas sintáticas; não diz se cada uma é decisiva nem se há caso que a exercite. As linhas de retorno/atribuição são limite inferior; a de expressões booleanas é limite superior."
+}

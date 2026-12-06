@@ -29501,6 +29501,41 @@
       "origin_commit": "",
       "state_merkle_root": "",
       "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1441",
+      "objective": "Ligar ao orquestrador os gates vindos das adoções do M1 (fatos, cegamento e mutação), provar com testes e medir antes e depois com o mesmo critério; e auditoria cruzada independente das cinco adoções, com endurecimento do gate (quarto gate de infraestrutura, fatos em subprocesso isolado, custódia e orçamento opcionais) — SPEC-935-R1441",
+      "changes": [
+        "marceloclaro/adoption_gates.py: gate das adoções com quatro portões (fatos, cegamento, mutação, infraestrutura) chamado em verify_delivery; fail-closed, desligável e parametrizado por infra_review, custody e mutation_budget.",
+        "marceloclaro/orchestrator.py: report_completion chama _verify_adoption_gates depois do gate SDD, só quando a entrega ainda está em sucesso e declara artifacts ou claims; reprovar sai com falha, ensina success=False ao Trust Engine e aplica slashing; atributos adoption_gates_* permitem opt-out.",
+        "check_facts roda em subprocesso isolado (-I, RLIMIT_AS de 1 GiB, timeout de 30 s) para que um padrão hostil no catálogo de fatos não trave o processo do orquestrador.",
+        "benchmarks/r1441_gate_wiring/: harness measure.py pré-registrado e inalterado (SHA-256 643e169a8c70…), compare.py e receipts.py; medição antes/depois com o mesmo hash de arquivo e de critério.",
+        "Medição com o mesmo critério: detecção M1 0/11 → 11/11, falsos positivos M2 0/8 → 0/8, controle SDD M3 2/2 → 2/2, eventos neutros M4 idênticos, custo M5 em D de 0,003 ms para 0,013 ms (aceite pré-registrado: até +5 ms, mantido).",
+        "tests/test_r1441_gates_no_orquestrador.py, tests/test_r1441_gate_rules.py e tests/test_r1441_auditoria.py: ligação, cada portão, custódia, orçamento, fora_da_raiz, divergência preexistente e mutação real; fixtures herméticas porque o repo vivo diverge nos guias.",
+        "Auditoria cruzada (workflow r1441-auditoria-cruzada-3: duas leituras do Codex e uma do Claude, estáticas; Antigravity sem saída útil): 23 achados distintos mais 2 do autor; todos reproduzidos no código anterior; 18 corrigidos, 3 mitigados, 4 mantidos como limite. Dossiê para auditor humano em reports/r1441/auditoria/RELATORIO.md.",
+        "Endurecimento pela auditoria: quarto gate de infraestrutura (tocar o próprio gate, o motor de mutação, os casos, a conciliação de fatos, conftest.py ou pytest.ini reprova sem adoption_gates_infra_review), fora_da_raiz listado em vez de descartado, custódia opcional (sem ela autenticidade nao_verificada) e orçamento total da mutação (padrão 900 s).",
+        "specs/SPEC-935-R1441: contrato criterion-runtime-v1 com seis critérios (R1441-1..6) apontando para testes que existem; seção de critérios executáveis e de endurecimento após a auditoria."
+      ],
+      "score": null,
+      "lessons": [
+        "Ligar um gate à verificação não basta: é preciso medir com o mesmo critério antes e depois, e o harness da medição tem de ficar fixo (hash no recibo) para que o 'antes' e o 'depois' não usem réguas diferentes.",
+        "Revisão por IA (Codex, Claude) não é validação independente no sentido do Core: reproduz-se cada achado por execução e entrega-se o dossiê a um humano ou terceiro, sem anexá-lo como external-validation.json.",
+        "Um gate que roda sobre a árvore de trabalho confere o estado dela, não a mudança que a entrega causou: uma divergência preexistente de outra sessão (um MCP novo em opencode.json sem atualizar os guias) reprova a entrega que só toca um guia; por isso as fixtures de teste foram tornadas herméticas.",
+        "O instrumento do próprio gate precisa de um portão: sem o gate de infraestrutura, editar adoption_gates.py ou os casos da mutação passaria sem a mutação rodar sobre a régua alterada; mas a revisão humana é declaração do operador, não prova.",
+        "Conferir fatos a partir de um catálogo externo é executar entrada não confiável: isolar em subprocesso com prazo e limite de memória evita que um padrão catastrófico trave o orquestrador.",
+        "Quatro limites foram mantidos explicitamente em vez de escondidos (contagem de checks circular, recibo de mutação opcional, formas não mutadas, custódia ausente), porque declarar o que o gate não garante vale mais que uma falsa completude."
+      ],
+      "timestamp": 1796556931.312055,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
     }
   ],
   "legacy_migrations": [
