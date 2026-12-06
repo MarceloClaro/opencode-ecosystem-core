@@ -289,6 +289,8 @@ def _custody_reasons(contract_id: str, verdict: dict, custody: Path) -> list[str
     except (OSError, ValueError):
         text = ""
     wanted = {name: verdict.get(name) for name in ("id", "judged_at", "status", "contract_sha256")}
+    if "roles" in verdict:
+        wanted["verdict_sha256"] = _digest(verdict)
     for line in text.splitlines():
         try:
             entry = json.loads(line)
@@ -299,24 +301,63 @@ def _custody_reasons(contract_id: str, verdict: dict, custody: Path) -> list[str
     return [f"cegamento_sem_recibo_na_custodia: {contract_id} não tem na custódia um recibo igual ao veredito"]
 
 
-def _blinded_reasons(item: dict, root: Path, custody: Path | None = None) -> list[str]:
+def _role_reasons(contract: dict, verdict: dict, reporting_agent: object,
+                  root: Path = ROOT) -> tuple[list[str], str, dict | None]:
+    """R1443: separação de papéis gravada no veredito — selador ≠ implementador ≠ juiz.
+
+    O hash do contrato não cobre os papéis copiados para o veredito: exige correspondência explícita.
+    O juiz é vinculado pelo recibo da custódia, quando configurada. Resolver o catálogo não comprova
+    execução nem identidade do processo. Rigor interno, não validação externa (limite A5).
+    """
+    roles = verdict.get("roles")
+    if "roles" not in contract and "roles" not in verdict:
+        return [], "ausente", None
+    names = ("sealed_by", "implementer", "judged_by")
+    if not isinstance(roles, dict) or set(roles) != set(names):
+        return ["cegamento_papeis_invalidos: o veredito precisa dos três papéis"], "nao_confere", None
+    values = [roles[name] for name in names]
+    if not all(isinstance(value, str) and value for value in values):
+        return ["cegamento_papeis_invalidos: o veredito precisa dos três papéis como texto"], "nao_confere", None
+    if len(set(values)) != 3:
+        return ["cegamento_papeis_colididos: selador, implementador e juiz precisam ser distintos"], "nao_confere", None
+    if verdict.get("internal_blind_review") is not True:
+        return (["cegamento_sem_marca_interna: veredito com papéis precisa marcar internal_blind_review"],
+                "nao_confere", None)
+    sealed_by, implementer, judged_by = values
+    papeis = {"sealed_by": sealed_by, "implementer": implementer, "judged_by": judged_by}
+    if contract.get("roles") != {"sealed_by": sealed_by, "implementer": implementer}:
+        return (["cegamento_papeis_divergem_do_contrato: os papéis não correspondem aos selados"],
+                "nao_confere", None)
+    from scientific_lab.blind_protocol import assign_roles
+    try:
+        assign_roles(sealed_by, implementer, judged_by, root=root)
+    except (OSError, ValueError) as error:
+        return [f"cegamento_especialista_invalido: {error}"], "nao_confere", None
+    if isinstance(reporting_agent, str) and reporting_agent not in ("", implementer):
+        return (["cegamento_relator_nao_e_o_implementador: quem reporta a entrega tem de ser o implementador"],
+                "nao_confere", papeis)
+    return [], "declarada", papeis
+
+
+def _blinded_reasons(item: dict, root: Path, custody: Path | None = None,
+                     reporting_agent: object = None) -> tuple[list[str], str, dict | None]:
     contract_id, reported = item.get("contract_id"), item.get("reported")
     if not (isinstance(contract_id, str) and CONTRACT_ID.fullmatch(contract_id) and reported in ("pass", "fail")):
-        return ["cegamento_alegacao_invalida: contract_id e reported (pass ou fail) são obrigatórios"]
+        return ["cegamento_alegacao_invalida: contract_id e reported (pass ou fail) são obrigatórios"], "ausente", None
     folder = root / "reports/guardian" / contract_id
     contract = _read_json(folder / "contract.json")
     if contract is None:
-        return [f"cegamento_sem_contrato: {contract_id} ausente ou ilegível"]
+        return [f"cegamento_sem_contrato: {contract_id} ausente ou ilegível"], "ausente", None
     verdict = _read_json(folder / "verdict.json")
     if verdict is None:
-        return [f"cegamento_sem_veredito: {contract_id} nunca foi julgado ou o veredito está ilegível"]
+        return [f"cegamento_sem_veredito: {contract_id} nunca foi julgado ou o veredito está ilegível"], "ausente", None
     sound = (contract.get("schema") == verdict.get("schema") == "guardian-v1"
              and contract.get("id") == verdict.get("id") == contract_id
              and verdict.get("status") in ("pass", "fail") and verdict.get("external_validation") is False)
     if not sound:
-        return [f"cegamento_veredito_invalido: {contract_id} não segue o esquema guardian-v1"]
+        return [f"cegamento_veredito_invalido: {contract_id} não segue o esquema guardian-v1"], "ausente", None
     if verdict.get("contract_sha256") != _digest(contract):
-        return [f"cegamento_contrato_alterado: {contract_id} mudou depois do veredito"]
+        return [f"cegamento_contrato_alterado: {contract_id} mudou depois do veredito"], "ausente", None
     reasons = []
     if custody is not None:
         reasons += _custody_reasons(contract_id, verdict, custody)
@@ -324,18 +365,43 @@ def _blinded_reasons(item: dict, root: Path, custody: Path | None = None) -> lis
         reasons.append(f"cegamento_resultado_diverge: alegado {reported}, julgado {verdict['status']}")
     if "receipt" in item:
         reasons += _receipt_reasons(item["receipt"], root)
-    return reasons
+    role_reasons, separacao, papeis = _role_reasons(contract, verdict, reporting_agent, root)
+    reasons += role_reasons
+    return reasons, separacao, papeis
 
 
-def check_blinding(claims: list[dict], root: Path, custody: Path | None = None) -> dict:
-    """Sem ``custody``, o veredito só é conferido por consistência entre arquivos públicos."""
-    reasons = [reason for claim in claims if claim.get("type") == CLAIM_BLINDED
-               for reason in _blinded_reasons(claim, root, custody)]
+def check_blinding(claims: list[dict], root: Path, custody: Path | None = None,
+                   reporting_agent: object = None) -> dict:
+    """Sem ``custody``, o veredito só é conferido por consistência entre arquivos públicos.
+
+    R1443: ``separacao_de_papeis`` registra ``declarada``/``ausente``/``nao_confere`` e ``papeis`` traz
+    os três papéis quando o veredito os declarou. Alegação cega sem papéis ainda passa, honestamente
+    marcada como ``ausente``. ``reporting_agent`` amarra o relator ao implementador. Não é validação externa.
+    """
+    reasons: list[str] = []
+    details = []
+    for claim in claims:
+        if claim.get("type") != CLAIM_BLINDED:
+            continue
+        claim_reasons, separacao, papeis = _blinded_reasons(claim, root, custody, reporting_agent)
+        reasons += claim_reasons
+        detail = {"contract_id": claim.get("contract_id"), "separacao_de_papeis": separacao}
+        if papeis is not None:
+            detail["papeis"] = papeis
+        details.append(detail)
+    priority = {"declarada": 0, "ausente": 1, "nao_confere": 2}
+    separacao = max((row["separacao_de_papeis"] for row in details), key=priority.__getitem__, default="ausente")
     if custody is None:
         authenticity = "nao_verificada"
     else:
         authenticity = "nao_confirmada" if reasons else "custodia_confere"
-    return {"passed": not reasons, "reasons": reasons, "autenticidade": authenticity}
+    result = {"passed": not reasons, "reasons": reasons, "autenticidade": authenticity,
+              "separacao_de_papeis": separacao}
+    if separacao == "declarada" and all(row.get("papeis") == details[0].get("papeis") for row in details):
+        result["papeis"] = details[0]["papeis"]
+    if len(details) > 1:
+        result["alegacoes"] = sorted(details, key=lambda row: json.dumps(row, sort_keys=True))
+    return result
 
 
 # --- mutação ------------------------------------------------------------------------------
@@ -397,7 +463,7 @@ def check_mutation(gates: list[str], root: Path, runner: Runner, timeout: float,
 def verify_delivery(result: Any, *, root: Path = ROOT, mutation: bool = True,
                     mutation_timeout: float = MUTATION_TIMEOUT, mutation_budget: float = MUTATION_BUDGET,
                     mutation_runner: Runner | None = None, infra_review: bool = False,
-                    custody: Path | None = None) -> dict | None:
+                    custody: Path | None = None, reporting_agent: object = None) -> dict | None:
     """Veredito dos gates que a entrega aciona, ou ``None`` se ela não declara nada que algum verifique.
 
     Com artefatos declarados fora da raiz, o veredito os lista em ``fora_da_raiz`` mesmo que nenhum
@@ -412,7 +478,7 @@ def verify_delivery(result: Any, *, root: Path = ROOT, mutation: bool = True,
     if paths and paths & _fact_paths(root):
         jobs["fatos"] = lambda: check_facts(root)
     if any(claim.get("type") == CLAIM_BLINDED for claim in claims):
-        jobs["cegamento"] = lambda: check_blinding(claims, root, custody)
+        jobs["cegamento"] = lambda: check_blinding(claims, root, custody, reporting_agent)
     if mutation and paths and not (infra and not infra_review):
         targets, unavailable = _plan_mutation(paths, root)
         if unavailable:

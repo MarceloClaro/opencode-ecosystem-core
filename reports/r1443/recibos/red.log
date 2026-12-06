@@ -1,0 +1,86 @@
+...FFFFFFFFFFFFF                                                         [100%]
+=================================== FAILURES ===================================
+___ test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[troca] ___
+tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: troca
+E   assert True is False
+__ test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[retira] ___
+tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: retira
+E   assert True is False
+___ test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[nulo] ____
+tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: nulo
+E   assert True is False
+___ test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[juiz] ____
+tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: juiz
+E   assert True is False
+_ test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[observado] _
+tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: observado
+E   assert True is False
+__ test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[metrica] __
+tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: metrica
+E   assert True is False
+___________ test_gate_reprova_papeis_introduzidos_em_contrato_legado ___________
+tests/test_r1443_blind_protocol.py:373: in test_gate_reprova_papeis_introduzidos_em_contrato_legado
+    assert out["passed"] is False
+E   assert True is False
+_____ test_recibo_com_papeis_cobre_o_veredito_inteiro_e_legado_fica_igual ______
+tests/test_r1443_blind_protocol.py:385: in test_recibo_com_papeis_cobre_o_veredito_inteiro_e_legado_fica_igual
+    assert receipt == base
+E   AssertionError: assert {'contract_sh...atus': 'pass'} == {'id': 'meta-...ef64a03', ...}
+E     
+E     Omitting 4 identical items, use -vv to show
+E     Right contains 1 more item:
+E     {'verdict_sha256': 'd03d7c9c282e99004ee4573a4fd5cdc7d5d4841762e9502dbe0471e255da6e00'}
+E     Use -v to get more diff
+__________ test_gate_reprova_recibo_antigo_para_julgamento_com_papeis __________
+tests/test_r1443_blind_protocol.py:395: in test_gate_reprova_recibo_antigo_para_julgamento_com_papeis
+    assert out["passed"] is False
+E   assert True is False
+____ test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[inexistente] _____
+tests/test_r1443_blind_protocol.py:408: in test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao
+    assert out["passed"] is False
+E   assert True is False
+______ test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[externo] _______
+tests/test_r1443_blind_protocol.py:408: in test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao
+    assert out["passed"] is False
+E   assert True is False
+_______ test_resumo_de_papeis_independe_da_ordem_das_alegacoes[ausente] ________
+tests/test_r1443_blind_protocol.py:421: in test_resumo_de_papeis_independe_da_ordem_das_alegacoes
+    assert one["separacao_de_papeis"] == two["separacao_de_papeis"] == first
+E   AssertionError: assert 'ausente' == 'declarada'
+E     
+E     - declarada
+E     + ausente
+_____ test_resumo_de_papeis_independe_da_ordem_das_alegacoes[nao_confere] ______
+tests/test_r1443_blind_protocol.py:421: in test_resumo_de_papeis_independe_da_ordem_das_alegacoes
+    assert one["separacao_de_papeis"] == two["separacao_de_papeis"] == first
+E   AssertionError: assert 'nao_confere' == 'declarada'
+E     
+E     - declarada
+E     + nao_confere
+=========================== short test summary info ============================
+FAILED tests/test_r1443_blind_protocol.py::test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[troca]
+FAILED tests/test_r1443_blind_protocol.py::test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[retira]
+FAILED tests/test_r1443_blind_protocol.py::test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[nulo]
+FAILED tests/test_r1443_blind_protocol.py::test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[juiz]
+FAILED tests/test_r1443_blind_protocol.py::test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[observado]
+FAILED tests/test_r1443_blind_protocol.py::test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[metrica]
+FAILED tests/test_r1443_blind_protocol.py::test_gate_reprova_papeis_introduzidos_em_contrato_legado
+FAILED tests/test_r1443_blind_protocol.py::test_recibo_com_papeis_cobre_o_veredito_inteiro_e_legado_fica_igual
+FAILED tests/test_r1443_blind_protocol.py::test_gate_reprova_recibo_antigo_para_julgamento_com_papeis
+FAILED tests/test_r1443_blind_protocol.py::test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[inexistente]
+FAILED tests/test_r1443_blind_protocol.py::test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[externo]
+FAILED tests/test_r1443_blind_protocol.py::test_resumo_de_papeis_independe_da_ordem_das_alegacoes[ausente]
+FAILED tests/test_r1443_blind_protocol.py::test_resumo_de_papeis_independe_da_ordem_das_alegacoes[nao_confere]
+13 failed, 3 passed, 24 deselected in 10.11s

@@ -38,6 +38,8 @@ from scientific_lab.native.common import dump, load, now
 
 ROOT = Path(__file__).resolve().parents[1]
 CUSTODY = Path.home() / ".local/state/opencode-ecosystem-core/guardian"
+# R1443: identificador de papel (agente do catálogo ou scanner, com prefixo opcional ``scanner:``).
+ROLE_ID = re.compile(r"(?:[a-z]+:)?[a-z0-9][a-z0-9_-]{0,63}")
 
 
 def _digest(value: dict) -> str:
@@ -66,6 +68,36 @@ def _check_numbers(values: dict, *, minimum: float | None = None) -> None:
             raise ValueError(f"a métrica {name} precisa de um número finito")
         if minimum is not None and value < minimum:
             raise ValueError(f"a métrica {name} não pode ser menor que {minimum:g}")
+
+
+# --- separação de papéis (R1443) ----------------------------------------------------------
+# Rigor interno, não validação externa: os papéis são registrados e congelados no selo, mas a
+# custódia é da mesma conta e a máquina não prova que um processo é de fato o agente declarado.
+
+def _valid_role_id(value: object) -> bool:
+    return isinstance(value, str) and ROLE_ID.fullmatch(value) is not None
+
+
+def _seal_roles(roles: object) -> dict:
+    """Papéis congelados no contrato: quem sela a referência não pode ser quem produz o resultado cego."""
+    if not isinstance(roles, dict) or set(roles) != {"sealed_by", "implementer"}:
+        raise ValueError("roles precisa de exatamente sealed_by e implementer")
+    sealed_by, implementer = roles["sealed_by"], roles["implementer"]
+    if not (_valid_role_id(sealed_by) and _valid_role_id(implementer)):
+        raise ValueError("cada papel usa um identificador de agente válido")
+    if sealed_by == implementer:
+        raise ValueError("quem sela a referência não pode ser quem produz o resultado cego")
+    return {"sealed_by": sealed_by, "implementer": implementer}
+
+
+def _judge_roles(contract_roles: dict, judged_by: object) -> dict:
+    """Quem julga não pode ser quem selou nem quem produziu o resultado cego."""
+    if not _valid_role_id(judged_by):
+        raise ValueError("o julgamento de um contrato com papéis exige judged_by, um identificador de agente válido")
+    sealed_by, implementer = contract_roles["sealed_by"], contract_roles["implementer"]
+    if judged_by in (sealed_by, implementer):
+        raise ValueError("quem julga não pode ser quem selou nem quem produziu o resultado cego")
+    return {"sealed_by": sealed_by, "implementer": implementer, "judged_by": judged_by}
 
 
 def _files_showing(value: float, root: Path) -> list[str]:
@@ -112,6 +144,9 @@ def _already_judged(folder: Path, sealed: Path, ledger: Path) -> bool:
 
 def _append_judgment(ledger: Path, verdict: dict) -> None:
     entry = {name: verdict[name] for name in ("id", "judged_at", "status", "contract_sha256")}
+    # Legado: quatro campos idênticos; R1443: vincula também juiz, marca, métricas e observado.
+    if "roles" in verdict:
+        entry["verdict_sha256"] = _digest(verdict)
     payload = json.dumps(entry, sort_keys=True).encode() + b"\n"
     descriptor = os.open(ledger, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
     with os.fdopen(descriptor, "ab") as handle:
@@ -121,8 +156,12 @@ def _append_judgment(ledger: Path, verdict: dict) -> None:
 
 
 def seal(contract_id: str, references: dict, tolerances: dict, passphrase: str, *,
-         root: Path = ROOT, custody: Path = CUSTODY) -> dict:
-    """Guarda a referência cifrada e publica o contrato que a análise terá de cumprir."""
+         roles: dict | None = None, root: Path = ROOT, custody: Path = CUSTODY) -> dict:
+    """Guarda a referência cifrada e publica o contrato que a análise terá de cumprir.
+
+    Com ``roles={"sealed_by", "implementer"}`` (R1443), os papéis entram no contrato e passam a ser
+    cobertos pelo hash; o selador não pode ser o implementador. É rigor interno, não validação externa.
+    """
     folder, sealed = _paths(contract_id, root, custody)
     if folder.exists() or sealed.exists() or _ledger(contract_id, custody).exists():
         raise ValueError("já existe um contrato com esse identificador")
@@ -132,6 +171,7 @@ def seal(contract_id: str, references: dict, tolerances: dict, passphrase: str, 
         raise ValueError("cada métrica precisa de referência e de tolerância")
     if len(passphrase) < 12:
         raise ValueError("a senha precisa de 12 caracteres ou mais")
+    sealed_roles = _seal_roles(roles) if roles is not None else None
     for name, value in references.items():
         if files := _files_showing(value, root):
             raise ValueError(f"a referência de {name} já está em {files[0]}: o teste não seria cego")
@@ -143,6 +183,8 @@ def seal(contract_id: str, references: dict, tolerances: dict, passphrase: str, 
         "tolerances": tolerances,
         "secret_sha256": _digest(secret),
     }
+    if sealed_roles is not None:
+        contract["roles"] = sealed_roles
     salt = secrets.token_bytes(16)
     envelope = {"secret": secret, "contract_sha256": _digest(contract)}
     _write_private(sealed, salt + _cipher(passphrase, salt).encrypt(json.dumps(envelope).encode()))
@@ -150,13 +192,17 @@ def seal(contract_id: str, references: dict, tolerances: dict, passphrase: str, 
     return contract
 
 
-def judge(contract_id: str, observed: dict, passphrase: str, *, reveal: bool = False,
-          root: Path = ROOT, custody: Path = CUSTODY) -> dict:
+def judge(contract_id: str, observed: dict, passphrase: str, *, judged_by: str | None = None,
+          reveal: bool = False, root: Path = ROOT, custody: Path = CUSTODY) -> dict:
     """Compara uma única vez. Com ``reveal``, imprime a referência para conferência.
 
     A referência nunca é gravada em ``verdict.json``: ela só existe na resposta
     devolvida ao terminal da pessoa guardiã. O selo é consumido por renomeação e
     um recibo append-only na custódia impede rejulgar com um selo restaurado.
+
+    Se o contrato declarou papéis (R1443), ``judged_by`` é obrigatório e precisa ser distinto do
+    selador e do implementador; o veredito registra os três papéis e marca ``internal_blind_review``.
+    Sem papéis no contrato, ``judged_by`` é recusado e o veredito fica idêntico ao de antes.
     """
     folder, sealed = _paths(contract_id, root, custody)
     if not sealed.exists():
@@ -200,6 +246,15 @@ def judge(contract_id: str, observed: dict, passphrase: str, *, reveal: bool = F
         "contract_sha256": sealed_contract_hash,
         "external_validation": False,
     }
+    # R1443: papéis congelados no contrato são copiados para o veredito, com o juiz distinto do
+    # selador e do implementador. Validado ANTES do selo ser consumido, para não gastar o selo numa
+    # chamada mal formada. Sem papéis no contrato, ``judged_by`` não faz sentido e é recusado.
+    contract_roles = contract.get("roles")
+    if contract_roles is not None:
+        verdict["roles"] = _judge_roles(contract_roles, judged_by)
+        verdict["internal_blind_review"] = True
+    elif judged_by is not None:
+        raise ValueError("este contrato não declarou papéis; não há como registrar um juiz")
     # Reivindica o selo por renomeação atômica ANTES de gravar qualquer coisa: de dois julgamentos
     # concorrentes só um passa daqui; o outro sai sem deixar veredito nem recibo. Depois grava o
     # veredito (sem segredo) e o recibo. Uma interrupção deixa o selo como ``.judging``, nunca

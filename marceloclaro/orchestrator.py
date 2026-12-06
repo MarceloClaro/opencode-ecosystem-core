@@ -1232,6 +1232,7 @@ class MarceloClaroOrchestrator:
                 mutation=getattr(self, "adoption_gates_mutation", True),
                 infra_review=getattr(self, "adoption_gates_infra_review", False),
                 custody=getattr(self, "adoption_gates_custody", None),
+                reporting_agent=agent_id,  # R1443: o relator da entrega tem de ser o implementador
                 **options,
             )
         except Exception as exc:  # noqa: BLE001 - qualquer falha do gate reprova a entrega que declarou algo

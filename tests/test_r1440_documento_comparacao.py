@@ -5,6 +5,7 @@ import ast
 import hashlib
 import json
 import re
+import subprocess
 import unicodedata
 from pathlib import Path
 
@@ -133,14 +134,26 @@ def test_referencias_reais_sem_doi_inventado(pdf_texto, tex):
 def test_numeros_do_relatorio_conferem_com_o_codigo_e_o_registro(tex):
     from scripts import gate_mutation as gm
 
+    # R1443: o relatório declara explicitamente que estes números descrevem a R1439.
+    # Conferir fontes imutáveis da versão anterior à R1443, não trocar o dado histórico pelo atual.
+    baseline = "f9a310763c52a159d4f5e1ec140d5b734d998e6f"
+
+    def source(name):
+        return subprocess.run(["git", "show", f"{baseline}:{name}"], cwd=ROOT,
+                              check=True, capture_output=True, text=True).stdout
+
+    assignments = ast.parse(source("scripts/gate_mutation.py")).body
+    registry = {node.targets[0].id: ast.literal_eval(node.value) for node in assignments
+                if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in ("GATES", "REDUNDANT")}
     regras = redundantes = 0
-    for modulo, funcoes in gm.GATES.values():
-        fonte = (ROOT / Path(*modulo.split("."))).with_suffix(".py").read_text(encoding="utf-8")
+    for modulo, funcoes in registry["GATES"].values():
+        fonte = source(str(Path(*modulo.split(".")).with_suffix(".py")))
         regras += len(gm.arm(ast.parse(fonte), funcoes))
-        redundantes += len({r for r in gm.REDUNDANT if r.split(":", 1)[0] in funcoes})
-    assert (regras, redundantes, len(gm.GATES)) == (226, 11, 7), "o código mudou: atualize o relatório"
+        redundantes += len({r for r in registry["REDUNDANT"] if r.split(":", 1)[0] in funcoes})
+    assert (regras, redundantes, len(registry["GATES"])) == (226, 11, 7)
     plano = achatar(tex)
-    assert f"{regras} regras em {len(gm.GATES)} portões" in plano
+    assert f"{regras} regras em {len(registry['GATES'])} portões" in plano
     assert f"{regras - redundantes} protegidas, {redundantes} redundantes justificadas" in plano
 
     fatos = json.loads(FATOS.read_text(encoding="utf-8"))

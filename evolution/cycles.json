@@ -29536,6 +29536,42 @@
       "origin_commit": "",
       "state_merkle_root": "",
       "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1443",
+      "objective": "Verificação cega com separação de papéis por especialistas do Core, vínculo ao contrato/custódia e ao relator da entrega; rigor interno, não validação externa — SPEC-935-R1443",
+      "changes": [
+        "blind_guardian: papéis selados, juiz distinto antes de consumir o selo; recibo com verdict_sha256 para julgamentos com papéis; legado sem papéis preservado.",
+        "blind_protocol: resolve cards e scanners reais, exige três IDs distintos e recusa card que declara validação externa; o gate chama assign_roles na raiz conferida.",
+        "adoption_gates: compara papéis do veredito com os do contrato, reprova retirada/nulidade/introdução indevida, vincula relator ao implementador e agrega múltiplas alegações sem depender da última.",
+        "orchestrator: passa reporting_agent=agent_id; teste de integração observa falha e perda de stake quando o juiz relata a entrega.",
+        "Revisão interna real pelo gateway: task-2890aa3b encontrou quatro falhas; task-86677518/blind-review-ledger confirmou as correções por leitura estática, não validação externa.",
+        "Contraprovas executadas: 13 RED antes da correção, suíte R1443 com 40 GREEN; reprodutor arquivado faz 13 RED + 3 controles + 16 GREEN com hashes das duas versões.",
+        "Regressões focais: 359 testes de regras e 179 de integração/documento aprovados; mutação guardião 42 condições e adoções 102 condições, zero sem proteção.",
+        "O teste do relatório histórico R1440 usa fontes fixadas no commit anterior à R1443, sem substituir as métricas antigas por contagens novas.",
+        "SpecVerifier: 5/5 critérios em criteria_only; histórico formal RED permanece inválido/ausente, sem certificação do gate estrito. Duas falhas preexistentes de guias de outra sessão permanecem documentadas."
+      ],
+      "score": null,
+      "lessons": [
+        "Hash de um contrato não protege campos copiados num veredito: comparar papéis explicitamente e vincular juiz/marca ao recibo de custódia.",
+        "Mutação de condições verde não cobre uma invariável semântica que a implementação e os testes omitiram; manter contraprovas independentes da régua.",
+        "Resolver IDs num auxiliar não basta: ligar a resolução ao caminho de aceitação; um card resolvido ainda não prova execução ou identidade do processo.",
+        "Múltiplas alegações exigem agregação independente da ordem e detalhes por contrato, sem promover o último trio a resumo de toda a entrega.",
+        "Preservar a seleção do venv com sys.executable, sem resolver o symlink; usar cópia temporária dos blobs skip-worktree sem alterar arquivos compartilhados.",
+        "Usar capacidades publicadas do perfil gerenciado no roteamento; tentativa bloqueada sem inferência não é revisão concluída. Não inventar slashing financeiro quando não existe stake do primário.",
+        "Correções e revisão cruzada de IA são rigor interno; mesmo ecossistema/conta pode forjar todo o conjunto. Nunca promover nível ou declarar validação externa."
+      ],
+      "timestamp": 1796588019.9183419,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
     }
   ],
   "legacy_migrations": [

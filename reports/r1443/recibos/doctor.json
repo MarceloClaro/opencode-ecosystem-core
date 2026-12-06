@@ -1,0 +1,122 @@
+{
+  "overall": "degraded",
+  "diagnostic_mode": "structural",
+  "verification": "installation_only",
+  "checks": [
+    {
+      "name": "specs_formais",
+      "status": "pass",
+      "detail": "423 especificações formais carregadas."
+    },
+    {
+      "name": "evolution_registry",
+      "status": "pass",
+      "detail": "1026/1026 ciclos carregados corretamente. | Custódia: 0.2% (2/1026); recente R462+ 0.3% (2/719); âncoras merkle 2; rejeitados 1; legados 961"
+    },
+    {
+      "name": "loop_specs",
+      "status": "pass",
+      "detail": "2 loop spec(s) registrado(s), todos bem formados."
+    },
+    {
+      "name": "memoria_metacognitiva",
+      "status": "pass",
+      "detail": "MetaBus memory acessível; 484 entradas episódicas."
+    },
+    {
+      "name": "opencode_config",
+      "status": "pass",
+      "detail": "opencode.json válido com 341 agente(s) configurado(s)."
+    },
+    {
+      "name": "corrigendum",
+      "status": "pass",
+      "detail": "CORRIGENDUM.md presente (19372 bytes)."
+    },
+    {
+      "name": "external_clis",
+      "status": "warn",
+      "detail": "11/17 CLI(s) externa(s) ausente(s): ollama -> curl -fsSL https://ollama.com/install.sh | sh; scihub-cli -> pip install scihub-cli; runai -> Instale pelo código-fonte oficial: clone https://github.com/midudev/canirun.ai. Com Bun e pnpm disponíveis, rode 'pnpm install --frozen-lockfile' e 'pnpm packages:build' na raiz do checkout; defina RUNAI_SOURCE_DIR para esse diretório. O pacote npm pode estar indisponível; consulte docs/RUNTIMES_OPCIONAIS.md para a instalação local registrada.; tig -> pip install tig-code; copilot -> npm install -g @github/copilot; goose -> curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash; plandex -> curl -sL https://plandex.ai/install.sh | bash; reasonix -> npm install -g reasonix; colab-mcp -> uvx colab-mcp --help; minizinc -> MiniZinc 2.8+ em https://www.minizinc.org/software.html; kaggle -> pip install kaggle"
+    },
+    {
+      "name": "llm_providers",
+      "status": "warn",
+      "detail": "Nenhum provedor LLM disponível — enriquecimento por LLM desativado (o pipeline de pesquisa segue funcionando sem ele). Para habilitar: rode o Ollama local, defina PAIR_BASE_URL/PAIR_ENDPOINTS (roteador PAIR da LAN), ou defina OPENAI_API_KEY no seu .env (ver .env.example)."
+    },
+    {
+      "name": "litert_lm",
+      "status": "warn",
+      "detail": "LiteRT-LM ausente do inventário de executáveis locais."
+    },
+    {
+      "name": "colibri",
+      "status": "warn",
+      "detail": "Nenhum runtime Colibri disponível. OLMoE: make -C colibri/c olmoe && export SNAP=~/models/olmoe_merged. GLM-5.2: git clone https://github.com/MarceloClaro/colibri && cd colibri/c && ./setup.sh"
+    },
+    {
+      "name": "runai",
+      "status": "warn",
+      "detail": "runai ausente do inventário local; instalador remoto não consultado."
+    },
+    {
+      "name": "rea",
+      "status": "pass",
+      "detail": "REA 6.8.0 instalado; conexão MCP e providers exigem prova de execução separada."
+    },
+    {
+      "name": "browser",
+      "status": "pass",
+      "detail": "Playwright MCP 0.0.83 e Chromium instalados; execução, sandbox e fechamento exigem prova separada."
+    },
+    {
+      "name": "llm_reduction_metrics",
+      "status": "pass",
+      "detail": "Redução LLM ativa: 0 chamadas evitadas, 0 rotas processadas. Threshold: 0.85."
+    },
+    {
+      "name": "episteme_coverage",
+      "status": "pass",
+      "detail": "216/341 agentes com episteme (63%): 3 explícita(s), 213 inferida(s), 125 sem sinais."
+    },
+    {
+      "name": "apm_integration",
+      "status": "pass",
+      "detail": "Microsoft APM ativo (v1.0.0): 222 primitivas declaradas (com lockfile íntegro)."
+    },
+    {
+      "name": "free_model_amplification",
+      "status": "pass",
+      "detail": "Amplificação DeepSeek Harness ativa: RAG local Whoosh3 + Scaffold CoT para modelos free (Ox Alpha, DeepSeek Free)."
+    },
+    {
+      "name": "deepmind_superhuman_reasoning",
+      "status": "pass",
+      "detail": "Componentes locais inspirados na DeepMind: Aletheia scaffold + verificador (SymPy ativo) + amostra IMO (9 problemas). Disponibilidade não comprova desempenho equivalente."
+    },
+    {
+      "name": "opencode_deepthink_alphaproof",
+      "status": "pass",
+      "detail": "Componentes inspirados em AlphaProof/Deep Think e Erdős/Hirzebruch importáveis; provas e exemplos operacionais pendentes."
+    },
+    {
+      "name": "lean4_egraph_engine",
+      "status": "pass",
+      "detail": "Lean 4 & E-Graph ativos no inventário de componentes: compilador instalado; prova e saturação pendentes de sondagem explícita."
+    },
+    {
+      "name": "geometry_autoformalization_engine",
+      "status": "pass",
+      "detail": "Componentes AlphaGeometry (método de Wu) e autoformalizador importáveis; prova formal pendente de sondagem explícita."
+    },
+    {
+      "name": "clinical_game_theory_engine",
+      "status": "pass",
+      "detail": "Componentes clínicos importáveis; 7 diretrizes declaradas; cenários e validação clínica pendentes."
+    }
+  ],
+  "checks_total": 22,
+  "checks_passed": 17,
+  "checks_warned": 5,
+  "checks_failed": 0,
+  "duration_seconds": 15.66
+}

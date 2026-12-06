@@ -1,0 +1,21 @@
+..FF....                                                                 [100%]
+=================================== FAILURES ===================================
+________________ test_numeros_do_readme_conferem_com_as_fontes _________________
+tests/test_r1439_adocoes.py:75: in test_numeros_do_readme_conferem_com_as_fontes
+    assert not {"README.md", "docs/fatos.json"} & set(sync.synchronize(ROOT, check_count()))
+E   AssertionError: assert not ({'README.md', 'docs/fatos.json'} & {'ARCHITECTURE.md', 'CLAUDE.md', 'MANUAL.md', 'PROGRESS.md', 'README.md', 'installer/README.md', ...})
+E    +  where {'ARCHITECTURE.md', 'CLAUDE.md', 'MANUAL.md', 'PROGRESS.md', 'README.md', 'installer/README.md', ...} = set(['README.md', 'MANUAL.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'PROGRESS.md', 'installer/README.md', ...])
+E    +    where ['README.md', 'MANUAL.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'PROGRESS.md', 'installer/README.md', ...] = <function synchronize at 0x731acddbf880>(PosixPath('/home/marceloclaro/opencode-ecosystem-core'), 22)
+E    +      where <function synchronize at 0x731acddbf880> = <module 'scripts.reconcile_operational_docs' from '/home/marceloclaro/opencode-ecosystem-core/scripts/reconcile_operational_docs.py'>.synchronize
+E    +      and   22 = check_count()
+________ test_mudar_a_fonte_reprova_o_texto_e_a_sincronizacao_o_corrige ________
+tests/test_r1439_adocoes.py:82: in test_mudar_a_fonte_reprova_o_texto_e_a_sincronizacao_o_corrige
+    assert sync.synchronize(tmp_path, check_count()) == ["docs/fatos.json", "README.md"]
+E   AssertionError: assert ['docs/fatos....RESS.md', ...] == ['docs/fatos...., 'README.md']
+E     
+E     Left contains 6 more items, first extra item: 'MANUAL.md'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_r1439_adocoes.py::test_numeros_do_readme_conferem_com_as_fontes
+FAILED tests/test_r1439_adocoes.py::test_mudar_a_fonte_reprova_o_texto_e_a_sincronizacao_o_corrige
+2 failed, 6 passed, 7 deselected in 6.48s

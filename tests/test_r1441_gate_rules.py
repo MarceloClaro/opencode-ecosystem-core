@@ -87,6 +87,14 @@ def claim(contract_id="meta", reported="pass", **extra):
     return {"type": "blinded_replication", "contract_id": contract_id, "reported": reported, **extra}
 
 
+def blinded(item, root, custody=None, reporting_agent=None):
+    """R1443: só os motivos de ``_blinded_reasons``, que agora devolve ``(motivos, separacao, papeis)``.
+
+    ``gates()`` devolve o módulo cacheado, então o helper enxerga qualquer ``monkeypatch`` do caso.
+    """
+    return gates()._blinded_reasons(item, root, custody, reporting_agent)[0]
+
+
 def with_engine(root: Path) -> Path:
     (root / "scripts").mkdir(parents=True, exist_ok=True)
     shutil.copy(ENGINE, root / "scripts/gate_mutation.py")
@@ -458,23 +466,21 @@ def test_adocoes_receipt_recusa_referencia_visivel(tmp_path):
     {"type": "blinded_replication", "contract_id": "meta", "reported": "talvez"}])
 def test_adocoes_blinded_recusa_alegacao_mal_formada(tmp_path, item):
     sealed(tmp_path, "meta")
-    assert gates()._blinded_reasons(item, tmp_path)[0].startswith("cegamento_alegacao_invalida")
+    assert blinded(item, tmp_path)[0].startswith("cegamento_alegacao_invalida")
 
 
 def test_adocoes_blinded_contrato_ausente_ou_ilegivel(tmp_path):
-    g = gates()
-    assert g._blinded_reasons(claim(), tmp_path)[0].startswith("cegamento_sem_contrato")
+    assert blinded(claim(), tmp_path)[0].startswith("cegamento_sem_contrato")
     put(tmp_path / "reports/guardian/meta/contract.json", [1])
-    assert g._blinded_reasons(claim(), tmp_path)[0].startswith("cegamento_sem_contrato")
+    assert blinded(claim(), tmp_path)[0].startswith("cegamento_sem_contrato")
 
 
 def test_adocoes_blinded_veredito_ausente_ou_ilegivel(tmp_path):
-    g = gates()
     folder = sealed(tmp_path)
     (folder / "verdict.json").unlink()
-    assert g._blinded_reasons(claim(), tmp_path)[0].startswith("cegamento_sem_veredito")
+    assert blinded(claim(), tmp_path)[0].startswith("cegamento_sem_veredito")
     put(folder / "verdict.json", [1])
-    assert g._blinded_reasons(claim(), tmp_path)[0].startswith("cegamento_sem_veredito")
+    assert blinded(claim(), tmp_path)[0].startswith("cegamento_sem_veredito")
 
 
 @pytest.mark.parametrize("contract,verdict", [
@@ -482,7 +488,7 @@ def test_adocoes_blinded_veredito_ausente_ou_ilegivel(tmp_path):
     (None, {"status": "talvez"}), (None, {"external_validation": True}), (None, {"external_validation": None})])
 def test_adocoes_blinded_exige_esquema_id_status_e_veredito_nao_externo(tmp_path, contract, verdict):
     sealed(tmp_path, contract=contract, verdict=verdict)
-    assert gates()._blinded_reasons(claim(), tmp_path)[0].startswith("cegamento_veredito_invalido")
+    assert blinded(claim(), tmp_path)[0].startswith("cegamento_veredito_invalido")
 
 
 def test_adocoes_blinded_veredito_sem_o_campo_externo_e_invalido(tmp_path):
@@ -490,7 +496,7 @@ def test_adocoes_blinded_veredito_sem_o_campo_externo_e_invalido(tmp_path):
     data = json.loads((folder / "verdict.json").read_text(encoding="utf-8"))
     del data["external_validation"]
     put(folder / "verdict.json", data)
-    assert gates()._blinded_reasons(claim(), tmp_path)[0].startswith("cegamento_veredito_invalido")
+    assert blinded(claim(), tmp_path)[0].startswith("cegamento_veredito_invalido")
 
 
 def test_adocoes_blinded_contrato_alterado_depois_do_veredito(tmp_path):
@@ -498,35 +504,34 @@ def test_adocoes_blinded_contrato_alterado_depois_do_veredito(tmp_path):
     data = json.loads((folder / "contract.json").read_text(encoding="utf-8"))
     data["tolerances"]["x"] = 99
     put(folder / "contract.json", data)
-    assert gates()._blinded_reasons(claim(), tmp_path)[0].startswith("cegamento_contrato_alterado")
+    assert blinded(claim(), tmp_path)[0].startswith("cegamento_contrato_alterado")
 
 
 @pytest.mark.parametrize("judged,reported,ok", [("pass", "pass", True), ("fail", "fail", True),
                                                 ("fail", "pass", False), ("pass", "fail", False)])
 def test_adocoes_blinded_compara_o_resultado_alegado_com_o_julgado(tmp_path, judged, reported, ok):
     sealed(tmp_path, status=judged)
-    reasons = gates()._blinded_reasons(claim(reported=reported), tmp_path)
+    reasons = blinded(claim(reported=reported), tmp_path)
     assert (reasons == []) is ok and (ok or reasons[0].startswith("cegamento_resultado_diverge"))
 
 
 def test_adocoes_blinded_so_olha_o_recibo_se_a_alegacao_trouxe_um(tmp_path):
     sealed(tmp_path)
     put(tmp_path / "bcg.json", {"blinding": "reference_visible"})
-    g = gates()
-    assert g._blinded_reasons(claim(), tmp_path) == []
-    assert g._blinded_reasons(claim(receipt="bcg.json"), tmp_path)[0].startswith("cegamento_recibo_referencia_visivel")
+    assert blinded(claim(), tmp_path) == []
+    assert blinded(claim(receipt="bcg.json"), tmp_path)[0].startswith("cegamento_recibo_referencia_visivel")
 
 
 def test_adocoes_blinded_acumula_resultado_divergente_e_recibo_ruim(tmp_path):
     sealed(tmp_path, status="fail")
     put(tmp_path / "bcg.json", {"blinding": "reference_visible"})
-    reasons = gates()._blinded_reasons(claim(receipt="bcg.json"), tmp_path)
+    reasons = blinded(claim(receipt="bcg.json"), tmp_path)
     assert [r.split(":")[0] for r in reasons] == ["cegamento_resultado_diverge", "cegamento_recibo_referencia_visivel"]
 
 
 def test_adocoes_check_blinding_so_julga_alegacoes_de_cegamento(tmp_path):
     assert gates().check_blinding([{"type": "outra"}, {"x": 1}], tmp_path) == {
-        "passed": True, "reasons": [], "autenticidade": "nao_verificada"}
+        "passed": True, "reasons": [], "autenticidade": "nao_verificada", "separacao_de_papeis": "ausente"}
 
 
 def test_adocoes_check_blinding_junta_os_motivos_de_todas_as_alegacoes(tmp_path):
@@ -553,13 +558,13 @@ def with_receipt(tmp_path, **entry_override):
 
 def test_adocoes_custody_recibo_igual_ao_veredito_confere(tmp_path):
     root, custody = with_receipt(tmp_path)
-    assert gates()._blinded_reasons(claim(), root, custody) == []
+    assert blinded(claim(), root, custody) == []
 
 
 def test_adocoes_custody_sem_recibo_na_custodia_reprova(tmp_path):
     root, custody = with_receipt(tmp_path)
     (custody / "meta.judgments.jsonl").unlink()
-    reasons = gates()._blinded_reasons(claim(), root, custody)
+    reasons = blinded(claim(), root, custody)
     assert reasons[0].startswith("cegamento_sem_recibo_na_custodia: meta") and len(reasons) == 1
 
 
@@ -567,7 +572,7 @@ def test_adocoes_custody_sem_recibo_na_custodia_reprova(tmp_path):
                                          ("contract_sha256", "f" * 64)])
 def test_adocoes_custody_recibo_que_difere_do_veredito_em_qualquer_campo_reprova(tmp_path, field, value):
     root, custody = with_receipt(tmp_path, **{field: value})
-    assert gates()._blinded_reasons(claim(), root, custody)[0].startswith("cegamento_sem_recibo_na_custodia")
+    assert blinded(claim(), root, custody)[0].startswith("cegamento_sem_recibo_na_custodia")
 
 
 def test_adocoes_custody_veredito_escrito_a_mao_sem_data_de_julgamento_nao_tem_recibo_igual(tmp_path):
@@ -576,41 +581,185 @@ def test_adocoes_custody_veredito_escrito_a_mao_sem_data_de_julgamento_nao_tem_r
     data = json.loads((folder / "verdict.json").read_text(encoding="utf-8"))
     del data["judged_at"]
     put(folder / "verdict.json", data)
-    assert gates()._blinded_reasons(claim(), root, custody)[0].startswith("cegamento_sem_recibo_na_custodia")
+    assert blinded(claim(), root, custody)[0].startswith("cegamento_sem_recibo_na_custodia")
 
 
 def test_adocoes_custody_ignora_linhas_ruins_e_acha_o_recibo_certo(tmp_path):
     root, custody = with_receipt(tmp_path)
     ledger = custody / "meta.judgments.jsonl"
     ledger.write_text("lixo\n" + '{"id": "meta"}\n' + ledger.read_text(encoding="utf-8"), encoding="utf-8")
-    assert gates()._blinded_reasons(claim(), root, custody) == []
+    assert blinded(claim(), root, custody) == []
 
 
 def test_adocoes_custody_recibo_grande_demais_ou_ilegivel_nao_conta(tmp_path, monkeypatch):
     g = gates()
     root, custody = with_receipt(tmp_path)
     monkeypatch.setattr(g, "MAX_RECEIPT_BYTES", 10)
-    assert g._blinded_reasons(claim(), root, custody)[0].startswith("cegamento_sem_recibo_na_custodia")
+    assert blinded(claim(), root, custody)[0].startswith("cegamento_sem_recibo_na_custodia")
     monkeypatch.undo()
     (custody / "meta.judgments.jsonl").write_bytes(b"\xff\xfe\x00")  # UnicodeDecodeError é ValueError
-    assert g._blinded_reasons(claim(), root, custody)[0].startswith("cegamento_sem_recibo_na_custodia")
+    assert blinded(claim(), root, custody)[0].startswith("cegamento_sem_recibo_na_custodia")
 
 
 def test_adocoes_custody_sem_ela_o_veredito_so_e_conferido_por_consistencia(tmp_path):
     root, custody = with_receipt(tmp_path)
     (custody / "meta.judgments.jsonl").unlink()
-    assert gates()._blinded_reasons(claim(), root) == [] and gates()._blinded_reasons(claim(), root, None) == []
+    assert blinded(claim(), root) == [] and blinded(claim(), root, None) == []
 
 
 def test_adocoes_check_blinding_declara_se_a_autenticidade_foi_conferida(tmp_path):
     g = gates()
     root, custody = with_receipt(tmp_path)
-    assert g.check_blinding([claim()], root) == {"passed": True, "reasons": [], "autenticidade": "nao_verificada"}
-    assert g.check_blinding([claim()], root, custody) == {"passed": True, "reasons": [], "autenticidade": "custodia_confere"}
+    assert g.check_blinding([claim()], root) == {
+        "passed": True, "reasons": [], "autenticidade": "nao_verificada", "separacao_de_papeis": "ausente"}
+    assert g.check_blinding([claim()], root, custody) == {
+        "passed": True, "reasons": [], "autenticidade": "custodia_confere", "separacao_de_papeis": "ausente"}
     (custody / "meta.judgments.jsonl").unlink()
     forged = g.check_blinding([claim()], root, custody)
     assert forged["passed"] is False and forged["autenticidade"] == "nao_confirmada"
     assert g.check_blinding([claim()], root)["passed"] is True  # sem custódia, a forja passa: é o limite declarado
+
+
+# --- cegamento: separação de papéis no veredito (R1443) ---
+#
+# Casos diretos e de integração: ausência genuína nos dois arquivos, formato, colisão, marca,
+# correspondência ao contrato, resolução do catálogo, relator, custódia e resumo de várias alegações.
+
+ROLES3 = {"sealed_by": "scientist-falsification", "implementer": "scientist-feynman", "judged_by": "scanner:noological"}
+
+
+def role_reasons(verdict, reporting_agent=None, *, contract=None, root=ROOT):
+    if contract is None:
+        contract = {"roles": {key: ROLES3[key] for key in ("sealed_by", "implementer")}} if "roles" in verdict else {}
+    return gates()._role_reasons(contract, verdict, reporting_agent, root)
+
+
+def sealed_roles(root, contract_id="meta", *, roles=None):
+    roles = dict(ROLES3) if roles is None else roles
+    for source in ("agents/catalog/scientist-falsification.md", "agents/catalog/scientist-feynman.md",
+                   "scanners/noological_scanner.py"):
+        target = root / source
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / source, target)
+    return sealed(root, contract_id, contract={"roles": {key: roles[key] for key in ("sealed_by", "implementer")}},
+                  verdict={"roles": roles, "internal_blind_review": True, "judged_at": JUDGED_AT})
+
+
+def test_adocoes_papeis_ausentes_marca_separacao_ausente(tmp_path):
+    # Sem papéis no veredito: separação honestamente "ausente", sem motivo (compatível com o R1441).
+    assert role_reasons({"status": "pass"}) == ([], "ausente", None)
+
+
+def test_adocoes_papeis_com_valor_que_nao_e_texto_reprova(tmp_path):
+    verdict = {"roles": {"sealed_by": "sela", "implementer": "impl", "judged_by": 7},
+               "internal_blind_review": True}
+    reasons, sep, papeis = role_reasons(verdict)
+    assert reasons[0].startswith("cegamento_papeis_invalidos") and sep == "nao_confere" and papeis is None
+
+
+def test_adocoes_papeis_com_texto_vazio_reprova(tmp_path):
+    verdict = {"roles": {"sealed_by": "", "implementer": "impl", "judged_by": "juiz"},
+               "internal_blind_review": True}
+    reasons, sep, _ = role_reasons(verdict)
+    assert reasons[0].startswith("cegamento_papeis_invalidos") and sep == "nao_confere"
+
+
+def test_adocoes_papeis_validos_distintos_marca_declarada(tmp_path):
+    verdict = {"roles": dict(ROLES3), "internal_blind_review": True}
+    assert role_reasons(verdict, None) == ([], "declarada", dict(ROLES3))
+
+
+def test_adocoes_papeis_colididos_reprova(tmp_path):
+    verdict = {"roles": {"sealed_by": "mesmo", "implementer": "mesmo", "judged_by": "juiz"},
+               "internal_blind_review": True}
+    reasons, sep, _ = role_reasons(verdict)
+    assert reasons[0].startswith("cegamento_papeis_colididos") and sep == "nao_confere"
+
+
+def test_adocoes_papeis_sem_marca_interna_reprova(tmp_path):
+    verdict = {"roles": dict(ROLES3), "internal_blind_review": False}
+    reasons, sep, _ = role_reasons(verdict)
+    assert reasons[0].startswith("cegamento_sem_marca_interna") and sep == "nao_confere"
+
+
+def test_adocoes_papeis_relator_implementador_aprova(tmp_path):
+    verdict = {"roles": dict(ROLES3), "internal_blind_review": True}
+    assert role_reasons(verdict, ROLES3["implementer"]) == ([], "declarada", dict(ROLES3))
+
+
+def test_adocoes_papeis_relator_que_nao_e_o_implementador_reprova(tmp_path):
+    verdict = {"roles": dict(ROLES3), "internal_blind_review": True}
+    reasons, sep, papeis = role_reasons(verdict, ROLES3["judged_by"])
+    assert reasons[0].startswith("cegamento_relator_nao_e_o_implementador")
+    assert sep == "nao_confere" and papeis == dict(ROLES3)
+
+
+def test_adocoes_check_blinding_expoe_os_papeis_quando_o_veredito_os_declara(tmp_path):
+    sealed_roles(tmp_path)
+    out = gates().check_blinding([claim()], tmp_path)
+    assert out["separacao_de_papeis"] == "declarada" and out["papeis"] == dict(ROLES3)
+
+
+def test_adocoes_papeis_no_contrato_nao_podem_sumir_do_veredito():
+    contract = {"roles": {key: ROLES3[key] for key in ("sealed_by", "implementer")}}
+    assert role_reasons({}, contract=contract)[1] == "nao_confere"
+
+
+def test_adocoes_papeis_no_veredito_nao_podem_surgir_sem_contrato():
+    verdict = {"roles": dict(ROLES3), "internal_blind_review": True}
+    assert role_reasons(verdict, contract={})[0][0].startswith("cegamento_papeis_divergem_do_contrato")
+
+
+@pytest.mark.parametrize("roles", [None, list(ROLES3), {"sealed_by": "a"}, {**ROLES3, "extra": "b"}])
+def test_adocoes_papeis_exigem_dicionario_com_as_tres_chaves_exatas(roles):
+    result = role_reasons({"roles": roles, "internal_blind_review": True})
+    assert result[0][0].startswith("cegamento_papeis_invalidos") and result[1] == "nao_confere"
+
+
+@pytest.mark.parametrize("field", ["sealed_by", "implementer"])
+def test_adocoes_papeis_do_veredito_devem_corresponder_ao_contrato(field):
+    verdict = {"roles": dict(ROLES3), "internal_blind_review": True}
+    verdict["roles"][field] = "outro-agente"
+    assert role_reasons(verdict)[0][0].startswith("cegamento_papeis_divergem_do_contrato")
+
+
+def test_adocoes_papeis_exigem_resolucao_real_no_catalogo(tmp_path):
+    verdict = {"roles": dict(ROLES3), "internal_blind_review": True}
+    assert role_reasons(verdict, root=tmp_path)[0][0].startswith("cegamento_especialista_invalido")
+
+
+def test_adocoes_custody_com_papeis_confere_hash_do_veredito_inteiro(tmp_path):
+    root, custody = tmp_path / "repo", tmp_path / "custody"
+    folder = sealed_roles(root)
+    verdict = json.loads((folder / "verdict.json").read_text(encoding="utf-8"))
+    entry = {key: verdict[key] for key in ("id", "judged_at", "status", "contract_sha256")}
+    entry["verdict_sha256"] = gates()._digest(verdict)
+    put(custody / "meta.judgments.jsonl", json.dumps(entry) + "\n")
+    assert gates()._custody_reasons("meta", verdict, custody) == []
+    verdict["roles"]["judged_by"] = "outro-juiz"
+    assert gates()._custody_reasons("meta", verdict, custody)[0].startswith("cegamento_sem_recibo_na_custodia")
+
+
+@pytest.mark.parametrize("other", ["ausente", "nao_confere", "igual", "diferente"])
+def test_adocoes_check_blinding_agrega_todas_as_alegacoes_sem_depender_da_ordem(tmp_path, other):
+    sealed_roles(tmp_path, "a")
+    if other == "ausente":
+        sealed(tmp_path, "b")
+    elif other == "nao_confere":
+        sealed(tmp_path, "b", verdict={"roles": None})
+    elif other == "igual":
+        sealed_roles(tmp_path, "b")
+    else:
+        roles = {"sealed_by": ROLES3["judged_by"], "implementer": ROLES3["implementer"],
+                 "judged_by": ROLES3["sealed_by"]}
+        sealed_roles(tmp_path, "b", roles=roles)
+    items = [claim("a"), claim("b")]
+    one, two = (gates().check_blinding(order, tmp_path) for order in (items, items[::-1]))
+    assert one == two
+    assert len(one["alegacoes"]) == 2
+    expected = other if other in ("ausente", "nao_confere") else "declarada"
+    assert one["separacao_de_papeis"] == expected
+    assert ("papeis" in one) is (other == "igual")
 
 
 # --- mutação ---

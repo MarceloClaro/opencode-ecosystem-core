@@ -513,6 +513,50 @@ def test_guardiao_nao_gasta_o_julgamento_com_entrada_invalida(guardian, observed
     assert guardian.judge({"or": 0.3146})["status"] == "pass"
 
 
+# --- guardião: papéis selados e julgados (R1443) ---
+
+ROLES = {"sealed_by": "scientist-falsification", "implementer": "code-reviewer"}
+
+
+def test_guardiao_sela_os_papeis_dentro_do_contrato(guardian):
+    # R1443: com papéis, eles entram no contrato (e no hash); sem eles o contrato fica como antes.
+    contract = guardian.seal(roles=ROLES)
+    assert contract["roles"] == ROLES and load(guardian.contract / "contract.json")["roles"] == ROLES
+
+
+def test_guardiao_julga_contrato_com_papeis_registrando_o_juiz(guardian):
+    guardian.seal(roles=ROLES)
+    verdict = guardian.judge({"or": 0.3146}, judged_by="scientist-feynman")
+    assert verdict["roles"] == {**ROLES, "judged_by": "scientist-feynman"}
+    assert verdict["internal_blind_review"] is True and verdict["external_validation"] is False
+    entry = json.loads((guardian.custody / "meta.judgments.jsonl").read_text(encoding="utf-8"))
+    assert entry["verdict_sha256"] == blind_guardian()._digest(verdict)
+
+
+def test_guardiao_recusa_juiz_em_contrato_sem_papeis(guardian):
+    guardian.seal()  # sem papéis
+    with pytest.raises(ValueError, match="não declarou papéis"):
+        guardian.judge({"or": 0.3146}, judged_by="scientist-feynman")
+
+
+@pytest.mark.parametrize("roles", [list(ROLES), {"sealed_by": "s"}, {**ROLES, "extra": "e"},
+                                   {"sealed_by": 7, "implementer": "i"},
+                                   {"sealed_by": "s", "implementer": "../i"},
+                                   {"sealed_by": "mesmo", "implementer": "mesmo"}])
+def test_guardiao_recusa_papeis_mal_formados_antes_de_selar(guardian, roles):
+    with pytest.raises(ValueError):
+        guardian.seal(roles=roles)
+    assert not (guardian.custody / "meta.sealed").exists()
+
+
+@pytest.mark.parametrize("judge_id", [None, 7, "../juiz", ROLES["sealed_by"], ROLES["implementer"]])
+def test_guardiao_recusa_juiz_invalido_ou_colidido_sem_gastar_selo(guardian, judge_id):
+    guardian.seal(roles=ROLES)
+    with pytest.raises(ValueError):
+        guardian.judge({"or": 0.3146}, judged_by=judge_id)
+    assert (guardian.custody / "meta.sealed").is_file()
+
+
 # --- entrega: evidência de teste do portão SDD/TDD ---
 
 CASE = "tests/test_r1439_gate_rules.py"

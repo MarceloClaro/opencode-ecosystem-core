@@ -1,0 +1,363 @@
+diff --git a/marceloclaro/adoption_gates.py b/marceloclaro/adoption_gates.py
+index df164f3f..256d9f04 100644
+--- a/marceloclaro/adoption_gates.py
++++ b/marceloclaro/adoption_gates.py
+@@ -299,24 +299,55 @@ def _custody_reasons(contract_id: str, verdict: dict, custody: Path) -> list[str
+     return [f"cegamento_sem_recibo_na_custodia: {contract_id} não tem na custódia um recibo igual ao veredito"]
+ 
+ 
+-def _blinded_reasons(item: dict, root: Path, custody: Path | None = None) -> list[str]:
++def _role_reasons(verdict: dict, reporting_agent: object) -> tuple[list[str], str, dict | None]:
++    """R1443: separação de papéis gravada no veredito — selador ≠ implementador ≠ juiz.
++
++    Rigor interno, não validação externa (limite A5): o veredito é da mesma conta e um processo com
++    acesso a ela pode forjá-lo; a separação é registro e gate, não criptografia contra a conta. O hash
++    do contrato — conferido antes, em ``_blinded_reasons`` — já detecta papéis alterados depois do
++    veredito, então aqui não se recompara com o contrato. ``reporting_agent`` amarra quem reporta a
++    entrega ao implementador; sem relator conhecido, só a estrutura é conferida. O formato de cada id já
++    foi imposto pelo guardião ao selar e julgar. Devolve ``(reasons, separacao, papeis)``.
++    """
++    roles = verdict.get("roles")
++    if roles is None:
++        return [], "ausente", None
++    names = ("sealed_by", "implementer", "judged_by")
++    values = [roles.get(name) for name in names] if isinstance(roles, dict) else []
++    if not all(isinstance(value, str) and value for value in values):
++        return ["cegamento_papeis_invalidos: o veredito precisa dos três papéis como texto"], "nao_confere", None
++    if len(set(values)) != 3:
++        return ["cegamento_papeis_colididos: selador, implementador e juiz precisam ser distintos"], "nao_confere", None
++    if verdict.get("internal_blind_review") is not True:
++        return (["cegamento_sem_marca_interna: veredito com papéis precisa marcar internal_blind_review"],
++                "nao_confere", None)
++    sealed_by, implementer, judged_by = values
++    papeis = {"sealed_by": sealed_by, "implementer": implementer, "judged_by": judged_by}
++    if isinstance(reporting_agent, str) and reporting_agent not in ("", implementer):
++        return (["cegamento_relator_nao_e_o_implementador: quem reporta a entrega tem de ser o implementador"],
++                "nao_confere", papeis)
++    return [], "declarada", papeis
++
++
++def _blinded_reasons(item: dict, root: Path, custody: Path | None = None,
++                     reporting_agent: object = None) -> tuple[list[str], str, dict | None]:
+     contract_id, reported = item.get("contract_id"), item.get("reported")
+     if not (isinstance(contract_id, str) and CONTRACT_ID.fullmatch(contract_id) and reported in ("pass", "fail")):
+-        return ["cegamento_alegacao_invalida: contract_id e reported (pass ou fail) são obrigatórios"]
++        return ["cegamento_alegacao_invalida: contract_id e reported (pass ou fail) são obrigatórios"], "ausente", None
+     folder = root / "reports/guardian" / contract_id
+     contract = _read_json(folder / "contract.json")
+     if contract is None:
+-        return [f"cegamento_sem_contrato: {contract_id} ausente ou ilegível"]
++        return [f"cegamento_sem_contrato: {contract_id} ausente ou ilegível"], "ausente", None
+     verdict = _read_json(folder / "verdict.json")
+     if verdict is None:
+-        return [f"cegamento_sem_veredito: {contract_id} nunca foi julgado ou o veredito está ilegível"]
++        return [f"cegamento_sem_veredito: {contract_id} nunca foi julgado ou o veredito está ilegível"], "ausente", None
+     sound = (contract.get("schema") == verdict.get("schema") == "guardian-v1"
+              and contract.get("id") == verdict.get("id") == contract_id
+              and verdict.get("status") in ("pass", "fail") and verdict.get("external_validation") is False)
+     if not sound:
+-        return [f"cegamento_veredito_invalido: {contract_id} não segue o esquema guardian-v1"]
++        return [f"cegamento_veredito_invalido: {contract_id} não segue o esquema guardian-v1"], "ausente", None
+     if verdict.get("contract_sha256") != _digest(contract):
+-        return [f"cegamento_contrato_alterado: {contract_id} mudou depois do veredito"]
++        return [f"cegamento_contrato_alterado: {contract_id} mudou depois do veredito"], "ausente", None
+     reasons = []
+     if custody is not None:
+         reasons += _custody_reasons(contract_id, verdict, custody)
+@@ -324,18 +355,35 @@ def _blinded_reasons(item: dict, root: Path, custody: Path | None = None) -> lis
+         reasons.append(f"cegamento_resultado_diverge: alegado {reported}, julgado {verdict['status']}")
+     if "receipt" in item:
+         reasons += _receipt_reasons(item["receipt"], root)
+-    return reasons
++    role_reasons, separacao, papeis = _role_reasons(verdict, reporting_agent)
++    reasons += role_reasons
++    return reasons, separacao, papeis
++
+ 
++def check_blinding(claims: list[dict], root: Path, custody: Path | None = None,
++                   reporting_agent: object = None) -> dict:
++    """Sem ``custody``, o veredito só é conferido por consistência entre arquivos públicos.
+ 
+-def check_blinding(claims: list[dict], root: Path, custody: Path | None = None) -> dict:
+-    """Sem ``custody``, o veredito só é conferido por consistência entre arquivos públicos."""
+-    reasons = [reason for claim in claims if claim.get("type") == CLAIM_BLINDED
+-               for reason in _blinded_reasons(claim, root, custody)]
++    R1443: ``separacao_de_papeis`` registra ``declarada``/``ausente``/``nao_confere`` e ``papeis`` traz
++    os três papéis quando o veredito os declarou. Alegação cega sem papéis ainda passa, honestamente
++    marcada como ``ausente``. ``reporting_agent`` amarra o relator ao implementador. Não é validação externa.
++    """
++    reasons: list[str] = []
++    separacao, papeis = "ausente", None
++    for claim in claims:
++        if claim.get("type") != CLAIM_BLINDED:
++            continue
++        claim_reasons, separacao, papeis = _blinded_reasons(claim, root, custody, reporting_agent)
++        reasons += claim_reasons
+     if custody is None:
+         authenticity = "nao_verificada"
+     else:
+         authenticity = "nao_confirmada" if reasons else "custodia_confere"
+-    return {"passed": not reasons, "reasons": reasons, "autenticidade": authenticity}
++    result = {"passed": not reasons, "reasons": reasons, "autenticidade": authenticity,
++              "separacao_de_papeis": separacao}
++    if papeis is not None:
++        result["papeis"] = papeis
++    return result
+ 
+ 
+ # --- mutação ------------------------------------------------------------------------------
+@@ -397,7 +445,7 @@ def check_mutation(gates: list[str], root: Path, runner: Runner, timeout: float,
+ def verify_delivery(result: Any, *, root: Path = ROOT, mutation: bool = True,
+                     mutation_timeout: float = MUTATION_TIMEOUT, mutation_budget: float = MUTATION_BUDGET,
+                     mutation_runner: Runner | None = None, infra_review: bool = False,
+-                    custody: Path | None = None) -> dict | None:
++                    custody: Path | None = None, reporting_agent: object = None) -> dict | None:
+     """Veredito dos gates que a entrega aciona, ou ``None`` se ela não declara nada que algum verifique.
+ 
+     Com artefatos declarados fora da raiz, o veredito os lista em ``fora_da_raiz`` mesmo que nenhum
+@@ -412,7 +460,7 @@ def verify_delivery(result: Any, *, root: Path = ROOT, mutation: bool = True,
+     if paths and paths & _fact_paths(root):
+         jobs["fatos"] = lambda: check_facts(root)
+     if any(claim.get("type") == CLAIM_BLINDED for claim in claims):
+-        jobs["cegamento"] = lambda: check_blinding(claims, root, custody)
++        jobs["cegamento"] = lambda: check_blinding(claims, root, custody, reporting_agent)
+     if mutation and paths and not (infra and not infra_review):
+         targets, unavailable = _plan_mutation(paths, root)
+         if unavailable:
+diff --git a/marceloclaro/orchestrator.py b/marceloclaro/orchestrator.py
+index b3a70d0a..f7a898ac 100644
+--- a/marceloclaro/orchestrator.py
++++ b/marceloclaro/orchestrator.py
+@@ -1232,6 +1232,7 @@ class MarceloClaroOrchestrator:
+                 mutation=getattr(self, "adoption_gates_mutation", True),
+                 infra_review=getattr(self, "adoption_gates_infra_review", False),
+                 custody=getattr(self, "adoption_gates_custody", None),
++                reporting_agent=agent_id,  # R1443: o relator da entrega tem de ser o implementador
+                 **options,
+             )
+         except Exception as exc:  # noqa: BLE001 - qualquer falha do gate reprova a entrega que declarou algo
+diff --git a/scientific_lab/blind_guardian.py b/scientific_lab/blind_guardian.py
+index 827c0b33..7ee7047c 100644
+--- a/scientific_lab/blind_guardian.py
++++ b/scientific_lab/blind_guardian.py
+@@ -38,6 +38,8 @@ from scientific_lab.native.common import dump, load, now
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ CUSTODY = Path.home() / ".local/state/opencode-ecosystem-core/guardian"
++# R1443: identificador de papel (agente do catálogo ou scanner, com prefixo opcional ``scanner:``).
++ROLE_ID = re.compile(r"(?:[a-z]+:)?[a-z0-9][a-z0-9_-]{0,63}")
+ 
+ 
+ def _digest(value: dict) -> str:
+@@ -68,6 +70,36 @@ def _check_numbers(values: dict, *, minimum: float | None = None) -> None:
+             raise ValueError(f"a métrica {name} não pode ser menor que {minimum:g}")
+ 
+ 
++# --- separação de papéis (R1443) ----------------------------------------------------------
++# Rigor interno, não validação externa: os papéis são registrados e congelados no selo, mas a
++# custódia é da mesma conta e a máquina não prova que um processo é de fato o agente declarado.
++
++def _valid_role_id(value: object) -> bool:
++    return isinstance(value, str) and ROLE_ID.fullmatch(value) is not None
++
++
++def _seal_roles(roles: object) -> dict:
++    """Papéis congelados no contrato: quem sela a referência não pode ser quem produz o resultado cego."""
++    if not isinstance(roles, dict) or set(roles) != {"sealed_by", "implementer"}:
++        raise ValueError("roles precisa de exatamente sealed_by e implementer")
++    sealed_by, implementer = roles["sealed_by"], roles["implementer"]
++    if not (_valid_role_id(sealed_by) and _valid_role_id(implementer)):
++        raise ValueError("cada papel usa um identificador de agente válido")
++    if sealed_by == implementer:
++        raise ValueError("quem sela a referência não pode ser quem produz o resultado cego")
++    return {"sealed_by": sealed_by, "implementer": implementer}
++
++
++def _judge_roles(contract_roles: dict, judged_by: object) -> dict:
++    """Quem julga não pode ser quem selou nem quem produziu o resultado cego."""
++    if not _valid_role_id(judged_by):
++        raise ValueError("o julgamento de um contrato com papéis exige judged_by, um identificador de agente válido")
++    sealed_by, implementer = contract_roles["sealed_by"], contract_roles["implementer"]
++    if judged_by in (sealed_by, implementer):
++        raise ValueError("quem julga não pode ser quem selou nem quem produziu o resultado cego")
++    return {"sealed_by": sealed_by, "implementer": implementer, "judged_by": judged_by}
++
++
+ def _files_showing(value: float, root: Path) -> list[str]:
+     """Arquivos do repositório que já mostram o valor; curto demais é ambíguo.
+ 
+@@ -121,8 +153,12 @@ def _append_judgment(ledger: Path, verdict: dict) -> None:
+ 
+ 
+ def seal(contract_id: str, references: dict, tolerances: dict, passphrase: str, *,
+-         root: Path = ROOT, custody: Path = CUSTODY) -> dict:
+-    """Guarda a referência cifrada e publica o contrato que a análise terá de cumprir."""
++         roles: dict | None = None, root: Path = ROOT, custody: Path = CUSTODY) -> dict:
++    """Guarda a referência cifrada e publica o contrato que a análise terá de cumprir.
++
++    Com ``roles={"sealed_by", "implementer"}`` (R1443), os papéis entram no contrato e passam a ser
++    cobertos pelo hash; o selador não pode ser o implementador. É rigor interno, não validação externa.
++    """
+     folder, sealed = _paths(contract_id, root, custody)
+     if folder.exists() or sealed.exists() or _ledger(contract_id, custody).exists():
+         raise ValueError("já existe um contrato com esse identificador")
+@@ -132,6 +168,7 @@ def seal(contract_id: str, references: dict, tolerances: dict, passphrase: str,
+         raise ValueError("cada métrica precisa de referência e de tolerância")
+     if len(passphrase) < 12:
+         raise ValueError("a senha precisa de 12 caracteres ou mais")
++    sealed_roles = _seal_roles(roles) if roles is not None else None
+     for name, value in references.items():
+         if files := _files_showing(value, root):
+             raise ValueError(f"a referência de {name} já está em {files[0]}: o teste não seria cego")
+@@ -143,6 +180,8 @@ def seal(contract_id: str, references: dict, tolerances: dict, passphrase: str,
+         "tolerances": tolerances,
+         "secret_sha256": _digest(secret),
+     }
++    if sealed_roles is not None:
++        contract["roles"] = sealed_roles
+     salt = secrets.token_bytes(16)
+     envelope = {"secret": secret, "contract_sha256": _digest(contract)}
+     _write_private(sealed, salt + _cipher(passphrase, salt).encrypt(json.dumps(envelope).encode()))
+@@ -150,13 +189,17 @@ def seal(contract_id: str, references: dict, tolerances: dict, passphrase: str,
+     return contract
+ 
+ 
+-def judge(contract_id: str, observed: dict, passphrase: str, *, reveal: bool = False,
+-          root: Path = ROOT, custody: Path = CUSTODY) -> dict:
++def judge(contract_id: str, observed: dict, passphrase: str, *, judged_by: str | None = None,
++          reveal: bool = False, root: Path = ROOT, custody: Path = CUSTODY) -> dict:
+     """Compara uma única vez. Com ``reveal``, imprime a referência para conferência.
+ 
+     A referência nunca é gravada em ``verdict.json``: ela só existe na resposta
+     devolvida ao terminal da pessoa guardiã. O selo é consumido por renomeação e
+     um recibo append-only na custódia impede rejulgar com um selo restaurado.
++
++    Se o contrato declarou papéis (R1443), ``judged_by`` é obrigatório e precisa ser distinto do
++    selador e do implementador; o veredito registra os três papéis e marca ``internal_blind_review``.
++    Sem papéis no contrato, ``judged_by`` é recusado e o veredito fica idêntico ao de antes.
+     """
+     folder, sealed = _paths(contract_id, root, custody)
+     if not sealed.exists():
+@@ -200,6 +243,15 @@ def judge(contract_id: str, observed: dict, passphrase: str, *, reveal: bool = F
+         "contract_sha256": sealed_contract_hash,
+         "external_validation": False,
+     }
++    # R1443: papéis congelados no contrato são copiados para o veredito, com o juiz distinto do
++    # selador e do implementador. Validado ANTES do selo ser consumido, para não gastar o selo numa
++    # chamada mal formada. Sem papéis no contrato, ``judged_by`` não faz sentido e é recusado.
++    contract_roles = contract.get("roles")
++    if contract_roles is not None:
++        verdict["roles"] = _judge_roles(contract_roles, judged_by)
++        verdict["internal_blind_review"] = True
++    elif judged_by is not None:
++        raise ValueError("este contrato não declarou papéis; não há como registrar um juiz")
+     # Reivindica o selo por renomeação atômica ANTES de gravar qualquer coisa: de dois julgamentos
+     # concorrentes só um passa daqui; o outro sai sem deixar veredito nem recibo. Depois grava o
+     # veredito (sem segredo) e o recibo. Uma interrupção deixa o selo como ``.judging``, nunca
+diff --git a/scientific_lab/blind_protocol.py b/scientific_lab/blind_protocol.py
+new file mode 100644
+index 00000000..29fdec47
+--- /dev/null
++++ b/scientific_lab/blind_protocol.py
+@@ -0,0 +1,101 @@
++"""R1443 — verificação cega com separação de papéis por especialistas do Core.
++
++Atribui os três papéis de uma verificação cega — selador, implementador e juiz — a especialistas
++reais e distintos do Core: cards de ``agents/catalog/<id>.md`` e scanners de ``scanners/cli.py``
++(``scanner:<chave>``). Recusa colisão de papéis, identificador inexistente e papel cujo card declara
++validação externa (contradiz a revisão cega interna).
++
++Limite (A5, inviolável): é rigor **interno**, não validação externa. Mesma conta, mesma máquina e
++mesmo ecossistema; um processo com acesso à conta pode forjar selo, veredito e recibo, e a máquina
++valida que um identificador corresponde a um especialista real do Core — não que um processo **é**
++aquele especialista. O orquestrador é a raiz de confiança. Um modelo pode já conhecer a referência
++pelo treinamento. Nada aqui promove nível de evidência nem conta como validação externa.
++"""
++from __future__ import annotations
++
++import importlib
++import re
++from pathlib import Path
++
++import yaml
++
++ROOT = Path(__file__).resolve().parents[1]
++# Identificador de papel: card do catálogo (``scientist-falsification``) ou scanner (``scanner:noological``).
++ROLE_ID = re.compile(r"(?:[a-z]+:)?[a-z0-9][a-z0-9_-]{0,63}")
++SCANNER_PREFIX = "scanner:"
++LIMIT = (
++    "Revisão cega interna com separação de papéis, não validação externa: mesma conta, mesma "
++    "máquina e mesmo ecossistema. Um processo com acesso à conta pode forjar selo, veredito e "
++    "recibo; a máquina valida que um identificador corresponde a um especialista real do Core, não "
++    "que um processo é aquele especialista — o orquestrador é a raiz de confiança. Um modelo pode "
++    "já conhecer a referência pelo treinamento."
++)
++
++
++def _frontmatter(text: str) -> dict:
++    parts = text.split("---", 2)
++    if len(parts) < 3:
++        return {}
++    data = yaml.safe_load(parts[1])
++    return data if isinstance(data, dict) else {}
++
++
++def _scanner_registry() -> dict:
++    """Mapa chave→informação dos scanners do Core, lido de ``scanners.cli`` (fonte única)."""
++    cli = importlib.import_module("scanners.cli")
++    registry: dict = {}
++    for mapping_name in ("SCANNER_INFO", "SCANNERS_ADICIONAIS"):
++        mapping = getattr(cli, mapping_name, None)
++        if isinstance(mapping, dict):
++            registry.update(mapping)
++    return registry
++
++
++def resolve_role(agent_id: object, *, root: Path = ROOT) -> dict:
++    """Resolve um papel para um especialista real do Core; levanta ``ValueError`` se não for.
++
++    Um id simples é um card de ``agents/catalog/<id>.md``; ``scanner:<chave>`` é um scanner de
++    ``scanners/cli.py``. Card que declara ``output_contract.external_validation: true`` é recusado.
++    """
++    if not (isinstance(agent_id, str) and ROLE_ID.fullmatch(agent_id)):
++        raise ValueError(f"identificador de papel inválido: {agent_id!r}")
++    if agent_id.startswith(SCANNER_PREFIX):
++        key = agent_id[len(SCANNER_PREFIX):]
++        info = _scanner_registry().get(key)
++        if not isinstance(info, dict) or "arquivo" not in info:
++            raise ValueError(f"scanner fora do registro do Core: {agent_id}")
++        source = info["arquivo"]
++        if not (Path(root) / source).is_file():
++            raise ValueError(f"o arquivo do scanner não existe na árvore: {source}")
++        return {"agent_id": agent_id, "kind": "scanner", "source": source, "external_validation": False}
++    card = Path(root) / "agents/catalog" / f"{agent_id}.md"
++    if not card.is_file():
++        raise ValueError(f"agente fora do catálogo do Core: {agent_id}")
++    front = _frontmatter(card.read_text(encoding="utf-8"))
++    raw_contract = front.get("output_contract")
++    contract = raw_contract if isinstance(raw_contract, dict) else {}
++    if contract.get("external_validation") is True:
++        raise ValueError(f"{agent_id} declara validação externa; não pode ser papel de revisão cega interna")
++    return {"agent_id": agent_id, "kind": "catalog", "source": f"agents/catalog/{agent_id}.md",
++            "external_validation": False}
++
++
++def assign_roles(sealed_by: str, implementer: str, judged_by: str, *, root: Path = ROOT) -> dict:
++    """Atribui os três papéis a especialistas reais e distintos do Core.
++
++    Reprova colisão (checada antes de tocar o disco); cada id tem de resolver por ``resolve_role``.
++    Devolve a atribuição com o limite textual, ``external_validation: false`` e
++    ``internal_blind_review: true``. Não é validação externa.
++    """
++    ids = {"sealed_by": sealed_by, "implementer": implementer, "judged_by": judged_by}
++    if len({sealed_by, implementer, judged_by}) != 3:
++        raise ValueError("selador, implementador e juiz precisam ser três especialistas distintos")
++    resolved = {role: resolve_role(agent_id, root=root) for role, agent_id in ids.items()}
++    return {
++        "schema": "blind-roles-v1",
++        "roles": ids,
++        "resolved": resolved,
++        "external_validation": False,
++        "internal_blind_review": True,
++        "limit": LIMIT,
++    }

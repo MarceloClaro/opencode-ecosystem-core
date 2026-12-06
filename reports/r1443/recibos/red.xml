@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="13" skipped="0" tests="16" time="10.110" timestamp="2026-12-06T17:05:42.031431-03:00" hostname="OPENCODE"><testcase classname="tests.test_r1443_blind_protocol" name="test_veredito_sem_papeis_fica_identico_ao_de_antes" time="0.593" /><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_aprova_cegamento_com_papeis_e_marca_separacao_declarada" time="0.506" /><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_marca_separacao_ausente_quando_nao_ha_papeis" time="0.523" /><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[troca]" time="0.535"><failure message="AssertionError: troca&#10;assert True is False">tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: troca
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[retira]" time="0.491"><failure message="AssertionError: retira&#10;assert True is False">tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: retira
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[nulo]" time="0.454"><failure message="AssertionError: nulo&#10;assert True is False">tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: nulo
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[juiz]" time="0.501"><failure message="AssertionError: juiz&#10;assert True is False">tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: juiz
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[observado]" time="0.428"><failure message="AssertionError: observado&#10;assert True is False">tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: observado
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[metrica]" time="0.495"><failure message="AssertionError: metrica&#10;assert True is False">tests/test_r1443_blind_protocol.py:362: in test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta
+    assert out["passed"] is False, change
+E   AssertionError: metrica
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_reprova_papeis_introduzidos_em_contrato_legado" time="0.469"><failure message="assert True is False">tests/test_r1443_blind_protocol.py:373: in test_gate_reprova_papeis_introduzidos_em_contrato_legado
+    assert out["passed"] is False
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_recibo_com_papeis_cobre_o_veredito_inteiro_e_legado_fica_igual" time="1.159"><failure message="AssertionError: assert {'contract_sh...atus': 'pass'} == {'id': 'meta-...ef64a03', ...}&#10;  &#10;  Omitting 4 identical items, use -vv to show&#10;  Right contains 1 more item:&#10;  {'verdict_sha256': 'd03d7c9c282e99004ee4573a4fd5cdc7d5d4841762e9502dbe0471e255da6e00'}&#10;  Use -v to get more diff">tests/test_r1443_blind_protocol.py:385: in test_recibo_com_papeis_cobre_o_veredito_inteiro_e_legado_fica_igual
+    assert receipt == base
+E   AssertionError: assert {'contract_sh...atus': 'pass'} == {'id': 'meta-...ef64a03', ...}
+E     
+E     Omitting 4 identical items, use -vv to show
+E     Right contains 1 more item:
+E     {'verdict_sha256': 'd03d7c9c282e99004ee4573a4fd5cdc7d5d4841762e9502dbe0471e255da6e00'}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_reprova_recibo_antigo_para_julgamento_com_papeis" time="0.550"><failure message="assert True is False">tests/test_r1443_blind_protocol.py:395: in test_gate_reprova_recibo_antigo_para_julgamento_com_papeis
+    assert out["passed"] is False
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[inexistente]" time="0.539"><failure message="assert True is False">tests/test_r1443_blind_protocol.py:408: in test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao
+    assert out["passed"] is False
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[externo]" time="0.450"><failure message="assert True is False">tests/test_r1443_blind_protocol.py:408: in test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao
+    assert out["passed"] is False
+E   assert True is False</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_resumo_de_papeis_independe_da_ordem_das_alegacoes[ausente]" time="0.978"><failure message="AssertionError: assert 'ausente' == 'declarada'&#10;  &#10;  - declarada&#10;  + ausente">tests/test_r1443_blind_protocol.py:421: in test_resumo_de_papeis_independe_da_ordem_das_alegacoes
+    assert one["separacao_de_papeis"] == two["separacao_de_papeis"] == first
+E   AssertionError: assert 'ausente' == 'declarada'
+E     
+E     - declarada
+E     + ausente</failure></testcase><testcase classname="tests.test_r1443_blind_protocol" name="test_resumo_de_papeis_independe_da_ordem_das_alegacoes[nao_confere]" time="0.890"><failure message="AssertionError: assert 'nao_confere' == 'declarada'&#10;  &#10;  - declarada&#10;  + nao_confere">tests/test_r1443_blind_protocol.py:421: in test_resumo_de_papeis_independe_da_ordem_das_alegacoes
+    assert one["separacao_de_papeis"] == two["separacao_de_papeis"] == first
+E   AssertionError: assert 'nao_confere' == 'declarada'
+E     
+E     - declarada
+E     + nao_confere</failure></testcase></testsuite></testsuites>

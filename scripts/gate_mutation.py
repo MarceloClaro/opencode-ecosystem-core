@@ -35,7 +35,8 @@ GATES = {
         "resolve_artifacts", "merkle_root", "verify_cycle", "verify_tamper"}),
     "registro": ("evolution.cycles", {"record_audited"}),
     "guardiao": ("scientific_lab.blind_guardian", {
-        "_paths", "_check_numbers", "_files_showing", "seal", "judge"}),
+        "_paths", "_check_numbers", "_files_showing", "seal", "judge",
+        "_valid_role_id", "_seal_roles", "_judge_roles", "_append_judgment"}),
     "entrega": ("sdd.spec_engine", {
         "_matches_trusted_test_evidence", "_strict_contract_targets_for_spec",
         "_record_has_passing_runtime_outcome", "_validate_criterion_runtime_evidence",

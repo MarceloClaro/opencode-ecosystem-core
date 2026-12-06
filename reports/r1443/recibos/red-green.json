@@ -1,0 +1,83 @@
+{
+  "schema": "r1443-audit-replay-v1",
+  "base": "f9a310763c52a159d4f5e1ec140d5b734d998e6f",
+  "passed": true,
+  "test_sha256": "50048fc0e1a9f4fa8c556e510aad16a2b673a24a0e10c3eedbb81494d55dd7e4",
+  "patch_sha256": "e025afba6c40391fe428323809aa713020514010e1aa296bf29398e98955a605",
+  "before": {
+    "returncode": 1,
+    "cases": {
+      "test_veredito_sem_papeis_fica_identico_ao_de_antes": "passed",
+      "test_gate_aprova_cegamento_com_papeis_e_marca_separacao_declarada": "passed",
+      "test_gate_marca_separacao_ausente_quando_nao_ha_papeis": "passed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[troca]": "failed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[retira]": "failed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[nulo]": "failed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[juiz]": "failed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[observado]": "failed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[metrica]": "failed",
+      "test_gate_reprova_papeis_introduzidos_em_contrato_legado": "failed",
+      "test_recibo_com_papeis_cobre_o_veredito_inteiro_e_legado_fica_igual": "failed",
+      "test_gate_reprova_recibo_antigo_para_julgamento_com_papeis": "failed",
+      "test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[inexistente]": "failed",
+      "test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[externo]": "failed",
+      "test_resumo_de_papeis_independe_da_ordem_das_alegacoes[ausente]": "failed",
+      "test_resumo_de_papeis_independe_da_ordem_das_alegacoes[nao_confere]": "failed"
+    },
+    "sources_sha256": {
+      "scientific_lab/blind_guardian.py": "faa90566efc5eda1d88e61dd33ba4e9c4785810ddfcf41d82516a6d33b7894cd",
+      "scientific_lab/blind_protocol.py": "ee5e888b9c90384780b5238d2bbb61a7f47dbf317c80e07725dbfbcae6c4957c",
+      "marceloclaro/adoption_gates.py": "57a0d55ee13a9a1f60058eda652dedf1f5befc4253e2cb7b1a102c2f2e3988f2",
+      "marceloclaro/orchestrator.py": "765b2cae4cb28824fafff8927e7e34a5deec254edb6cbdd178c3b83dce0ece2f"
+    }
+  },
+  "after": {
+    "returncode": 0,
+    "cases": {
+      "test_veredito_sem_papeis_fica_identico_ao_de_antes": "passed",
+      "test_gate_aprova_cegamento_com_papeis_e_marca_separacao_declarada": "passed",
+      "test_gate_marca_separacao_ausente_quando_nao_ha_papeis": "passed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[troca]": "passed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[retira]": "passed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[nulo]": "passed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[juiz]": "passed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[observado]": "passed",
+      "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[metrica]": "passed",
+      "test_gate_reprova_papeis_introduzidos_em_contrato_legado": "passed",
+      "test_recibo_com_papeis_cobre_o_veredito_inteiro_e_legado_fica_igual": "passed",
+      "test_gate_reprova_recibo_antigo_para_julgamento_com_papeis": "passed",
+      "test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[inexistente]": "passed",
+      "test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[externo]": "passed",
+      "test_resumo_de_papeis_independe_da_ordem_das_alegacoes[ausente]": "passed",
+      "test_resumo_de_papeis_independe_da_ordem_das_alegacoes[nao_confere]": "passed"
+    },
+    "sources_sha256": {
+      "scientific_lab/blind_guardian.py": "8425bee4695e614540a58886c18b9a0c6734e3735200dc0de8a6f54170b6ef20",
+      "scientific_lab/blind_protocol.py": "ee5e888b9c90384780b5238d2bbb61a7f47dbf317c80e07725dbfbcae6c4957c",
+      "marceloclaro/adoption_gates.py": "9867099bf0bdc5eda2bc8204da1f1d441cecf1714c4bbf2b88b6e4c5a6a9b248",
+      "marceloclaro/orchestrator.py": "765b2cae4cb28824fafff8927e7e34a5deec254edb6cbdd178c3b83dce0ece2f"
+    }
+  },
+  "red_cases": [
+    "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[troca]",
+    "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[retira]",
+    "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[nulo]",
+    "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[juiz]",
+    "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[observado]",
+    "test_gate_reprova_adulteracao_so_do_veredito_com_custodia_intacta[metrica]",
+    "test_gate_reprova_papeis_introduzidos_em_contrato_legado",
+    "test_recibo_com_papeis_cobre_o_veredito_inteiro_e_legado_fica_igual",
+    "test_gate_reprova_recibo_antigo_para_julgamento_com_papeis",
+    "test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[inexistente]",
+    "test_gate_resolve_os_especialistas_no_fluxo_de_aceitacao[externo]",
+    "test_resumo_de_papeis_independe_da_ordem_das_alegacoes[ausente]",
+    "test_resumo_de_papeis_independe_da_ordem_das_alegacoes[nao_confere]"
+  ],
+  "controls": [
+    "test_veredito_sem_papeis_fica_identico_ao_de_antes",
+    "test_gate_aprova_cegamento_com_papeis_e_marca_separacao_declarada",
+    "test_gate_marca_separacao_ausente_quando_nao_ha_papeis"
+  ],
+  "external_validation": false,
+  "formal_tdd_history": false
+}
