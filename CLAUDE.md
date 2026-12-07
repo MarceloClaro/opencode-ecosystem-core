@@ -10,7 +10,7 @@ Este arquivo é lido automaticamente pelo Claude Code sempre que ele opera neste
 Um ecossistema de orquestração multiagente (`marceloclaro/orchestrator.py::MarceloClaroOrchestrator`) que integra: MCI (MetaBus/Blackboard/Reflexion — memória metacognitiva compartilhada), Trust Engine, Token Economy, um pipeline científico agentivo (EvoSci → Deep Research → Peer Review → Revision → Paper Composer), SDD/TDD, Loop Engineering, LLM Reduction Layer, DataKnowledgeHub e o catálogo de agentes especializados.
 
 <!-- core-state:start -->
-**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
+**341 agentes** · **28 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -61,6 +61,8 @@ edite o catálogo/fontes e regenere; não editar manualmente blocos derivados.
 NotebookLM está fixado em 0.15.6; não reinstalar o checkout histórico 0.11.6.
 Leia [autenticações](docs/AUTENTICACAO_CHATGPT_NOTEBOOKLM.md),
 [plugins](docs/PLUGINS_LOCAIS_CORE.md) e [modelos/tokens](docs/MODELOS_E_CUSTO_DE_TOKENS.md).
+O executor Claude Code CLI do Core (instalação, login e limites) está em
+[Claude Code CLI no Core](docs/CLAUDE_CODE_CLI_CORE.md).
 Não alterar credenciais ou provedor padrão em uma revisão documental.
 
 ## Depois de mudanças relevantes

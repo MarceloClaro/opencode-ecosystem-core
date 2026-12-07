@@ -24,7 +24,7 @@ Não use esta contagem como indicador de cobertura, qualidade ou validação
 externa.
 
 <!-- core-state:start -->
-**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
+**341 agentes** · **28 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -322,6 +322,26 @@ esse catálogo pela CLI:
 Consulte [Gemini Notebook no Core](docs/GEMINI_NOTEBOOK_CORE.md) para login,
 perfis, efeitos que precisam de confirmação, downloads e limites das provas.
 
+## Executor Claude Code CLI
+
+O Claude Code CLI (`claude`) é um dos executores externos de leitura da rede
+coordenada. Confira instalação e login antes de usá-lo:
+
+```bash
+claude --version
+claude auth status                                    # loggedIn e authMethod
+.venv/bin/python -m marceloclaro.cli network status   # binaries.claude
+```
+
+O login (`claude auth login --claudeai`) é feito por você, em `claude.ai`; cole o
+código **inteiro, incluindo o `#`**. O Core chama o CLI só em modo leitura
+(`Read`, `Glob`, `Grep`, plano, sem persistir sessão) e a tarefa passa pelo gate
+SDD: sem `--spec`, `network run` recusa a execução; para texto, registre antes o
+contrato com o MCP `ecosystem_text_spec`. Cada chamada usa a cota da sua
+assinatura. Após um `npm install`, o `claude` pode ficar como *stub* (`claude
+native binary not installed`). Detalhes e limites:
+[Claude Code CLI no Core](docs/CLAUDE_CODE_CLI_CORE.md).
+
 ## Inspecionar aplicações com REA
 
 Use `/rea <tarefa>` no OpenCode. MarceloClaro consulta o servidor local e
@@ -359,21 +379,29 @@ use `enabled: false` na entrada `mcp.tiangong-hdr` de `opencode.json`.
 ## Framework científico local (R1430)
 
 O subpacote `marceloclaro.science` oferece APIs pequenas para três domínios:
-GeoTIFF geoespacial, FITS astronômico e consistência orbital SBDB. Ele não
-baixa dados, não instala modelos e não certifica ciência. As dependências
-científicas são opcionais e estão descritas em
-`requirements-science-framework.txt`; use um ambiente que as tenha quando for
-executar a CLI. Sem elas, o comando falha fechado.
+GeoTIFF geoespacial, FITS astronômico e consistência orbital SBDB, com três
+artefatos reais versionados em `data/science_framework/` (manifesto, SHA-256,
+créditos e limites). Ele não baixa dados, não instala modelos e não certifica
+ciência. As dependências científicas (`astropy`, `rasterio` etc.) são opcionais
+e estão descritas em `requirements-science-framework.txt`; o `.venv` mínimo do
+Core não as inclui.
 
 ```bash
-.venv/bin/python -m marceloclaro.science.cli status
+.venv/bin/python -m marceloclaro.science.cli status        # roda sem as dependências científicas
 .venv/bin/python -m marceloclaro.science.cli verify --output /tmp/opencode/science-verification.json
+.venv/bin/python -m marceloclaro.science.cli verify --root data/science_framework
 .venv/bin/python -m marceloclaro.science.cli geotiff data/science_framework/nasa_modis_nile_2024_08_01.tif
+.venv/bin/python -m marceloclaro.science.cli sbdb data/science_framework/ceres_sbdb_orbit_48.json
 ```
 
-O resultado `local_engineering_validated` cobre os testes e artefatos locais;
-não é validação científica externa, PDS4, SPICE, fotometria ou astrometria.
-Consulte [Core Science Framework](docs/SCIENCE_FRAMEWORK.md).
+As dependências são importadas sob demanda. Em um ambiente sem elas, `verify`
+conclui com `status: failed` e código de saída 1 (cada domínio registra o módulo
+ausente) e `geotiff`, `fits` e `sbdb` retornam `status: error` com código 2; com
+elas, `verify` retorna `local_engineering_validated` somente se os três domínios
+passarem, e `sbdb` retorna 1 fora da tolerância. O resultado cobre os testes e
+artefatos locais; não é validação científica externa, PDS4, SPICE, fotometria ou
+astrometria, e o WCS é conferido só por ida e volta, sem referência astrométrica
+independente. Consulte [Core Science Framework](docs/SCIENCE_FRAMEWORK.md).
 
 ## Memória declarativa do usuário (R1424)
 

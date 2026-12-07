@@ -58,21 +58,26 @@ não precise adivinhar onde está a verdade, a especificação ou o limite.
 
 ## Estado atual e frentes recentes R1275–R1430
 
-Retrato documental de **03/12/2026** (base `16a046ca`): 341 agentes, 27 MCPs,
+Retrato documental de **03/12/2026** (base `f1d4f216`): 341 agentes, 27 MCPs,
 40 comandos e 22 checks; `doctor` com 17 pass, 5 warn e 0 fail. O documento
 [Estado atual R1430](ESTADO_ATUAL_CORE_R1430.md) registra a superfície, os
-avisos e o limite de cada frente.
+avisos, a [evidência de testes](ESTADO_ATUAL_CORE_R1430.md#verificação-de-testes-desta-revisão)
+e o limite de cada frente. O campo `status` do front-matter das specs não é
+atualizado de forma consistente; a coluna *Estado* abaixo cita a evidência
+observada quando ela existe.
 
 | Frente | Documento | Estado |
 |---|---|---|
-| Ciência local, geoespacial e planetária | [Framework científico](SCIENCE_FRAMEWORK.md), [spec R1430](../specs/SPEC-935-R1430-science-framework-maturity.md) | engenharia local; sem PDS4, efeméride ou validação externa |
-| NDVI, DEM e mapas de Crateús | [Spec R1342](../specs/SPEC-935-R1342-ndvi-crateus-recuperacao-seca.md), [R1344](../specs/SPEC-935-R1344-mapas-ndvi-cartograficos.md), [R1336](../specs/SPEC-935-R1336-topographic-map-dem-pipeline.md) | dados e mapas implementados; artigo R1345–R1364 especificado |
-| Voz, TUI e briefing didático | [Spec R1371](../specs/SPEC-935-R1371-voz-opencode-wsl.md), [R1379](../specs/SPEC-935-R1379-opencode-voice-tui-v2.md), [R1410](../specs/SPEC-935-R1410-voice-didactic-task-briefing.md) | implementado; R1377 em progresso |
+| Ciência local, geoespacial e planetária | [Framework científico](SCIENCE_FRAMEWORK.md), [spec R1430](../specs/SPEC-935-R1430-science-framework-maturity.md) | engenharia local; manifesto fail-closed; WCS só por ida e volta; sem PDS4, efeméride ou validação externa |
+| NDVI, DEM e mapas de Crateús | [Spec R1342](../specs/SPEC-935-R1342-ndvi-crateus-recuperacao-seca.md), [R1344](../specs/SPEC-935-R1344-mapas-ndvi-cartograficos.md), [R1336](../specs/SPEC-935-R1336-topographic-map-dem-pipeline.md) | dados e mapas implementados; artigo R1345–R1364 com specs `specified` e entregáveis locais não reverificados |
+| Voz, TUI e briefing didático | [Spec R1371](../specs/SPEC-935-R1371-voz-opencode-wsl.md), [R1379](../specs/SPEC-935-R1379-opencode-voice-tui-v2.md), [R1410](../specs/SPEC-935-R1410-voice-didactic-task-briefing.md) | implementado; testes passam em checkout isolado; R1377 com spec `in_progress` |
 | Memória declarativa | [Memória do usuário](MEMORIA_USUARIO.md), [spec R1424](../specs/SPEC-935-R1424-memoria-usuario-importacao-claude.md) | implementado; entradas `UNVERIFIED` |
 | Dublagem PT-BR | [Pipeline R1041–R1045](DUBBING_PIPELINE_R1041_R1045.md), [spec R1370](../specs/SPEC-935-R1370-traducao-dublagem-ptbr.md) | implementado com revisão humana pendente |
 | rea-video | [rea-video no Core](REA_VIDEO.md), [spec R1326](../specs/SPEC-935-R1326-rea-video-core.md) | contrato no Core; instalação externa pendente |
-| Câmeras e túnel | [Spec R1329](../specs/SPEC-935-R1329-mediamtx-rtsp-adapter.md), [R1331](../specs/SPEC-935-R1331-yoosee-invite-client.md), [R1333](../specs/SPEC-935-R1333-camera-kit-cli.md) | adaptadores verdes; R1275 proposto |
+| Câmeras e túnel | [Spec R1329](../specs/SPEC-935-R1329-mediamtx-rtsp-adapter.md), [R1331](../specs/SPEC-935-R1331-yoosee-invite-client.md), [R1333](../specs/SPEC-935-R1333-camera-kit-cli.md), [túnel R1275](../specs/SPEC-935-R1275-tunnel-catalog-local-grants.md) | adaptadores verdes; túnel R1275 com 13 testes passando e spec ainda `proposed` |
 | Skill de artigo de alto impacto | [Spec R1425](../specs/SPEC-935-R1425-skill-artigo-alto-impacto.md), [skill](../.opencode/skills/artigo-cientifico-alto-impacto/SKILL.md) | implementado; não promete Qualis ou aceite |
+| Claude Code CLI (executor de leitura) | [Claude Code CLI no Core](CLAUDE_CODE_CLI_CORE.md) | instalado e autenticado nesta máquina; caminho orquestrado não exercitado |
+| Piloto de três domínios | [R1404](../specs/SPEC-935-R1404-three-domain-local-science-mitigation.md), [R1408](../specs/SPEC-935-R1408-three-domain-pilot-pdf.md), [R1412](../specs/SPEC-935-R1412-three-domain-pilot-figures.md), [R1417](../specs/SPEC-935-R1417-satellite-context-images.md) | PDF com figuras e imagens de satélite fora do Git (38/38 hashes conferidos); specs `draft`; revisão humana do PDF pendente |
 
 ## MCP, autonomia e métricas R1088–R1109
 
@@ -161,6 +166,7 @@ avisos e o limite de cada frente.
 | Necessidade | Documento |
 |---|---|
 | ChatGPT, Gemini e NotebookLM | [Autenticação](AUTENTICACAO_CHATGPT_NOTEBOOKLM.md), [NotebookLM](GEMINI_NOTEBOOK_CORE.md) |
+| Claude Code CLI (executor de leitura) | [Claude Code CLI no Core](CLAUDE_CODE_CLI_CORE.md), [spec R647](../specs/SPEC-935-R647-ecossistema-claude.md) |
 | Plugins locais | [Plugins](PLUGINS_LOCAIS_CORE.md), [Core no ChatGPT](USAR_CORE_NO_CHATGPT.md) |
 | MCP e federação | [ARCHITECTURE.md](../ARCHITECTURE.md), [opencode.json](../opencode.json) |
 | MCP Tiangong local | [Spec R1089](../specs/SPEC-935-R1089-MCP.md), [servidor](../integrations/tiangong_mcp.py), [skill](../.opencode/skills/tiangong-harness/HDR/SKILL.md) |

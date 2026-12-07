@@ -1,17 +1,19 @@
 # Core Science Framework — base persistente R1430
 
-> **Estado documental:** 03/12/2026, base `16a046ca`. O retrato do checkout e
-> os limites por frente estão em
-> [ESTADO_ATUAL_CORE_R1430.md](ESTADO_ATUAL_CORE_R1430.md).
+> **Estado documental:** 03/12/2026. O retrato do checkout e os limites por
+> frente estão em [ESTADO_ATUAL_CORE_R1430.md](ESTADO_ATUAL_CORE_R1430.md).
 
 ## Escopo honesto
 
 O pacote `marceloclaro.science` é uma **base de engenharia local** para
-pesquisa geoespacial, astronômica e planetária. A versão 0.1.0 é
-`engineering_alpha`: oferece APIs pequenas, procedência, testes e uma CLI. Não
-é produção pronta, validação científica, certificação PDS4 ou revisão externa.
-`production_ready=false`, `scientific_validation=false` e
-`external_validation=false` são invariantes do status e do relatório.
+pesquisa geoespacial, astronômica e planetária. Na versão 0.2.0, `status`
+continua declarando o piso estático `engineering_alpha`; `assess` recomputa a
+evidência e pode atingir `engineering_beta` quando os 28 controles do protocolo
+R1436 passam. Não é produção pronta, validação científica externa, certificação
+PDS4 ou revisão por pares. `production_ready=false`,
+`scientific_validation=false` e `external_validation=false` permanecem no status
+e nos relatórios locais. O protocolo, os resultados e as emendas pós-hoc estão
+em [SCIENCE_VALIDATION.md](SCIENCE_VALIDATION.md).
 
 ## Instalação e ambiente
 
@@ -38,6 +40,10 @@ python -m marceloclaro.science.cli verify --root data/science_framework --output
 python -m marceloclaro.science.cli geotiff data/science_framework/nasa_modis_nile_2024_08_01.tif
 python -m marceloclaro.science.cli fits data/science_framework/WFPC2u5780205r_c0fx.fits
 python -m marceloclaro.science.cli sbdb data/science_framework/ceres_sbdb_orbit_48.json
+python -m marceloclaro.science.cli validate --output data/science_framework/validation/report.json
+python -m marceloclaro.science.cli assess --output data/science_framework/validation/assessment.json
+# Aquisição externa é separada e exige consentimento explícito:
+python -m marceloclaro.science.cli acquire --execute --root /caminho/novo
 ```
 
 `verify` lê apenas os arquivos locais e retorna
@@ -47,6 +53,13 @@ dados nem executa clones SBN. O resultado inclui hashes, valores e limites.
 em erro de integridade. `sbdb` retorna código 1 quando `within_tolerance` é
 falso, e `provenance_verified=false` separa hash calculado localmente de hash
 confiável.
+
+As dependências científicas são importadas sob demanda: `status` roda em um
+ambiente sem elas. Sem `astropy`/`rasterio`, `verify` conclui com
+`status: failed` e saída 1 (cada domínio registra o módulo ausente) e
+`geotiff`, `fits` e `sbdb` retornam `status: error` com saída 2 (observado no
+`.venv` mínimo do Core em 03/12/2026). No ambiente científico combinado,
+`verify` retornou `local_engineering_validated` com os três domínios aprovados.
 
 ## APIs por domínio
 
@@ -89,9 +102,12 @@ para outros objetos, derive tolerâncias da precisão publicada, σ ou covariân
 
 `data/science_framework/manifest.json` declara fonte, data, papel, hash,
 tamanho, crédito, termos e limites de cada artefato. A exceção delimitada de
-`.gitignore` permite versionar somente essa pasta de referências, sem liberar
-outros diretórios de dados. `PROVENANCE.md` contém as URLs e a explicação
-documental. `verify_artifact` falha fechado para hash ou tamanho divergente;
+`.gitignore` (ancorada em `/data/`) permite versionar somente essa pasta de
+referências, sem liberar outros diretórios `data/`, inclusive aninhados. O
+`.gitattributes` marca os arquivos como sem conversão de fim de linha e
+FITS/GeoTIFF como binários, para que o SHA-256 do manifesto valha em qualquer
+checkout (por exemplo, com `core.autocrlf=true`). `PROVENANCE.md` contém as
+URLs e a explicação documental. `verify_artifact` falha fechado para hash ou tamanho divergente;
 `safe_artifact_path` rejeita escape da raiz e componentes symlink. O manifesto
 exige os três domínios, rejeita chaves duplicadas e `NaN`/`Infinity`, e os
 validadores exigem campos esperados obrigatórios e conhecidos. Nenhuma dessas
@@ -100,10 +116,14 @@ verificações certifica ciência ou licença.
 ## O que ainda falta para maturidade científica
 
 1. Dados geoespaciais físicos e mascarados com incerteza, não apenas RGB.
-2. Propagação de incerteza, fotometria/astrometria e referências WCS externas.
-3. SPICE, efemérides JPL, covariância orbital e comparação com integradores.
+2. Propagação de incerteza por estrela, paralaxe/covariância e fotometria; a
+   R1436 já compara centroides 2MASS ao Gaia DR3 e o TAN ao astropy, mas não é
+   uma solução astrométrica de precisão.
+3. SPICE, covariância orbital e integração N-corpos; a R1436 já compara o modelo
+   de dois corpos ao Horizons e mede seu envelope de validade.
 4. PDS4: labels, schemas/Schematron, coleções, validação de produto e revisão.
-5. Benchmarks independentes, testes de regressão científica e revisão externa.
+5. Replicação independente da R1436, inclusive da emenda pós-hoc de S/N, e
+   revisão externa independente do trabalho científico.
 6. Persistência de ambientes/containers e reprodução em outra máquina.
 
 A conclusão correta é **engenharia local validada**, não “framework científico
@@ -123,3 +143,7 @@ vinculados; não é validação externa nem histórico TDD selado.
   domínio ausente/duplicado, `expected` vazio, chave desconhecida, `NaN`,
   symlink, JSON duplicado, falha agregada e `nodata=NaN`.
 - Relatório gerado pela CLI: `data/science_framework/verification-report.json`.
+- R1436: `validate` recomputa 28/28 verificações contra Horizons/SBDB, Gaia
+  DR3/2MASS e PROJ/Geod; `assess` atinge `engineering_beta`, sem registro de
+  certificação ou replicação externa. Detalhes, fingerprint e limites:
+  [SCIENCE_VALIDATION.md](SCIENCE_VALIDATION.md).

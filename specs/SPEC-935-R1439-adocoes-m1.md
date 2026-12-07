@@ -27,7 +27,8 @@ evidence_contract:
     R1439-3:
       - tests/test_r1439_adocoes.py::test_toda_regra_do_portao_tem_um_caso_que_a_protege
     R1439-4:
-      - tests/test_r1439_adocoes.py::test_release_traz_orcid_e_deixa_de_fora_o_que_nao_pode_ser_permanente
+      - tests/test_r1439_adocoes.py::test_release_traz_orcid_valido_e_marca_o_que_nao_pode_entrar_no_pacote
+      - tests/test_r1439_adocoes.py::test_export_ignore_tira_o_caminho_do_pacote_do_git_archive
     R1439-5:
       - tests/test_r1439_adocoes.py::test_intervencoes_contam_so_a_pessoa_e_so_a_sessao_de_origem
 ---
@@ -62,9 +63,10 @@ trabalho humano por ciclo.
   alegações, auditoria, registro de ciclos, guardião e entrega SDD/TDD, há um caso de teste que
   falha quando só aquela condição é desligada, inclusive se o caso passar a ser pulado. Regras
   redundantes são declaradas com o motivo; a mutação mede condições da AST, não a semântica.
-- `R1439-4` — **Preparo do DOI.** `CITATION.cff` traz ORCID de toda a autoria, e o pacote de
-  código das releases, que o Zenodo arquiva de forma permanente, exclui o que não pode ser
-  redistribuído.
+- `R1439-4` — **Preparo do DOI.** `CITATION.cff` traz ORCID válido (formato e dígito verificador)
+  de toda a autoria, e o `.gitattributes` marca com `export-ignore` o que não pode entrar no pacote
+  gerado por `git archive`. Que o pacote efetivamente depositado no Zenodo honre a marca **não foi
+  verificado**: conferir a lista de arquivos dele é do autor, antes de depositar.
 - `R1439-5` — **Intervenções humanas.** O programa conta mensagens e respostas da pessoa por
   ciclo evolutivo, sem ler o texto das conversas, separa os ciclos sem uma única sessão de origem
   em vez de estimá-los e declara quantos ciclos ficaram fora da janela do banco.

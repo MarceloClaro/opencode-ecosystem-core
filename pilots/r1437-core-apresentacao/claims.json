@@ -1,0 +1,36 @@
+{
+  "descricao": "Ledger de alegações do vídeo R1437. Cada afirmação factual ou numérica tem fonte, data e tipo de evidência. Nada aqui é validação externa.",
+  "retrato_data": "03/12/2026",
+  "documentacao_externa_consultada_em": "04/12/2026",
+  "claims": [
+    {"id": "inv_agentes", "tipo": "configuracao", "afirmacao": "341 agentes configurados", "fonte": "opencode.json (len(agent))", "data": "03/12/2026"},
+    {"id": "inv_mcp", "tipo": "configuracao", "afirmacao": "27 servidores MCP configurados", "fonte": "opencode.json (len(mcp))", "data": "03/12/2026"},
+    {"id": "inv_comandos", "tipo": "configuracao", "afirmacao": "40 comandos declarados", "fonte": "opencode.json (len(command))", "data": "03/12/2026"},
+    {"id": "inv_checks", "tipo": "configuracao", "afirmacao": "22 checks estruturais do doctor", "fonte": "marceloclaro/doctor.py", "data": "03/12/2026"},
+    {"id": "ciclo", "tipo": "codigo", "afirmacao": "Ciclo Perceber→Especificar→Delegar→Executar→Verificar→Refletir, com orçamento, prazo, cancelamento e estado persistido", "fonte": "README.md § Visão geral; marceloclaro/orchestrator.py", "data": "03/12/2026"},
+    {"id": "blackboard", "tipo": "conceitual", "afirmacao": "Blackboard é padrão clássico de IA distribuída descrito por H. Penny Nii (1986)", "fonte": "NII, H.P. Blackboard systems. AI Magazine 7(2), 1986. DOI 10.1609/aimag.v7i2.537 (resolve via doi.org para o registro AAAI); curso (narracao Architecture)", "data": "04/12/2026"},
+    {"id": "router_atencao", "tipo": "codigo", "afirmacao": "Roteador inspirado em atenção, determinístico e auditável, não rede neural treinada", "fonte": "transformer/attention.py; curso (narracao Router)", "data": "03/12/2026"},
+    {"id": "router_hashing", "tipo": "codigo", "afirmacao": "Vetores de 64 dimensões por feature hashing (Weinberger et al., 2009)", "fonte": "transformer/embedder.py; curso (narracao Router/HashingLive)", "data": "03/12/2026"},
+    {"id": "router_pesos", "tipo": "codigo", "afirmacao": "Pesos semântica 0,30; capacidades 0,35; confiança 0,25; carga 0,10; softmax; auditoria de margem e leave-one-head-out", "fonte": "curso analise/roteador_demo.json", "data": "03/12/2026"},
+    {"id": "trust", "tipo": "codigo", "afirmacao": "Confiança = 70% recente + 30% histórico, com penalidade por falhas consecutivas e shadow mode nas primeiras 5 execuções; BehavioralGate com limiar", "fonte": "trust/trust_engine.py; trust/behavioral_gate.py", "data": "03/12/2026"},
+    {"id": "gate_fail_closed", "tipo": "medido_no_curso", "afirmacao": "5/5 critérios da skill aprovados e entrega bloqueada em clone limpo por histórico RED→GREEN ausente (red_history_missing_or_invalid)", "fonte": "curso analise/orquestrador.txt (commit 87e7758)", "data": "03/12/2026"},
+    {"id": "bcg", "tipo": "medido_no_curso", "afirmacao": "BCG, 13 ensaios, REML: OR do Core 0,474649896 contra referência pública 0,474649913", "fonte": "reports/r1054/real-meta-benchmark.json; README § Validação real", "data": "03/12/2026"},
+    {"id": "pedagio_pt", "tipo": "medido_no_curso", "afirmacao": "Português custa 15% a 29% mais tokens que o inglês, conforme o tokenizador", "fonte": "curso narration/script.json (ThreeLanguages) e README", "data": "03/12/2026"},
+    {"id": "rubrica", "tipo": "documental", "afirmacao": "Rubrica de 100 pontos: reprodutibilidade 30, rigor estatístico 30, validade 20, comunicação 20", "fonte": "curso narration/script.json (Rubric)", "data": "03/12/2026"},
+    {"id": "autor", "tipo": "documental", "afirmacao": "Marcelo Claro Laranjeira: professor, pedagogo, mestre em Ciência da Educação; entusiasta de IA e computação quântica na educação básica; criador do Core; Crateús–CE", "fonte": "curso README.md § Autor e § Como citar", "data": "03/12/2026"},
+    {"id": "langgraph", "tipo": "documental", "afirmacao": "LangGraph: grafos de estado compartilhado, execução durável, streaming e human-in-the-loop", "fonte": "docs.langchain.com/oss/python/langgraph/overview", "data": "04/12/2026"},
+    {"id": "crewai", "tipo": "documental", "afirmacao": "CrewAI: agentes, crews, flows, processos hierárquicos/híbridos, guardrails e gatilhos human-in-the-loop", "fonte": "docs.crewai.com", "data": "04/12/2026"},
+    {"id": "metagpt", "tipo": "documental", "afirmacao": "MetaGPT: atribui papéis a GPTs para formar uma entidade de software colaborativa (MIT)", "fonte": "docs.deepwisdom.ai/main/en/", "data": "04/12/2026"},
+    {"id": "autogen_arquivado", "tipo": "documental", "afirmacao": "AutoGen foi arquivado e não é mais mantido pela Microsoft; novos usuários são direcionados ao Microsoft Agent Framework", "fonte": "microsoft.github.io/autogen/stable/", "data": "04/12/2026"},
+    {"id": "ms_agent_framework", "tipo": "documental", "afirmacao": "Microsoft Agent Framework: agentes, harness, workflows e integrações; sucessor direto de AutoGen e Semantic Kernel", "fonte": "learn.microsoft.com/agent-framework/overview", "data": "04/12/2026"},
+    {"id": "freire", "tipo": "documental", "afirmacao": "Freire: não há docência sem discência; ensinar exige pesquisa", "fonte": "FREIRE, P. Pedagogia da Autonomia (1996)", "data": "04/12/2026"},
+    {"id": "bncc_unesco", "tipo": "documental", "afirmacao": "BNCC prevê cultura digital e pensamento científico, crítico e criativo; UNESCO publicou AI competency framework for teachers (2024)", "fonte": "BNCC; UNESCO (2024)", "data": "04/12/2026"},
+    {"id": "lgpd", "tipo": "documental", "afirmacao": "Com menores, consentimento, finalidade e proteção de dados são decisões institucionais e humanas (LGPD)", "fonte": "Lei 13.709/2018", "data": "04/12/2026"}
+  ],
+  "nao_medido": [
+    "Qualquer comparação de desempenho entre o Core e outros frameworks",
+    "Qualidade das respostas de modelos, latência e valor faturado",
+    "Eficácia pedagógica ou aprendizagem de estudantes",
+    "Aceite editorial, Qualis ou publicação"
+  ]
+}

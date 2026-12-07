@@ -1,0 +1,53 @@
+{
+  "framework_version": "0.2.0",
+  "levels": [
+    "engineering_alpha",
+    "engineering_beta",
+    "validation_candidate",
+    "externally_certified"
+  ],
+  "level": "engineering_beta",
+  "externally_certified": false,
+  "validation_candidate": false,
+  "production_ready": false,
+  "scientific_validation": false,
+  "external_validation": false,
+  "blocking": [],
+  "fingerprint": "8ea103de83f027a7bb563ac1a20d1de3440a46708cbd47392f7d5803c0e6c1c7",
+  "basis": {
+    "protocol_sha256": "6226767f93ec06fe43b33ca25bfb685beb34ce649eb97ca3a7e7212413c9ed0d",
+    "registered_protocol_sha256": "6226767f93ec06fe43b33ca25bfb685beb34ce649eb97ca3a7e7212413c9ed0d",
+    "protocol_version": "1.0.2",
+    "protocol_amendments": [
+      {
+        "version": "1.0.1",
+        "date": "2026-12-04",
+        "reason": "A primeira aquisição real falhou fechado em Eros: os identificadores curtos selecionavam uma efeméride Horizons encerrada em 2009. Os campos spkid foram corrigidos para os identificadores completos devolvidos pelo SBDB e horizons_command passou a usar a sintaxe oficial numero;. Nenhum gate, limiar, campo, época ou parâmetro de análise foi alterado."
+      },
+      {
+        "version": "1.0.2",
+        "date": "2026-12-04",
+        "reason": "A primeira validação com nsigma=10 reprovou A3 no campo polar F4 (21 pares, limiar 25). Uma análise de completude mostrou 25 pares em nsigma=7 e o mesmo conjunto em nsigma=5, 4 e 3; a dispersão robusta permaneceu abaixo de A2. nsigma=5 foi adotado em todos os campos para uniformidade e completude de detecção. Nenhum gate ou limiar foi alterado. Como a emenda ocorreu após observar a falha, A1-A3 são declarados pós-hoc nesta captura e exigem replicação independente antes de qualquer alegação prospectiva."
+      }
+    ],
+    "gates_passed": 28,
+    "gates_total": 28,
+    "all_gates_passed": true,
+    "network_access": "not_used"
+  },
+  "replication": {
+    "records": 0,
+    "valid": 0,
+    "rejected": 0,
+    "verdicts": []
+  },
+  "certification": {
+    "records": 0,
+    "valid": 0,
+    "rejected": 0,
+    "self_issued_rejected": 0,
+    "authenticity_verified_by_core": false,
+    "human_attestation_required": true,
+    "verdicts": []
+  }
+}

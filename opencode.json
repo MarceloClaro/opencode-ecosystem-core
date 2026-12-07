@@ -11120,6 +11120,15 @@
         "protocol": "legacy",
         "disabled": false
       }
+    },
+    "gemini-mcp": {
+      "type": "local",
+      "command": [
+        "bash",
+        "integrations/gemini_mcp_wrapper.sh"
+      ],
+      "enabled": true,
+      "timeout": 120000
     }
   },
   "command": {

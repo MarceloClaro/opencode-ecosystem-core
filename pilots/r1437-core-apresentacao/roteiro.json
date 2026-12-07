@@ -1,0 +1,421 @@
+{
+  "titulo": "OpenCode Ecosystem Core — orquestração com evidência",
+  "autor": "Marcelo Claro Laranjeira",
+  "versao": "1.0",
+  "data_retrato": "03/12/2026",
+  "video": {"largura": 1920, "altura": 1080, "fps": 30},
+  "cenas": [
+    {
+      "id": "S01", "kicker": "ABERTURA", "layout": "hook",
+      "titulo": "Quando a IA se recusa a entregar sem prova",
+      "funcao": "Criar a pergunta central e prometer o que será respondido.",
+      "dados": {"pergunta": "E se o sistema dissesse: faltam evidências?", "itens": ["Como orquestra agentes", "Diferenciais e sistemas similares", "O professor pesquisador e mediador"]},
+      "narracao": [
+        "Imagine um sistema de agentes que se recusa a entregar um resultado quando faltam provas.",
+        "É assim que funciona o OpenCode Ecosystem Core, criado por Marcelo Claro Laranjeira.",
+        "Nas próximas cenas: como ele orquestra agentes, no que difere de outros frameworks e como isso ajuda o professor a ser pesquisador e mediador."
+      ]
+    },
+    {
+      "id": "S02", "kicker": "QUEM APRESENTA", "layout": "autor",
+      "titulo": "Marcelo Claro Laranjeira",
+      "funcao": "Apresentar o autor com dados publicados por ele, sem inventar credenciais.",
+      "dados": {"handle": "@MarceloClaro", "selos": ["Professor", "Pedagogo", "Mestre em Ciência da Educação", "IA e computação quântica na educação básica"], "local": "Crateús · Ceará", "foto": "assets/autor.png"},
+      "narracao": [
+        "Este vídeo foi preparado por Marcelo Claro Laranjeira.",
+        "Professor, pedagogo e mestre em Ciência da Educação, ele é entusiasta de inteligência artificial e computação quântica na educação básica.",
+        "De Crateús, no Ceará, ele mantém o Core como um laboratório aberto de orquestração, pesquisa e produção de artefatos."
+      ]
+    },
+    {
+      "id": "S03", "kicker": "ROTEIRO", "layout": "cards",
+      "titulo": "Três partes, uma mesma pergunta: onde está a prova?",
+      "funcao": "Dar o mapa curto de três pontos, nomeados pela narração.",
+      "dados": {"colunas": 3, "cartoes": [
+        {"n": "01", "titulo": "Orquestração", "texto": "Quem decide, quem executa e quem verifica"},
+        {"n": "02", "titulo": "Diferenciais", "texto": "Correlações com sistemas similares, sem promessa de superioridade"},
+        {"n": "03", "titulo": "Sala de aula", "texto": "Professor pesquisador e mediador na era das IAs agênicas"}
+      ]},
+      "narracao": [
+        "O roteiro tem três partes. Primeiro, a orquestração: quem decide, quem executa e quem verifica.",
+        "Depois, os diferenciais técnicos, com correlações a sistemas similares, sem prometer superioridade que não foi medida.",
+        "Por fim, a sala de aula: como o professor da educação básica vira pesquisador da própria prática e mediador entre o estudante e a inteligência artificial."
+      ]
+    },
+    {
+      "id": "S04", "kicker": "O PROBLEMA", "layout": "cards",
+      "titulo": "Sem contrato, a cadeia de agentes falha em silêncio",
+      "funcao": "Nomear o problema que a orquestração precisa resolver.",
+      "dados": {"colunas": 3, "cartoes": [
+        {"n": "A", "titulo": "Custo", "texto": "Cada etapa reenvia texto e cobra tokens"},
+        {"n": "B", "titulo": "Erro vira verdade", "texto": "Uma etapa intermediária errada contamina o resultado"},
+        {"n": "C", "titulo": "Sem responsável", "texto": "Ninguém sabe quem responde por cada parte"}
+      ]},
+      "narracao": [
+        "Quando vários agentes trabalham em cadeia, três coisas costumam falhar: o custo dispara, um erro intermediário vira verdade e ninguém sabe quem responde pelo quê.",
+        "O problema não é a inteligência do modelo. É a ausência de contrato, de evidência e de alguém responsável pela verificação."
+      ]
+    },
+    {
+      "id": "S05", "kicker": "O QUE É", "layout": "stats",
+      "titulo": "Um monorepositório onde a evidência vem antes da narrativa",
+      "funcao": "Definir o projeto e mostrar o inventário sem confundi-lo com prontidão.",
+      "dados": {"numeros": [
+        {"valor": "341", "rotulo": "agentes configurados"},
+        {"valor": "27", "rotulo": "servidores MCP"},
+        {"valor": "40", "rotulo": "comandos declarados"},
+        {"valor": "22", "rotulo": "checks estruturais"}
+      ], "nota": "Inventário de configuração em 03/12/2026: não prova disponibilidade, autenticação, inferência nem validação externa."},
+      "narracao": [
+        "O Core é um monorepositório de orquestração, pesquisa e produção, com uma regra incomum: a evidência vem antes da narrativa.",
+        "No retrato de três de dezembro de dois mil e vinte e seis, a configuração lista trezentos e quarenta e um agentes, vinte e sete servidores M C P, quarenta comandos e vinte e duas verificações estruturais.",
+        "Esses números são inventário de configuração. Não provam disponibilidade, autenticação, inferência nem validação externa."
+      ]
+    },
+    {
+      "id": "S06", "kicker": "REGRA DE OURO", "layout": "quote",
+      "titulo": "Nenhuma entrega sem spec, teste e evidência",
+      "funcao": "Fixar o princípio que organiza todo o resto.",
+      "dados": {"citacao": "Nenhum resultado vira verdade, aceite editorial ou publicação por votação, score, render ou opinião de modelo.", "rodape": "Política anti-overclaim do projeto"},
+      "narracao": [
+        "A regra de ouro é curta: nenhuma entrega sem especificação, teste e evidência.",
+        "E nenhum resultado vira verdade, aceite editorial ou publicação por votação, por pontuação, por renderização ou por opinião de modelo."
+      ]
+    },
+    {
+      "id": "S07", "kicker": "ORQUESTRAÇÃO", "layout": "flow",
+      "titulo": "O ciclo do agente principal, em seis etapas",
+      "funcao": "Mostrar o ciclo completo antes de abrir cada peça.",
+      "dados": {"etapas": [
+        {"titulo": "Perceber", "texto": "Ler a memória antes de decidir"},
+        {"titulo": "Especificar", "texto": "Critérios antes do código"},
+        {"titulo": "Delegar", "texto": "Publicar a tarefa no quadro"},
+        {"titulo": "Executar", "texto": "Orçamento, prazo e cancelamento"},
+        {"titulo": "Verificar", "texto": "Medir contra os critérios"},
+        {"titulo": "Refletir", "texto": "Registrar a lição para a próxima vez"}
+      ], "colunas": 3},
+      "narracao": [
+        "O agente principal, chamado marceloclaro, segue seis etapas: perceber, especificar, delegar, executar, verificar e refletir.",
+        "Perceber é consultar a memória compartilhada antes de decidir. Especificar é escrever critérios de aceitação antes do código. Delegar é publicar a tarefa.",
+        "Executar é rodar com orçamento, prazo e cancelamento. Verificar é medir contra os critérios. E refletir é registrar a lição para a próxima vez."
+      ]
+    },
+    {
+      "id": "S08", "kicker": "ARQUITETURA", "layout": "layers",
+      "titulo": "Camadas separadas, cada uma com um papel",
+      "funcao": "Apresentar a divisão de responsabilidades do sistema.",
+      "dados": {"camadas": [
+        {"titulo": "Entrada", "texto": "Linha de comando e interfaces locais"},
+        {"titulo": "Orquestrador", "texto": "MarceloClaroOrchestrator: decide quem faz o quê"},
+        {"titulo": "Coordenação", "texto": "Blackboard publica tarefas; MetaBus guarda a memória"},
+        {"titulo": "Ferramentas", "texto": "Servidores MCP e executores externos de leitura"},
+        {"titulo": "Verificação", "texto": "SpecRegistry, SpecVerifier e TDDRunner decidem a entrega"}
+      ]},
+      "narracao": [
+        "Por dentro, as camadas se separam. Na entrada, a linha de comando. No centro, o orquestrador, que decide quem faz o quê.",
+        "Ao lado, o Blackboard publica as tarefas, o MetaBus guarda a memória e os servidores M C P conectam ferramentas externas.",
+        "E, por cima de tudo, uma camada de especificações e testes decide se a entrega vale."
+      ]
+    },
+    {
+      "id": "S09", "kicker": "QUADRO NEGRO", "layout": "hub",
+      "titulo": "Blackboard: o chamado público entre especialistas",
+      "funcao": "Explicar a delegação e ligá-la a um padrão clássico de IA.",
+      "dados": {"centro": {"titulo": "Blackboard", "texto": "Tarefa publicada (CFP)"}, "satelites": [
+        {"titulo": "Agente A", "texto": "Cartão A2A: capacidades"},
+        {"titulo": "Agente B", "texto": "Voluntário elegível"},
+        {"titulo": "Agente C", "texto": "Fora de escopo"},
+        {"titulo": "Seleção", "texto": "Capacidade × confiança"}
+      ], "rodape": "Padrão clássico de IA distribuída (Nii, 1986); agent cards no estilo A2A."},
+      "narracao": [
+        "O Blackboard é um padrão clássico da inteligência artificial distribuída, descrito por Penny Nii em mil novecentos e oitenta e seis: um quadro comum onde especialistas leem e escrevem.",
+        "O orquestrador publica um chamado; os agentes se oferecem conforme as capacidades declaradas nos seus cartões A dois A; e a seleção final pondera capacidade e histórico de confiança."
+      ]
+    },
+    {
+      "id": "S10", "kicker": "ROTEAMENTO", "layout": "router",
+      "titulo": "Atenção auditável — não uma rede neural treinada",
+      "funcao": "Mostrar como o agente é sugerido e onde entra a revisão humana.",
+      "dados": {"etapas": ["Texto da tarefa", "Palavras latinas e números", "Vetor de 64 dimensões (feature hashing)", "Quatro cabeças", "Softmax e ranking"], "cabecas": [
+        {"nome": "Semântica", "peso": 0.30},
+        {"nome": "Capacidades", "peso": 0.35},
+        {"nome": "Confiança", "peso": 0.25},
+        {"nome": "Carga", "peso": 0.10}
+      ], "rodape": "Atenção (Vaswani et al., 2017) e feature hashing (Weinberger et al., 2009) como inspiração; auditoria recomenda revisão humana quando a margem é pequena."},
+      "narracao": [
+        "Quem sugere o agente é um roteador inspirado no mecanismo de atenção dos Transformers, de Vaswani e colaboradores, em dois mil e dezessete. Mas é uma heurística determinística e auditável, não uma rede neural treinada.",
+        "Cada palavra vira um vetor de sessenta e quatro dimensões por feature hashing, técnica analisada por Weinberger e colaboradores em dois mil e nove.",
+        "Quatro cabeças avaliam cada candidato: semântica, capacidades, confiança e carga. Um softmax transforma as notas em pesos. E a auditoria recomenda revisão humana quando a margem é pequena ou o vencedor muda ao remover uma cabeça."
+      ]
+    },
+    {
+      "id": "S11", "kicker": "MEMÓRIA E CONFIANÇA", "layout": "duas_colunas",
+      "titulo": "Lembrar não é o mesmo que confiar",
+      "funcao": "Separar memória compartilhada de confiança medida por resultados.",
+      "dados": {"colunas": [
+        {"titulo": "MetaBus", "itens": ["Memória de trabalho global", "Eventos e reflexões compartilhados", "Lições reutilizadas na próxima tarefa"]},
+        {"titulo": "Trust Engine", "itens": ["70% resultados recentes + 30% histórico", "Penalidade por falhas consecutivas", "Começa conservador (shadow mode)"]}
+      ], "rodape": "BehavioralGate: a ação só é permitida acima do limiar de confiança. Confiar menos é recurso de segurança, não defeito."},
+      "narracao": [
+        "A memória e a confiança têm papéis separados. O MetaBus funciona como uma memória de trabalho global, onde eventos e reflexões ficam disponíveis aos agentes.",
+        "O marcador de confiança combina setenta por cento de resultados recentes com trinta por cento de histórico, desconta falhas seguidas e começa conservador, nas primeiras execuções.",
+        "Um portão comportamental só deixa agir quem passa do limiar de confiança. Confiar menos é um recurso de segurança, não um defeito."
+      ]
+    },
+    {
+      "id": "S12", "kicker": "SDD E TDD", "layout": "gate",
+      "titulo": "O portão que prefere bloquear a inventar",
+      "funcao": "Demonstrar o fail-closed com um caso real do curso.",
+      "dados": {"esquerda": {"titulo": "Critérios da skill", "itens": ["5 de 5 critérios aprovados", "Testes ligados a cada critério"]}, "direita": {"titulo": "Entrega em clone limpo", "itens": ["Bloqueada: histórico RED→GREEN ausente", "A prova estava só na máquina do autor"]}, "rodape": "Falhar fechado: o sistema separa o que foi verificado aqui do que depende de prova guardada em outro lugar."},
+      "narracao": [
+        "O ponto mais característico é o portão de entrega. Toda funcionalidade nasce de uma especificação com critérios, e o histórico em que o teste primeiro falha e depois passa é preservado.",
+        "Numa demonstração do curso, os cinco critérios de uma skill passaram, mas a entrega foi bloqueada num clone limpo: o histórico vermelho e verde estava só na máquina do autor, fora do Git.",
+        "É o princípio de falhar fechado. O sistema separa o que foi verificado aqui do que depende de prova guardada em outro lugar."
+      ]
+    },
+    {
+      "id": "S13", "kicker": "FUNCIONALIDADES", "layout": "cards",
+      "titulo": "Muitas frentes, um mesmo contrato de evidência",
+      "funcao": "Inventariar as áreas sem transformar quantidade em mérito.",
+      "dados": {"colunas": 4, "cartoes": [
+        {"n": "01", "titulo": "Pesquisa científica", "texto": "Do tema ao pacote de submissão"},
+        {"n": "02", "titulo": "Engenharia reversa", "texto": "REA local com recibos por hash"},
+        {"n": "03", "titulo": "Vídeo e dublagem", "texto": "Editor, legendas e QC técnico"},
+        {"n": "04", "titulo": "Ciência e geoespaço", "texto": "GeoTIFF, FITS, SBDB, NDVI"},
+        {"n": "05", "titulo": "Voz e memória", "texto": "Piper, briefing e memória declarada"},
+        {"n": "06", "titulo": "MCP e federação", "texto": "Ferramentas externas sob gates"},
+        {"n": "07", "titulo": "Estúdio editorial", "texto": "Livros, capas e provas"},
+        {"n": "08", "titulo": "Economia e custo", "texto": "Stake, slashing e governança de tokens"}
+      ]},
+      "narracao": [
+        "As frentes são várias: pesquisa científica ponta a ponta, engenharia reversa local, vídeo e dublagem, ciência e geoespaço, voz e memória, federação de ferramentas, estúdio editorial e governança de custo.",
+        "O ponto não é a quantidade. É que todas passam pelo mesmo contrato de evidência."
+      ]
+    },
+    {
+      "id": "S14", "kicker": "PESQUISA", "layout": "pipeline",
+      "titulo": "Do tema ao pacote de submissão, com humano no circuito",
+      "funcao": "Mostrar o fluxo científico e a validação numérica delimitada.",
+      "dados": {"etapas": ["Tema", "Contrato de recuperação", "Busca e deduplicação", "Triagem humana", "Texto integral", "Integridade", "Meta-análise", "Risco de viés e GRADE", "Manuscrito e submissão"], "nota": "Caso BCG (13 ensaios, REML): OR do Core 0,474649896 × referência pública 0,474649913. Evidência de engenharia numérica, não prova científica."},
+      "narracao": [
+        "Na pesquisa, o fluxo vai do tema ao pacote de submissão: contrato de recuperação, busca, deduplicação, triagem humana, texto integral, integridade, meta-análise, risco de viés, GRADE e manuscrito.",
+        "O módulo quantitativo foi comparado a uma reanálise pública do ensaio da vacina B C G, com treze estudos. A razão de chances calculada foi zero vírgula quatro sete quatro seis quatro nove nove, contra zero vírgula quatro sete quatro seis quatro nove um três da referência.",
+        "Isso é evidência de engenharia numérica, não prova científica. Extração, risco de viés e GRADE continuam assistidos e exigem revisão humana."
+      ]
+    },
+    {
+      "id": "S15", "kicker": "LIMITAÇÕES", "layout": "cards",
+      "titulo": "O que o projeto não afirma",
+      "funcao": "Declarar os limites antes de qualquer diferencial.",
+      "dados": {"colunas": 3, "cartoes": [
+        {"n": "!", "titulo": "Configuração ≠ disponibilidade", "texto": "Listar um servidor não o torna utilizável"},
+        {"n": "!", "titulo": "Teste ≠ validação externa", "texto": "Verde local não é certificação científica"},
+        {"n": "!", "titulo": "Render ≠ aprovação", "texto": "Vídeo e voz exigem revisão humana"},
+        {"n": "!", "titulo": "Memória = não verificada", "texto": "Declarações do usuário não viram fato"},
+        {"n": "!", "titulo": "Sem aceite automático", "texto": "Nenhum aceite, Qualis ou publicação"},
+        {"n": "!", "titulo": "Sem promessa de aprendizagem", "texto": "Ferramenta não prova que alguém aprendeu"}
+      ]},
+      "narracao": [
+        "As limitações são explícitas. Configuração não é disponibilidade. Teste não é validação externa. Áudio sintetizado não é aprovação estética. E a memória do usuário é marcada como não verificada.",
+        "Não há aceite editorial, nota Qualis, publicação automática nem promessa de aprendizagem."
+      ]
+    },
+    {
+      "id": "S16", "kicker": "SISTEMAS SIMILARES", "layout": "tabela",
+      "titulo": "Correlação conceitual — não benchmark",
+      "funcao": "Relacionar os conceitos a sistemas conhecidos, datando as fontes e sem medir superioridade.",
+      "dados": {"colunas": ["Sistema", "O que oferece (documentação consultada em 04/12/2026)", "Conceito correspondente no Core"], "linhas": [
+        ["LangGraph", "Grafos de estado, execução durável e interrupção humana", "Fluxos em grafo com retomada e portões de evidência"],
+        ["CrewAI", "Equipes, fluxos e processos hierárquicos com guardrails", "Blackboard, confiança e especificações executáveis"],
+        ["MetaGPT", "Papéis e procedimentos para uma entidade de software", "Cartões de agente com critérios testáveis"],
+        ["Microsoft Agent Framework", "Agentes, fluxos e middleware; sucessor do AutoGen arquivado", "Mesma fronteira de orquestração, com o recibo de prova no centro"]
+      ], "nota": "Nenhum concorrente foi executado nas mesmas tarefas: isto é correlação conceitual, não medida de superioridade."},
+      "narracao": [
+        "Comparado com o quê? Sem executar os concorrentes nas mesmas tarefas, não há benchmark. O que existe é uma correlação conceitual.",
+        "O LangGraph oferece grafos de estado, execução durável e interrupção humana; o Core tem fluxos em grafo com retomada e portões de evidência.",
+        "O CrewAI organiza equipes, fluxos e processos hierárquicos; o Core usa quadro negro, confiança e especificações executáveis. O MetaGPT distribui papéis e procedimentos; o Core usa cartões de agente com critérios testáveis.",
+        "E o Microsoft Agent Framework, sucessor do AutoGen, que foi arquivado, combina agentes, fluxos e middleware; no Core, o centro de gravidade é o recibo de prova."
+      ]
+    },
+    {
+      "id": "S17", "kicker": "EXECUTORES", "layout": "cards",
+      "titulo": "Com as CLIs, a relação é de uso — não de competição",
+      "funcao": "Evitar a falsa oposição com ferramentas que o Core utiliza.",
+      "dados": {"colunas": 3, "cartoes": [
+        {"n": "▸", "titulo": "Claude Code", "texto": "Executor de leitura, com login do operador"},
+        {"n": "▸", "titulo": "Codex", "texto": "Executor em modo somente leitura"},
+        {"n": "▸", "titulo": "Antigravity", "texto": "Executor coordenado pelo orquestrador"}
+      ], "nota": "A pergunta do Core não é qual modelo é melhor, mas o que foi executado, com qual fonte, qual hash e qual limite."},
+      "narracao": [
+        "Com Claude Code, Codex e Antigravity, a relação é outra: o Core não compete com eles. Usa essas ferramentas como executores de leitura, com orçamento e prazo.",
+        "A pergunta que o Core responde não é qual modelo é melhor. É o que foi executado, com qual fonte, qual hash e qual limite."
+      ]
+    },
+    {
+      "id": "S18", "kicker": "CONCEITOS", "layout": "cards",
+      "titulo": "O vocabulário técnico que vale levar",
+      "funcao": "Consolidar os conceitos que aparecem no restante do vídeo.",
+      "dados": {"colunas": 4, "cartoes": [
+        {"n": "01", "titulo": "Token", "texto": "Unidade de custo, de contexto e de latência"},
+        {"n": "02", "titulo": "Janela de contexto", "texto": "É finita; o custo fixo pesa em toda sessão"},
+        {"n": "03", "titulo": "Blackboard", "texto": "Quadro comum para especialistas"},
+        {"n": "04", "titulo": "Agent Cards A2A", "texto": "Capacidades declaradas e verificáveis"},
+        {"n": "05", "titulo": "SDD e TDD", "texto": "Especificação antes do código; RED antes de GREEN"},
+        {"n": "06", "titulo": "Fail-closed", "texto": "Bloquear em vez de inventar"},
+        {"n": "07", "titulo": "Meta-análise e GRADE", "texto": "Síntese quantitativa com certeza declarada"},
+        {"n": "08", "titulo": "Revisão humana", "texto": "Obrigatória nos pontos irreversíveis"}
+      ]},
+      "narracao": [
+        "Os conceitos que valem levar são estes: token é a unidade de custo; a janela de contexto é finita; o Blackboard distribui especialistas; os cartões A dois A declaram capacidades; a especificação precede o código; falhar fechado prefere bloquear a inventar; e a revisão humana fica nos pontos irreversíveis."
+      ]
+    },
+    {
+      "id": "S19", "kicker": "PONTE PARA A ESCOLA", "layout": "quote",
+      "titulo": "Se a máquina entrega sem prova, quem avalia é você",
+      "funcao": "Ligar a disciplina de engenharia à leitura crítica na educação básica.",
+      "dados": {"citacao": "A mesma disciplina que impede um sistema de inventar um resultado ajuda o estudante a não aceitar uma resposta bonita como conhecimento.", "rodape": "Da engenharia de evidência à formação de leitores críticos de IA"},
+      "narracao": [
+        "E o que isso tem a ver com a escola? Se a máquina entrega uma resposta sem prova, quem avalia é o professor.",
+        "A mesma disciplina que impede um sistema de inventar resultado ajuda o estudante a não aceitar uma resposta bonita como conhecimento."
+      ]
+    },
+    {
+      "id": "S20", "kicker": "PROFESSOR PESQUISADOR", "layout": "flow",
+      "titulo": "Investigar a própria prática, com método",
+      "funcao": "Traduzir o ciclo do Core em um ciclo de pesquisa docente.",
+      "dados": {"etapas": [
+        {"titulo": "Pergunta", "texto": "Sobre a sua aula, não sobre a moda"},
+        {"titulo": "Critérios", "texto": "O que contaria como evidência?"},
+        {"titulo": "Dados", "texto": "Coletar, não presumir"},
+        {"titulo": "Método", "texto": "Registrar o que foi feito"},
+        {"titulo": "Replicação", "texto": "Deixar outra pessoa refazer"},
+        {"titulo": "Devolutiva", "texto": "Voltar à turma com o achado"}
+      ], "colunas": 3, "rodape": "Freire (1996): ensinar exige pesquisa. O Core oferece o encanamento; a pergunta e a decisão são do professor."},
+      "narracao": [
+        "Freire escreveu que não existe docência sem discência, e que ensinar exige pesquisa. Ser professor pesquisador é investigar a própria prática.",
+        "Na prática: formular uma pergunta sobre a sua aula, declarar o que contaria como evidência, coletar dados, registrar o método e deixar que outra pessoa refaça.",
+        "O Core oferece o encanamento; a pergunta e a decisão são do professor."
+      ]
+    },
+    {
+      "id": "S21", "kicker": "PROFESSOR MEDIADOR", "layout": "cards",
+      "titulo": "Ensinar o estudante a ler a IA",
+      "funcao": "Descrever a mediação com base curricular e no marco da UNESCO.",
+      "dados": {"colunas": 4, "cartoes": [
+        {"n": "01", "titulo": "Pedir a fonte", "texto": "De onde saiu esta afirmação?"},
+        {"n": "02", "titulo": "Ver a lacuna", "texto": "O que a resposta não cobre?"},
+        {"n": "03", "titulo": "Medir a incerteza", "texto": "O intervalo cruza o zero?"},
+        {"n": "04", "titulo": "Contestar com evidência", "texto": "Refutar exige dados, não preferência"}
+      ], "nota": "BNCC: cultura digital e pensamento científico, crítico e criativo. UNESCO (2024): marco de competências docentes em IA — o professor guia o uso, não é substituído por ele."},
+      "narracao": [
+        "Ser mediador é ensinar o estudante a ler a IA: pedir a fonte, identificar a lacuna, medir a incerteza e contestar com evidência.",
+        "A B N C C já prevê cultura digital e pensamento científico, crítico e criativo. E o marco da UNESCO para competências docentes em IA, de dois mil e vinte e quatro, coloca o professor como guia desse uso, não como substituído por ele."
+      ]
+    },
+    {
+      "id": "S22", "kicker": "ATIVIDADE", "layout": "atividade",
+      "titulo": "Um projeto de turma que cabe numa aula",
+      "funcao": "Dar uma atividade replicável, com critérios de avaliação explícitos.",
+      "dados": {"etapas": ["Congele o texto com um hash", "Produza duas traduções independentes", "Meça em pelo menos três tokenizadores", "Escreva o relatório com as quatro ameaças à validade"], "rubrica": [
+        {"nome": "Reprodutibilidade", "pontos": 30},
+        {"nome": "Rigor estatístico", "pontos": 30},
+        {"nome": "Validade", "pontos": 20},
+        {"nome": "Comunicação", "pontos": 20}
+      ], "nota": "Adaptado do projeto final do curso Economia de caracteres e tokens."},
+      "narracao": [
+        "Uma atividade possível vem do curso de economia de tokens. Escolha um texto real, congele-o com um hash, produza duas traduções independentes e meça os tokens em pelo menos três tokenizadores.",
+        "Depois, escreva o relatório respondendo às quatro ameaças à validade. A rubrica vale cem pontos: trinta para reprodutibilidade, trinta para rigor estatístico, vinte para validade e vinte para comunicação."
+      ]
+    },
+    {
+      "id": "S23", "kicker": "CUSTO E EQUIDADE", "layout": "barras",
+      "titulo": "O português paga um pedágio de tokens",
+      "funcao": "Ligar a medição do curso a uma discussão de acesso e de prioridades de otimização.",
+      "dados": {"rotulo": "Custo do português em relação ao inglês, por tokenizador (curso, 03/12/2026)", "min": 15, "max": 29, "alavancas": ["Enxugar o catálogo fixo", "Carregar skills sob demanda", "Usar cache de prompt"], "nota": "Faixa medida no curso, não universal. Meça no seu próprio caso, com o tokenizador do seu modelo."},
+      "narracao": [
+        "O curso mediu que o português paga um pedágio de tokens em relação ao inglês, de quinze a vinte e nove por cento, dependendo do tokenizador.",
+        "Isso é também uma questão de acesso: quem usa a língua mais cara paga mais pelo mesmo conteúdo.",
+        "E as alavancas maiores costumam ser outras: enxugar o catálogo fixo, carregar skills sob demanda e usar cache. Meça no seu próprio caso."
+      ]
+    },
+    {
+      "id": "S24", "kicker": "O QUE NÃO FAZ", "layout": "cards",
+      "titulo": "O que o Core não faz pela escola",
+      "funcao": "Fechar as fronteiras éticas e institucionais.",
+      "dados": {"colunas": 4, "cartoes": [
+        {"n": "✕", "titulo": "Não substitui o professor", "texto": "Mediação continua humana"},
+        {"n": "✕", "titulo": "Não decide nota sozinho", "texto": "Avaliação é decisão docente"},
+        {"n": "✕", "titulo": "Não publica sem autorização", "texto": "Nada sobe sem revisão"},
+        {"n": "✕", "titulo": "Não prova aprendizagem", "texto": "Métrica técnica não é evidência pedagógica"}
+      ], "nota": "Com menores, consentimento, finalidade e proteção de dados são decisões institucionais e humanas, sob a LGPD."},
+      "narracao": [
+        "O Core não substitui o professor, não decide nota sozinho, não publica sem autorização e não prova aprendizagem.",
+        "Com menores, consentimento, finalidade e proteção de dados continuam sendo decisões institucionais e humanas, sob a L G P D."
+      ]
+    },
+    {
+      "id": "S25", "kicker": "SÍNTESE", "layout": "cards",
+      "titulo": "Três ideias para levar",
+      "funcao": "Repetir os três pontos do roadmap no encerramento.",
+      "dados": {"colunas": 3, "cartoes": [
+        {"n": "01", "titulo": "Evidência antes da narrativa", "texto": "Spec, teste e recibo com hash"},
+        {"n": "02", "titulo": "Falhar fechado", "texto": "Bloquear sem prova, com o humano no circuito"},
+        {"n": "03", "titulo": "Professor pesquisador e mediador", "texto": "Pergunta, método e leitura crítica da IA"}
+      ]},
+      "narracao": [
+        "Três ideias para levar. Primeira: evidência antes da narrativa. Segunda: falhar fechado, com o humano no circuito. Terceira: o professor como pesquisador da própria prática e mediador entre o estudante e a IA.",
+        "O Core é um instrumento dessa disciplina, não um atalho para pular o pensamento."
+      ]
+    },
+    {
+      "id": "S26", "kicker": "COMO COMEÇAR", "layout": "terminal",
+      "titulo": "Comece sem rede, medindo antes de decidir",
+      "funcao": "Dar os primeiros passos concretos e seguros.",
+      "dados": {"comandos": [
+        "git clone https://github.com/MarceloClaro/opencode-ecosystem-core",
+        ".venv/bin/python -m marceloclaro.cli doctor",
+        ".venv/bin/python -m marceloclaro.scientific_lab research project --theme \"...\" --dry-run"
+      ], "nota": "Depois, estude o curso Economia de caracteres e tokens e refaça a medição com o seu próprio texto."},
+      "narracao": [
+        "Para começar, clone o repositório, rode o diagnóstico e planeje uma pesquisa sem rede, em modo de simulação.",
+        "Depois, estude o curso de economia de tokens e refaça a medição com o seu próprio texto."
+      ]
+    },
+    {
+      "id": "S27", "kicker": "REFERÊNCIAS", "layout": "referencias",
+      "titulo": "Fontes para conferir",
+      "funcao": "Permitir a verificação independente das afirmações.",
+      "dados": {"grupos": [
+        {"titulo": "Projeto e base", "itens": [
+          "OpenCode Ecosystem Core (MIT): github.com/MarceloClaro/opencode-ecosystem-core",
+          "Curso Economia de caracteres e tokens (2026): github.com/MarceloClaro/economia-de-tokens-curso"
+        ]},
+        {"titulo": "Arquitetura e agentes", "itens": [
+          "NII, H. P. Blackboard systems. AI Magazine 7(2), 1986. DOI 10.1609/aimag.v7i2.537",
+          "VASWANI, A. et al. Attention is all you need (2017). arXiv 1706.03762",
+          "WEINBERGER, K. et al. Feature hashing (2009). arXiv 0902.2206",
+          "SHINN, N. et al. Reflexion (2023). arXiv 2303.11366"
+        ]},
+        {"titulo": "Tokens, educação e método", "itens": [
+          "AHIA, O. et al. Do all languages cost the same? (EMNLP 2023). DOI 10.18653/v1/2023.emnlp-main.614",
+          "PETROV, A. et al. Tokenizers e injustiça entre línguas (NeurIPS 2023). arXiv 2305.15425",
+          "FREIRE, P. Pedagogia da Autonomia (1996)",
+          "BNCC e UNESCO, AI competency framework for teachers (2024)"
+        ]}
+      ]},
+      "narracao": [
+        "As referências estão na tela, com D O I ou endereço. Pause para conferir.",
+        "Este vídeo tem narração sintética e foi gerado por código; a revisão humana do autor é condição para publicação."
+      ]
+    },
+    {
+      "id": "S28", "kicker": "ENCERRAMENTO", "layout": "hook",
+      "titulo": "Meça, declare o método e deixe que outra pessoa refaça",
+      "funcao": "Encerrar repetindo a pergunta e a conduta.",
+      "dados": {"pergunta": "Evidência antes da narrativa.", "itens": ["OpenCode Ecosystem Core", "Marcelo Claro Laranjeira", "Narração sintética · revisão humana pendente"]},
+      "narracao": [
+        "Obrigado por assistir. Meça, declare o método e deixe que outra pessoa refaça."
+      ]
+    }
+  ]
+}

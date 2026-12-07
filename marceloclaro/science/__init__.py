@@ -1,12 +1,14 @@
 """Núcleo científico opcional do Core.
 
-A versão 0.1.0 oferece validação de engenharia local. Não é uma afirmação de
-maturidade científica, validação observacional ou prontidão para produção.
+A versão 0.2.0 adiciona validação offline contra referências independentes.
+O piso estático continua engineering_alpha; `assess` recomputa a evidência e
+pode atingir engineering_beta. Nenhum nível declara certificação emitida pelo
+Core, validação científica externa ou prontidão para produção.
 """
 
 from types import MappingProxyType
 
-FRAMEWORK_VERSION = "0.1.0"
+FRAMEWORK_VERSION = "0.2.0"
 MATURITY = MappingProxyType({
     "level": "engineering_alpha",
     "production_ready": False,

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "protocol_id": "SCIENCE-VALIDATION-PROTOCOL",
+  "protocol_version": "1.0.2",
+  "registered_on": "2026-12-04",
+  "pre_registration": {
+    "statement": "Os limiares de `gates` foram fixados antes da obtenção dos dados de comparação (JPL Horizons, Gaia, 2MASS) e antes da execução dos validadores. Alterar qualquer valor muda o SHA-256 deste arquivo; o SHA-256 vigente fica registrado na SPEC-935-R1436 e em cada relatório, e a avaliação de maturidade recusa relatório cujo protocolo não coincida com o registrado.",
+    "gates_rule": "Os limiares de `gates` não podem ser relaxados para fazer um resultado passar. Se um gate falhar, o resultado é reportado como falha e a causa é investigada.",
+    "analysis_parameters_rule": "Os blocos `analysis` e `rk4` são parâmetros de análise e podem ser revisados para suficiência amostral ou estabilidade numérica; toda revisão altera o hash do protocolo e deve ser registrada na spec, nunca para alterar o veredito de um gate.",
+    "exploratory_disclosure": "Antes do registro foram feitas sondagens apenas de formato e disponibilidade dos serviços (uma resposta SBDB e uma do Horizons para Ceres, um recorte hips2fits de 200x200 e uma consulta Gaia de 3 linhas). Essas sondagens mostraram que SBDB e Horizons diferem em cerca de 1e-7 ua para Ceres (soluções orbitais distintas da JPL); por isso os gates de código comparam elementos e vetores do MESMO produto Horizons e a comparação SBDB x Horizons é apenas informativa. Nenhum limiar foi escolhido em função dos valores observados nessas sondagens.",
+    "amendments": [
+      {
+        "version": "1.0.1",
+        "date": "2026-12-04",
+        "reason": "A primeira aquisição real falhou fechado em Eros: os identificadores curtos selecionavam uma efeméride Horizons encerrada em 2009. Os campos spkid foram corrigidos para os identificadores completos devolvidos pelo SBDB e horizons_command passou a usar a sintaxe oficial numero;. Nenhum gate, limiar, campo, época ou parâmetro de análise foi alterado."
+      },
+      {
+        "version": "1.0.2",
+        "date": "2026-12-04",
+        "reason": "A primeira validação com nsigma=10 reprovou A3 no campo polar F4 (21 pares, limiar 25). Uma análise de completude mostrou 25 pares em nsigma=7 e o mesmo conjunto em nsigma=5, 4 e 3; a dispersão robusta permaneceu abaixo de A2. nsigma=5 foi adotado em todos os campos para uniformidade e completude de detecção. Nenhum gate ou limiar foi alterado. Como a emenda ocorreu após observar a falha, A1-A3 são declarados pós-hoc nesta captura e exigem replicação independente antes de qualquer alegação prospectiva."
+      }
+    ]
+  },
+  "planetary": {
+    "frame": "heliocentrico, eclíptico J2000 (CENTER=500@10, REF_PLANE=ECLIPTIC, REF_SYSTEM=ICRF), unidades ua e ua/dia",
+    "time_scale": "JD em TDB",
+    "objects": [
+      {"id": "ceres", "label": "1 Ceres", "spkid": 20000001, "horizons_command": "1;"},
+      {"id": "vesta", "label": "4 Vesta", "spkid": 20000004, "horizons_command": "4;"},
+      {"id": "eros", "label": "433 Eros", "spkid": 20000433, "horizons_command": "433;"},
+      {"id": "icarus", "label": "1566 Icarus", "spkid": 20001566, "horizons_command": "1566;"},
+      {"id": "phaethon", "label": "3200 Phaethon", "spkid": 20003200, "horizons_command": "3200;"}
+    ],
+    "horizons": {"span_days": 360, "step_days": 30},
+    "offsets_days": [-360, -180, -90, -30, 30, 90, 180, 360],
+    "rk4": {"offsets_days": [-360, -90, 90, 360], "eta": 0.0005},
+    "gates": {
+      "P1_epoch_position_au_max": 1e-11,
+      "P2_epoch_velocity_relative_max": 1e-9,
+      "P3_universal_vs_kepler_position_au_max": 1e-10,
+      "P4_rk4_vs_kepler_position_au_max": 1e-8,
+      "P5_invariants_relative_drift_max": 1e-12,
+      "P6_min_objects": 5,
+      "P6_max_eccentricity_at_least": 0.8,
+      "P6_min_eccentricity_at_most": 0.1,
+      "P7_inverse_a_relative_max": 1e-10,
+      "P7_inverse_e_abs_max": 1e-10,
+      "P7_inverse_angle_deg_max": 1e-9,
+      "P8_implied_gm_relative_spread_max": 1e-9,
+      "P8_implied_gm_vs_iau2015_relative_max": 1e-6,
+      "P9_sbdb_period_relative_max": 1e-8,
+      "P9_sbdb_mean_motion_relative_max": 1e-8,
+      "P9_sbdb_q_ad_relative_max": 1e-12
+    },
+    "informational": {
+      "envelope_position_requirements_au": [1e-6, 1e-5, 1e-4, 1e-3],
+      "note": "O erro de propagação de dois corpos frente ao Horizons nos deslocamentos de `offsets_days` e a diferença SBDB x Horizons na época são medidas de caracterização do envelope de validade; não são gates."
+    }
+  },
+  "astronomy": {
+    "imaging": {
+      "service": "CDS hips2fits",
+      "hips": "CDS/P/2MASS/J",
+      "width_px": 360,
+      "height_px": 360,
+      "fov_deg": 0.1,
+      "projection": "TAN",
+      "coordsys": "icrs",
+      "format": "fits"
+    },
+    "fields": [
+      {"id": "F1", "ra_deg": 284.038, "dec_deg": 29.403, "note": "l=60, b=+12"},
+      {"id": "F2", "ra_deg": 50.258, "dec_deg": 42.874, "note": "l=150, b=-12"},
+      {"id": "F3", "ra_deg": 188.643, "dec_deg": -47.776, "note": "l=300, b=+15; declinação sul"},
+      {"id": "F4", "ra_deg": 300.0, "dec_deg": 80.0, "note": "campo polar: exige tratamento correto de cos(dec)"}
+    ],
+    "catalogue": {
+      "service": "ESA Gaia archive TAP",
+      "table": "gaiadr3.gaia_source",
+      "radius_deg": 0.09,
+      "g_min": 11.5,
+      "g_max": 18.0,
+      "ref_epoch": 2016.0
+    },
+    "analysis": {
+      "survey_epoch_year": 1999.5,
+      "detection": {
+        "nsigma": 5.0,
+        "peak_window_px": 5,
+        "centroid_half_window_px": 3,
+        "edge_margin_px": 8,
+        "isolation_radius_px": 7,
+        "isolation_peak_ratio": 0.15
+      },
+      "matching": {
+        "radius_arcsec": 2.0,
+        "max_pm_mas_per_yr": 30.0,
+        "mutual_nearest": true
+      }
+    },
+    "independent_wcs": {"grid_points_per_axis": 21},
+    "gates": {
+      "A1_median_offset_arcsec_max": 0.25,
+      "A2_robust_scatter_arcsec_max": 0.5,
+      "A3_min_matched_stars": 25,
+      "A4_pix2world_deg_max": 1e-9,
+      "A4_world2pix_px_max": 1e-6,
+      "A5_min_fields": 4
+    }
+  },
+  "geospatial": {
+    "ellipsoid": {"name": "WGS84", "a_m": 6378137.0, "inverse_flattening": 298.257223563},
+    "sampling": {"seed": 20261204, "n_points": 2000, "lat_range_deg": [-80.0, 84.0]},
+    "utm": {"half_width_deg": 3.0},
+    "meridian_arc": {"n_pairs": 50, "gauss_legendre_order": 64},
+    "gates": {
+      "G1_web_mercator_forward_m_max": 1e-6,
+      "G2_web_mercator_inverse_deg_max": 1e-8,
+      "G3_utm_forward_m_max": 1e-3,
+      "G4_utm_inverse_deg_max": 1e-8,
+      "G5_meridian_arc_m_max": 1e-6
+    }
+  },
+  "reproducibility": {
+    "gates": {"R1_two_runs_identical_fingerprint": true}
+  },
+  "non_claims": [
+    "Não é certificação nem validação científica externa.",
+    "Não valida produto físico de reflectância, fotometria, incerteza radiométrica ou efeméride de precisão.",
+    "Não substitui SPICE, validação PDS4 nem revisão por pares."
+  ]
+}

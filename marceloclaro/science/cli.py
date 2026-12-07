@@ -24,6 +24,7 @@ def _status() -> dict[str, Any]:
         "external_validation": False,
         "scientific_validation": False,
         "network_access": "not_used",
+        "assessment_hint": "Use 'assess' para recomputar a validação e obter o nível sustentado pela evidência; 'status' é apenas o piso estático.",
     }
 
 
@@ -37,6 +38,15 @@ def main(argv: list[str] | None = None) -> int:
     verify = sub.add_parser("verify")
     verify.add_argument("--output")
     verify.add_argument("--root", help="Raiz alternativa do manifesto e dos dados locais")
+    validate = sub.add_parser("validate", help="Validação offline contra referências independentes")
+    validate.add_argument("--root", help="Raiz de protocolo, manifesto e referências de validação")
+    validate.add_argument("--output")
+    assess_parser = sub.add_parser("assess", help="Recomputa evidência e avalia a escada de maturidade")
+    assess_parser.add_argument("--root")
+    assess_parser.add_argument("--output")
+    acquire = sub.add_parser("acquire", help="Aquisição pública explícita; nunca usada pelos testes")
+    acquire.add_argument("--root")
+    acquire.add_argument("--execute", action="store_true", help="Consentimento obrigatório para abrir rede")
     geotiff = sub.add_parser("geotiff")
     geotiff.add_argument("path")
     fits = sub.add_parser("fits")
@@ -60,6 +70,42 @@ def main(argv: list[str] | None = None) -> int:
                 )
             _print(result)
             return 0 if result["status"] == "local_engineering_validated" else 1
+        if args.operation in {"validate", "assess"}:
+            from .validation import VALIDATION_ROOT
+            root = args.root or VALIDATION_ROOT
+            if args.operation == "validate":
+                from .validation import run_validation
+                result = run_validation(root=root)
+                success = result["all_gates_passed"] is True and result["protocol_registered"] is True
+            else:
+                from .maturity import assess
+                result = assess(root=root)
+                success = result["level"] != "engineering_alpha"
+            if args.output:
+                output = Path(args.output)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_text(
+                    json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                    encoding="utf-8",
+                )
+            _print(result)
+            return 0 if success else 1
+        if args.operation == "acquire":
+            from .acquire import run_acquisition
+            from .validation import VALIDATION_ROOT, load_protocol, protocol_sha256
+            if not args.execute:
+                raise PermissionError("Rede recusada: use --execute para autorizar a aquisição pública")
+            # O protocolo é sempre o pré-registrado; --root é o destino dos dados.
+            protocol = load_protocol(VALIDATION_ROOT)
+            result = run_acquisition(
+                root=args.root or VALIDATION_ROOT,
+                protocol=protocol,
+                execute=True,
+                protocol_sha256_value=protocol_sha256(VALIDATION_ROOT),
+                protocol_source=VALIDATION_ROOT / "protocol.json",
+            )
+            _print(result)
+            return 0
         if args.operation == "geotiff":
             from .geospatial import inspect_geotiff
             result = inspect_geotiff(args.path)
@@ -81,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.operation == "sbdb":
             return 0 if result.get("within_tolerance") is True else 1
         return 0
-    except (ValueError, OSError, ImportError, RuntimeError, TypeError, KeyError) as exc:
+    except (ValueError, OSError, ImportError, RuntimeError, TypeError, KeyError, ArithmeticError) as exc:
         payload = {
             "status": "error",
             "error": str(exc),

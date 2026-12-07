@@ -4,6 +4,32 @@ Todas as mudanças notáveis no **OpenCode Ecosystem Core** serão documentadas 
 
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/), e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Não lançado] - 2026-12-03
+
+### Adicionado
+- **Framework científico local (SPEC-935-R1430; ciclos R1434–R1435)**: pacote `marceloclaro.science` 0.1.0 (GeoTIFF, FITS/WCS, SBDB e corpo orbital), CLI `status|verify|geotiff|fits|sbdb` e três artefatos reais em `data/science_framework/` com manifesto, SHA-256, créditos e limites. Engenharia local: sem PDS4, SPICE, efeméride independente ou validação científica externa.
+- **Geoespaço (R1334–R1344)**: capacidade geoespacial persistente, mapa topográfico com DEM Terrarium e série/mapas NDVI de Crateús–CE.
+- **Voz e memória (R1371–R1429)**: ponte de voz WSL2, plugin Piper para o TUI V2, briefing/dossiê/modo aula, explicador local, memória declarativa do usuário (`UNVERIFIED`, R1424) e skill de artigo de alto impacto (R1425).
+- **Outras frentes**: dublagem PT-BR governada (R1370), REA (R1294, R1326 `rea-video`, R1426), túnel MCP (R1275), atenção multiagente (R1276) e câmeras MediaMTX (R1329–R1333).
+- **Guia `docs/CLAUDE_CODE_CLI_CORE.md`**: instalação, login, executor de leitura e limites do Claude Code CLI no Core.
+- **Vídeo de apresentação do Core (SPEC-935-R1437)**: piloto `pilots/r1437-core-apresentacao/` com roteiro de 28 cenas em PT-BR, ledger `claims.json`, narração sintética local (Piper), renderizador próprio em Pillow + FFmpeg, testes C1–C8 e manifesto com SHA-256. Não publicado; revisão humana pendente.
+
+### Corrigido
+- `.gitignore`: a exceção para `data/science_framework/` é ancorada em `/data/`; sem a âncora, `!data/` reabria todo diretório `data/` aninhado (por exemplo, `external/claude-bughunter-snapshot/cbh/data`).
+- `.gitattributes`: artefatos científicos com SHA-256 sem conversão de fim de linha; FITS e GeoTIFF como binários.
+- CLI de ciência: dependências importadas sob demanda; `status` roda no `.venv` mínimo, `verify` conclui com `failed` (saída 1) e as demais operações com `error` (saída 2).
+- Documentação de estado: R1275, R1276, R1327 e R1334 tinham sido descritas como não implementadas a partir do `status` do front-matter, e o piloto de três domínios como em aberto; os testes passam e os artefatos existem fora do Git (ver `docs/ESTADO_ATUAL_CORE_R1430.md`).
+
+### Documentado
+- `README.md`, `docs/README.md`, `ARCHITECTURE.md`, `MANUAL.md`, `CLAUDE.md`, `PROGRESS.md` e instaladores atualizados para o retrato de 03/12/2026 (**341 agentes, 27 MCPs, 40 comandos e 22 checks**); novo `docs/ESTADO_ATUAL_CORE_R1430.md` com evidência de testes e limites.
+- Notas sobre o empacotamento npm do Claude Code CLI em `installer/README.md` e `installer/ONECLICK.md`.
+
+### Verificação
+- Em checkout isolado (worktree descartável de `HEAD` e HOME descartável), 34 de 83 arquivos de teste das specs R1275–R1430 passam (213 testes); 16 dos que falharam passam fora dele (15 no ambiente real do Core e R1430 no ambiente científico) e 32 (cadeia RNA/TEA e artigo de Crateús) não foram reexecutados.
+- R1393: 3 de 5 testes comparam hashes e PID do instante da captura com o estado atual e falham.
+- Testes ligados aos documentos (64 arquivos): os 17 com falhas têm IDs idênticos em `HEAD` pristino e com as edições (0 regressões); as falhas restantes já existiam e não foram investigadas, exceto R448 (`100%` em atributos HTML do README) e R453 (7 arquivos com formatos de token, não verificados como credenciais).
+- Pendências conhecidas: o instalador verificado deixa o `claude` como *stub* na 2.1.336 (`--ignore-scripts --offline`); o caminho orquestrado do Claude não foi exercitado.
+
 ## [Não lançado] - 2026-11-12
 
 ### Adicionado

@@ -114,7 +114,7 @@ Esses números devem ser reavaliados no checkout instalado e não representam
 resultado de testes, cobertura ou validação externa.
 
 <!-- core-state:start -->
-**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
+**341 agentes** · **28 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](../opencode.json) e do [diagnóstico estrutural](../marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -162,6 +162,14 @@ não é uma prova de integridade transitiva. Se uma delas faltar, a instalação
 falha em vez de buscar bytes adicionais silenciosamente.
 `ECOSYSTEM_ARTIFACT_CACHE` não é um override suportado: os artefatos usam uma
 raiz privada fixa sob `HOME`, recusando links simbólicos e caminhos externos.
+
+**Claude Code CLI:** o pacote npm principal é um *wrapper*; o binário nativo
+(≈ 426 MB) vem de um pacote opcional por plataforma e é copiado pelo
+`postinstall`. Com `--ignore-scripts --offline`, a 2.1.336 resultou em um
+`claude` que falha com `claude native binary not installed` (observado em
+03/12/2026, npm 11.19.1, com essas mesmas opções; o instalador em si não foi
+reexecutado). Confira `claude --version` depois da instalação e veja
+[Claude Code CLI no Core](../docs/CLAUDE_CODE_CLI_CORE.md).
 
 O caminho principal foi escrito para distribuições Debian/Ubuntu. Os caminhos
 para outros gerenciadores de pacote devem ser tratados como tentativa local e

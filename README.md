@@ -12,7 +12,7 @@
 [![Tests](https://img.shields.io/badge/tests-local%20suite-3b82f6?style=for-the-badge&logo=pytest)](tests/)
 <!-- core-badges:start -->
 [![Checks](https://img.shields.io/badge/checks-22%20estruturais-64748b?style=for-the-badge)](marceloclaro/doctor.py)
-[![MCP](https://img.shields.io/badge/MCP-27%20servers-8b5cf6?style=for-the-badge)](opencode.json)
+[![MCP](https://img.shields.io/badge/MCP-28%20servers-8b5cf6?style=for-the-badge)](opencode.json)
 [![Agents](https://img.shields.io/badge/agents-341-7c3aed?style=for-the-badge)](agents/catalog)
 <!-- core-badges:end -->
 [![Evidence](https://img.shields.io/badge/evidence--first-f59e0b?style=for-the-badge)](reports/r1054/README.md)
@@ -33,7 +33,7 @@
 </div>
 
 <!-- core-state:start -->
-**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
+**341 agentes** · **28 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -172,6 +172,7 @@ registrada, não escondida. Evidência:
 |---|---|---|---|
 | Orquestração | ✅ implementado/testado | `MarceloClaroOrchestrator`, Blackboard, MetaBus, workflows DAG, cancelamento | CLI instalada não comprova autenticação ou execução |
 | Agentes | 🟡 perfis configurados (inventário acima) | catálogo, registro, especificação, trust e evolução | registro/atribuição ≠ inferência concluída |
+| Executores externos | 🟡 Claude, Codex, Antigravity | `HarnessRuntime` chama as CLIs em modo somente leitura, sob o gate SDD; [guia do Claude Code CLI](docs/CLAUDE_CODE_CLI_CORE.md) | login, cota e custo são do operador; instalação não comprova o caminho orquestrado |
 | Pesquisa científica | ✅ R1051–R1054 | busca, texto integral, triagem humana, integridade, meta-análise, manuscrito, submissão | extração/RoB/GRADE assistivos; revisão humana obrigatória |
 | SDD/TDD | ✅ | SpecRegistry, SpecVerifier, TDDRunner, RED/GREEN | critério textual ≠ verdade científica |
 | REA | 🟡 com limites | inspeção local, camadas de provedores, recibos | formato, engine, licença e isolamento precisam ser conferidos |
@@ -187,22 +188,28 @@ registrada, não escondida. Evidência:
 
 ## Estado atual R1275–R1430
 
-Retrato documental do checkout de **03/12/2026** (base `16a046ca`): **341
+Retrato documental do checkout de **03/12/2026** (base `f1d4f216`): **341
 agentes**, **27 MCPs**, **40 comandos** e **22 checks**; `doctor` com 17 pass,
 5 warn e 0 fail. Contagens e checks são inventário de configuração, não
-disponibilidade. O detalhamento com status por spec e limites está em
-[docs/ESTADO_ATUAL_CORE_R1430.md](docs/ESTADO_ATUAL_CORE_R1430.md).
+disponibilidade. O detalhamento por frente, a evidência de testes e os limites
+estão em [docs/ESTADO_ATUAL_CORE_R1430.md](docs/ESTADO_ATUAL_CORE_R1430.md).
 
 | Frente | Entregas observáveis | Limite |
 |---|---|---|
-| Ciência local e geoespacial | `marceloclaro.science` (GeoTIFF/FITS/SBDB), mapa topográfico R1336, série NDVI e mapas de Crateús R1342/R1344 | engenharia local; sem PDS4, efeméride, validação científica externa ou revisão por pares |
-| Voz, dublagem e memória | ponte de voz WSL2 R1371/R1374, TUI Piper R1379, briefing/dossiê e modo aula R1410–R1429, memória declarativa R1424 | áudio não é aprovação; memória é `UNVERIFIED`; TUI R1377 em progresso |
-| REA, vídeo e câmeras | REA endurecido R1426, contrato do `rea-video` R1326, MediaMTX/convite/kit R1329–R1333 | instalação externa e rede dependem do operador; R1275 (túnel) segue proposto |
+| Ciência local e geoespacial | `marceloclaro.science` (GeoTIFF/FITS/SBDB, manifesto fail-closed, artefatos reais em `data/science_framework/`), mapa topográfico R1336, série NDVI e mapas de Crateús R1342/R1344 | engenharia local; WCS só por ida e volta; sem PDS4, efeméride, validação científica externa ou revisão por pares |
+| Voz, dublagem e memória | ponte de voz WSL2 R1371/R1374, TUI Piper R1379, briefing/dossiê e modo aula R1410–R1429, memória declarativa R1424 | áudio não é aprovação; memória é `UNVERIFIED` |
+| REA, vídeo e câmeras | REA endurecido R1426, contrato do `rea-video` R1326, túnel MCP R1275, MediaMTX/convite/kit R1329–R1333 | instalação externa e rede dependem do operador |
+| Executores externos | Claude Code CLI 2.1.336 instalado e autenticado nesta máquina; executor de leitura do Core exercitado por uma chamada direta | login e cota são do operador; caminho orquestrado não exercitado ([guia](docs/CLAUDE_CODE_CLI_CORE.md)) |
 | Skills e agentes | skill de artigo de alto impacto R1425; agentes geospatial e artigo geográfico | skill é instrução; registro de agente não é execução |
 
-**Não confundir:** R1282–R1324 (workbooks RNA/TEA e artigo v16), R1345–R1364
-(artigo de Crateús) e R1404–R1417 (piloto de três domínios) contêm etapas
-`specified`/`draft`; elas não são apresentadas aqui como concluídas.
+**Status de front-matter ≠ evidência.** O campo `status` das specs não é
+atualizado de forma consistente: R1275 (`proposed`), R1276 (`specified`), R1327
+(`specified`) e R1334 (`red`) têm testes que passam hoje, e o piloto de três
+domínios R1404–R1417 (`draft`) tem PDF, figuras e manifesto de hashes fora do
+Git. A cadeia RNA/TEA e o artigo v16 (R1292–R1324) dependem de artefatos locais
+(`producao_cientifica/`, ignorado pelo Git) e só são verificáveis na máquina de
+origem. Veja a
+[evidência de testes](docs/ESTADO_ATUAL_CORE_R1430.md#verificação-de-testes-desta-revisão).
 
 <!-- pos-m1-r1445:start -->
 ## Evolução após a comparação com o M1 (R1439–R1443)
@@ -492,6 +499,7 @@ foi comparada por programa; a do BCG não é.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | arquitetura técnica e fluxos |
 | [docs/README.md](docs/README.md) | índice documental por trilha |
 | [Estado atual R1430](docs/ESTADO_ATUAL_CORE_R1430.md) | superfície, diagnóstico, status e limites do checkout atual |
+| [Claude Code CLI no Core](docs/CLAUDE_CODE_CLI_CORE.md) | instalação, login, executor em modo leitura e limites |
 | [Pipeline R1054](docs/SCIENTIFIC_RESEARCH_PIPELINE_R1054.md) | pesquisador científico ponta a ponta |
 | [Framework científico](docs/SCIENCE_FRAMEWORK.md) | GeoTIFF/FITS/SBDB, procedência e limites |
 | [Memória do usuário](docs/MEMORIA_USUARIO.md) | memória declarativa, importação e privacidade |
@@ -533,9 +541,9 @@ foi comparada por programa; a do BCG não é.
 | R1103–R1107 | 🧪 pesquisa e harness | dossiê IIT/autonomia, correções P0, tarefas reservadas e adaptadores; sem execução real de modelo |
 | R1108 | ✅ reconciliação | configuração, federação e skill Tiangong publicadas; documentação sincronizada |
 | R1109 | ✅ automação git | checkpoint, hook e timer; push real validado em 2026-11-12 |
-| R1275–R1333 | 🟡 | túnel MCP (R1275 ainda proposto), câmeras MediaMTX/convite/kit e contrato do `rea-video` |
-| R1334–R1364 | 🟡/📋 | geoespaço, DEM, NDVI e mapas; artigo de Crateús ainda especificado |
-| R1370–R1430 | ✅/🟡 | dublagem PT-BR, voz/TUI, memória, ciência local, skills e autostart; TUI R1377 em progresso |
+| R1275–R1333 | 🟡 | túnel MCP R1275 e atenção multiagente R1276 (testes passam; specs ainda `proposed`/`specified`), câmeras MediaMTX/convite/kit e contrato do `rea-video`; cadeia RNA/TEA R1282–R1324 só verificável na máquina de origem |
+| R1334–R1364 | 🟡 | geoespaço, DEM, NDVI e mapas (R1334/R1335 com testes passando); artigo de Crateús R1345–R1364 com specs `specified` e entregáveis locais não reverificados |
+| R1370–R1430 | ✅/🟡 | dublagem PT-BR, voz/TUI, memória, ciência local (endurecimento fail-closed nos ciclos R1434–R1435 do registro), skills e autostart; R1377 com spec `in_progress` e testes passando |
 | Próximos ciclos | 🧭 | backend real de submissão, perfis brasileiros, UI, tabelas e validação externa assistida |
 
 O roadmap é uma direção, não uma promessa de data. Cada ciclo só é marcado
@@ -1265,7 +1273,7 @@ flowchart TB
     Orq2 --> TDDRunner2[TDDRunner]
     Orq2 --> MetaBus2[MetaBus]
     Orq2 --> Blackboard2[Blackboard]
-    Orq2 --> MCP2[27 MCPs configurados]
+    Orq2 --> MCP2[28 MCPs configurados]
     Orq2 --> Agents2[341 agentes configurados]
     Orq2 --> Mira2[mira-presenter]
     Mira2 --> Deck2[MiraDeckPipeline]
@@ -1448,7 +1456,7 @@ Os fluxogramas abaixo são cópias integrais das mesmas fontes usadas no
 [mapa navegável](docs/architecture_map.html). A ordem, as descrições, as fontes
 e as limitações seguem o [catálogo de fluxos](docs/architecture/flows.json).
 A edição e a origem das fontes estão declaradas no catálogo e no inventário.
-Fontes rastreadas do checkout atual; base Git `16a046cae4c5e55448a3d5711a319af0a6708f13`. Hashes e linhas foram recalculados no R1057; a apresentação é SVG e a fonte Mermaid fica em auditoria.
+Fontes rastreadas do checkout atual; base Git `f1d4f216610a55f95231f559148759663d747bd2`. Hashes e linhas foram recalculados no R1057; a apresentação é SVG e a fonte Mermaid fica em auditoria.
 Estes desenhos não representam uma nova execução de todos os componentes.
 
 ### Legenda e critérios de leitura

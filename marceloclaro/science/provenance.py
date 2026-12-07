@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 from collections.abc import Mapping
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,15 @@ REQUIRED_ARTIFACT_FIELDS = {
 }
 ALLOWED_DOMAINS = {"geospatial", "astronomy", "planetary"}
 ALLOWED_ROLES = {"validation", "reference", "context"}
+VALIDATION_ARTIFACT_FIELDS = {
+    "id", "kind", "subject", "domain", "local_path", "source_url",
+    "retrieved_at", "sha256", "bytes", "role", "data_kind", "credit",
+    "terms_note", "license", "limitations",
+}
+VALIDATION_KINDS = {
+    "sbdb_fullprec", "horizons_vectors", "horizons_elements",
+    "hips2fits_fits", "gaia_csv",
+}
 MAX_ARTIFACT_BYTES = 64 * 1024 * 1024
 
 
@@ -175,4 +185,73 @@ def validate_manifest_document(manifest: Any) -> dict[str, Any]:
             "Manifesto deve conter domínios únicos e completos: "
             "geospatial, astronomy e planetary"
         )
+    return dict(manifest)
+
+
+def validate_validation_manifest_document(manifest: Any) -> dict[str, Any]:
+    """Contrato do manifesto de referências independentes (R1436).
+
+    Difere do manifesto R1430: há vários artefatos por domínio e nenhum deles é
+    usado como validação sintética. A licença NC do Gaia é obrigatória e sua
+    localização separada impede herdá-la silenciosamente sob a licença do Core.
+    """
+    if not isinstance(manifest, Mapping):
+        raise TypeError("Manifesto de validação deve ser um objeto")
+    if type(manifest.get("schema_version")) is not int or manifest.get("schema_version") != 1:
+        raise ValueError("schema_version do manifesto de validação deve ser 1")
+    if manifest.get("external_validation") is not False:
+        raise ValueError("Manifesto não pode alegar validação externa")
+    if manifest.get("scientific_validation") is not False:
+        raise ValueError("Manifesto não pode alegar validação científica")
+    if not SHA256_RE.fullmatch(str(manifest.get("protocol_sha256", ""))):
+        raise ValueError("Manifesto de validação sem SHA-256 do protocolo")
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, list) or not artifacts:
+        raise ValueError("Manifesto de validação precisa de artifacts não vazio")
+    identifiers: set[str] = set()
+    subjects: set[tuple[str, str]] = set()
+    for artifact in artifacts:
+        if not isinstance(artifact, Mapping):
+            raise TypeError("Cada artefato deve ser um objeto")
+        missing = VALIDATION_ARTIFACT_FIELDS - set(artifact)
+        if missing:
+            raise ValueError(f"Campos obrigatórios ausentes: {sorted(missing)}")
+        identifier = artifact["id"]
+        if not isinstance(identifier, str) or not identifier or identifier in identifiers:
+            raise ValueError("Identificador de artefato ausente ou duplicado")
+        identifiers.add(identifier)
+        kind, subject = artifact["kind"], artifact["subject"]
+        if kind not in VALIDATION_KINDS:
+            raise ValueError(f"Tipo de referência não autorizado: {kind}")
+        if not isinstance(subject, str) or not subject.strip():
+            raise ValueError("Sujeito do artefato ausente")
+        if (kind, subject) in subjects:
+            raise ValueError(f"Referência duplicada: {(kind, subject)}")
+        subjects.add((kind, subject))
+        if artifact["domain"] not in ALLOWED_DOMAINS:
+            raise ValueError(f"Domínio não autorizado: {artifact['domain']}")
+        if artifact["role"] != "validation_reference":
+            raise ValueError("Artefato de validação deve ter role=validation_reference")
+        if not SHA256_RE.fullmatch(str(artifact["sha256"])):
+            raise ValueError(f"SHA-256 inválido no manifesto: {identifier}")
+        if type(artifact["bytes"]) is not int or artifact["bytes"] < 0:
+            raise ValueError(f"Tamanho inválido no manifesto: {identifier}")
+        for field in ("source_url", "retrieved_at", "data_kind", "credit", "terms_note", "license"):
+            if not isinstance(artifact[field], str) or not artifact[field].strip():
+                raise ValueError(f"Campo textual vazio: {field}")
+        if not str(artifact["source_url"]).startswith("https://"):
+            raise ValueError("Fonte deve usar HTTPS")
+        try:
+            date.fromisoformat(artifact["retrieved_at"])
+        except ValueError as exc:
+            raise ValueError("retrieved_at deve ser uma data ISO válida") from exc
+        if not isinstance(artifact["limitations"], list) or not artifact["limitations"]:
+            raise ValueError("Limitações obrigatórias")
+        if not isinstance(artifact["local_path"], str):
+            raise TypeError("local_path deve ser textual")
+        if kind == "gaia_csv":
+            if "CC BY-NC 3.0 IGO" not in artifact["license"]:
+                raise ValueError("CSV Gaia exige declaração CC BY-NC 3.0 IGO")
+            if "third_party_nc" not in Path(artifact["local_path"]).parts:
+                raise ValueError("CSV Gaia CC BY-NC deve ficar em third_party_nc")
     return dict(manifest)

@@ -9,9 +9,14 @@
 # manter bytes idênticos em qualquer checkout (sem conversão de fim de linha, p.ex.
 # core.autocrlf=true no Windows). FITS e GeoTIFF são binários: não passam por diff
 # textual nem pela checagem de whitespace.
-data/science_framework/* -text
-data/science_framework/*.fits binary
-data/science_framework/*.tif binary
+data/science_framework/** -text
+data/science_framework/**/*.fits binary
+data/science_framework/**/*.tif binary
+
+# R1438: a cópia verbatim da ffmpeg-skill é conferida por SHA-256 e SHA-1 de blob
+# contra o commit upstream fixado em origin.json; manter bytes idênticos em
+# qualquer checkout (sem conversão de fim de linha).
+.opencode/skills/ffmpeg-skill/** -text
 
 # R1439: exclui do `git archive` (export-ignore). Não remove do repositório nem do
 # histórico; arquivos gerados pelo GitHub e pelo Zenodo podem ignorar esta regra.

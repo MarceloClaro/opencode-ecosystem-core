@@ -60,3 +60,51 @@ licença genérica ou validação por NASA/JPL/MAST.
 3. O resultado é `local_engineering_validated`, com `external_validation=false`
    e `scientific_validation=false`.
 4. Nenhum clone SBN, dump de survey ou produto PDS real é executado.
+
+## Validação independente R1436 — protocolo 1.0.2
+
+A pasta `validation/` contém o protocolo, o manifesto e uma captura de 23
+referências obtidas em 4 dez. 2026. Cada entrada do manifesto guarda a URL
+completa, data, bytes e SHA-256. A validação usa somente os arquivos locais;
+somente `acquire --execute` abre rede.
+
+### NASA/JPL Horizons e SBDB
+
+- `planetary/sbdb_fullprec_*.json`: SBDB API 1.3 com `full-prec=true` para Ceres,
+  Vesta, Eros, Icarus e Phaethon.
+- `planetary/horizons_vectors_*.txt` e `horizons_elements_*.txt`: mesmo produto
+  Horizons, centro `500@10`, eclíptica J2000/ICRF, JD TDB e unidades au/dia.
+- Crédito: NASA/JPL Solar System Dynamics. Documentação oficial:
+  <https://ssd-api.jpl.nasa.gov/doc/sbdb.html> e
+  <https://ssd-api.jpl.nasa.gov/doc/horizons.html>. Não se reivindica licença
+  geral, endosso ou autenticidade além da resposta HTTPS capturada.
+
+### 2MASS, HiPS e CDS
+
+- `astronomy/hips2fits_2massj_F*.fits`: quatro recortes 360×360 de
+  `CDS/P/2MASS/J`, projeção TAN, obtidos pelo serviço hips2fits do CDS.
+- Reconhecimento: o Two Micron All Sky Survey é uma parceria da University of
+  Massachusetts e do Infrared Processing and Analysis Center/California
+  Institute of Technology, financiada pela National Aeronautics and Space
+  Administration e pela National Science Foundation.
+- Crédito adicional: CDS, CNRS/Unistra, HiPS e hips2fits. Referências:
+  Skrutskie et al. (2006), DOI 10.1086/498708; Fernique et al. (2015), DOI
+  10.1051/0004-6361/201526075. Os dados não são relicenciados pelo Core.
+
+### ESA/Gaia/DPAC — licença não comercial
+
+- `third_party_nc/gaia_dr3_F*.csv`: colunas astrométricas e fotométricas de
+  `gaiadr3.gaia_source`, obtidas pelo TAP síncrono do arquivo ESA Gaia.
+- Licença verificada na página oficial ESA: **Creative Commons
+  Attribution-NonCommercial 3.0 IGO (CC BY-NC 3.0 IGO)**. Exige atribuição e
+  restringe uso comercial; consulte
+  <https://www.cosmos.esa.int/web/gaia-users/license> e o texto da licença.
+- A separação em `third_party_nc/` impede apresentar esses CSVs como se
+  estivessem sob a licença permissiva do Core. Qualquer redistribuição ou uso
+  comercial exige revisão humana dos termos.
+- Referência: Gaia Collaboration (2023), Gaia Data Release 3, DOI
+  10.1051/0004-6361/202243940; missão Gaia, DOI 10.1051/0004-6361/201629272.
+
+Hashes confirmam somente os bytes capturados. O protocolo e suas emendas,
+inclusive a mudança pós-hoc de S/N, estão descritos em
+`docs/SCIENCE_VALIDATION.md`; nenhuma certificação externa está registrada.

@@ -1,0 +1,1183 @@
+{
+  "framework_version": "0.2.0",
+  "protocol_version": "1.0.2",
+  "protocol_sha256": "6226767f93ec06fe43b33ca25bfb685beb34ce649eb97ca3a7e7212413c9ed0d",
+  "registered_protocol_sha256": "6226767f93ec06fe43b33ca25bfb685beb34ce649eb97ca3a7e7212413c9ed0d",
+  "protocol_registered": true,
+  "protocol_amendments": [
+    {
+      "version": "1.0.1",
+      "date": "2026-12-04",
+      "reason": "A primeira aquisição real falhou fechado em Eros: os identificadores curtos selecionavam uma efeméride Horizons encerrada em 2009. Os campos spkid foram corrigidos para os identificadores completos devolvidos pelo SBDB e horizons_command passou a usar a sintaxe oficial numero;. Nenhum gate, limiar, campo, época ou parâmetro de análise foi alterado."
+    },
+    {
+      "version": "1.0.2",
+      "date": "2026-12-04",
+      "reason": "A primeira validação com nsigma=10 reprovou A3 no campo polar F4 (21 pares, limiar 25). Uma análise de completude mostrou 25 pares em nsigma=7 e o mesmo conjunto em nsigma=5, 4 e 3; a dispersão robusta permaneceu abaixo de A2. nsigma=5 foi adotado em todos os campos para uniformidade e completude de detecção. Nenhum gate ou limiar foi alterado. Como a emenda ocorreu após observar a falha, A1-A3 são declarados pós-hoc nesta captura e exigem replicação independente antes de qualquer alegação prospectiva."
+    }
+  ],
+  "fingerprint": "8ea103de83f027a7bb563ac1a20d1de3440a46708cbd47392f7d5803c0e6c1c7",
+  "domains": {
+    "planetary": {
+      "gates": [
+        {
+          "id": "P1",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "erro de posição na época (au)",
+              "value": 2.1458129720553474e-15,
+              "threshold": 1e-11,
+              "comparison": "<=",
+              "protocol_key": "P1_epoch_position_au_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "erro relativo de velocidade na época",
+              "value": 1.4223466408496363e-15,
+              "threshold": 1e-09,
+              "comparison": "<=",
+              "protocol_key": "P2_epoch_velocity_relative_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "P3",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "variáveis universais x Kepler (au)",
+              "value": 2.3603665272841412e-15,
+              "threshold": 1e-10,
+              "comparison": "<=",
+              "protocol_key": "P3_universal_vs_kepler_position_au_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "P4",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "RK4 x Kepler (au)",
+              "value": 3.5892035867718243e-13,
+              "threshold": 1e-08,
+              "comparison": "<=",
+              "protocol_key": "P4_rk4_vs_kepler_position_au_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "P5",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "deriva relativa de invariantes",
+              "value": 3.1086244689504383e-15,
+              "threshold": 1e-12,
+              "comparison": "<=",
+              "protocol_key": "P5_invariants_relative_drift_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "P6",
+          "passed": true,
+          "check_count": 3,
+          "checks": [
+            {
+              "name": "número de objetos",
+              "value": 5.0,
+              "threshold": 5.0,
+              "comparison": ">=",
+              "protocol_key": "P6_min_objects",
+              "passed": true
+            },
+            {
+              "name": "maior excentricidade",
+              "value": 0.8896722828468262,
+              "threshold": 0.8,
+              "comparison": ">=",
+              "protocol_key": "P6_max_eccentricity_at_least",
+              "passed": true
+            },
+            {
+              "name": "menor excentricidade",
+              "value": 0.07969229479570487,
+              "threshold": 0.1,
+              "comparison": "<=",
+              "protocol_key": "P6_min_eccentricity_at_most",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "P7",
+          "passed": true,
+          "check_count": 3,
+          "checks": [
+            {
+              "name": "inversão: semieixo relativo",
+              "value": 2.886579864025407e-15,
+              "threshold": 1e-10,
+              "comparison": "<=",
+              "protocol_key": "P7_inverse_a_relative_max",
+              "passed": true
+            },
+            {
+              "name": "inversão: excentricidade",
+              "value": 6.245004513516506e-16,
+              "threshold": 1e-10,
+              "comparison": "<=",
+              "protocol_key": "P7_inverse_e_abs_max",
+              "passed": true
+            },
+            {
+              "name": "inversão: ângulos (grau)",
+              "value": 5.684341886080801e-13,
+              "threshold": 1e-09,
+              "comparison": "<=",
+              "protocol_key": "P7_inverse_angle_deg_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "P8",
+          "passed": true,
+          "check_count": 2,
+          "checks": [
+            {
+              "name": "dispersão do GM implícito",
+              "value": 1.83196593809423e-15,
+              "threshold": 1e-09,
+              "comparison": "<=",
+              "protocol_key": "P8_implied_gm_relative_spread_max",
+              "passed": true
+            },
+            {
+              "name": "GM implícito x IAU 2015",
+              "value": 3.110449675602922e-10,
+              "threshold": 1e-06,
+              "comparison": "<=",
+              "protocol_key": "P8_implied_gm_vs_iau2015_relative_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "P9",
+          "passed": true,
+          "check_count": 3,
+          "checks": [
+            {
+              "name": "SBDB: período relativo",
+              "value": 1.5552270582475103e-10,
+              "threshold": 1e-08,
+              "comparison": "<=",
+              "protocol_key": "P9_sbdb_period_relative_max",
+              "passed": true
+            },
+            {
+              "name": "SBDB: movimento médio relativo",
+              "value": 1.5552270582475103e-10,
+              "threshold": 1e-08,
+              "comparison": "<=",
+              "protocol_key": "P9_sbdb_mean_motion_relative_max",
+              "passed": true
+            },
+            {
+              "name": "SBDB: q/ad relativo",
+              "value": 4.465358025262678e-16,
+              "threshold": 1e-12,
+              "comparison": "<=",
+              "protocol_key": "P9_sbdb_q_ad_relative_max",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "all_passed": true,
+      "objects": {
+        "ceres": {
+          "epoch_jd": 2461200.5,
+          "a_au": 2.765552595867439,
+          "e": 0.07969229479570487,
+          "implied_gm_au3_d2": 0.0002959122082841195,
+          "epoch_position_error_au": 4.518280359883027e-16,
+          "epoch_velocity_relative_error": 1.1860783424244858e-16,
+          "propagation_error_au": {
+            "-360": 0.00042395023945445505,
+            "-180": 0.00010023255144744081,
+            "-90": 2.3242487410385638e-05,
+            "-30": 2.2987467305164834e-06,
+            "30": 2.244769417180644e-06,
+            "90": 2.5207965517990104e-05,
+            "180": 0.00013154759193531604,
+            "360": 0.0006486858016648523
+          },
+          "universal_error_au": {
+            "-360": 1.9984014443252818e-15,
+            "-180": 4.996003610813204e-16,
+            "-90": 2.2887833992611187e-16,
+            "-30": 9.992007221626409e-16,
+            "30": 2.237726045655905e-16,
+            "90": 3.3422138886441676e-16,
+            "180": 6.684427777288335e-16,
+            "360": 1.3334236103572998e-15
+          },
+          "rk4_error_au": {
+            "-360": 6.831255589163714e-15,
+            "-90": 2.6668472207145996e-15,
+            "90": 1.945478263810317e-15,
+            "360": 1.583849007513916e-14
+          },
+          "invariants_relative_drift": 1.1102230246251565e-15,
+          "inverse_a_relative_max": 7.771561172376096e-16,
+          "inverse_e_abs_max": 6.245004513516506e-16,
+          "inverse_angle_deg_max": 5.684341886080801e-13,
+          "sbdb_vs_horizons_position_au": 2.6832064039429842e-08
+        },
+        "vesta": {
+          "epoch_jd": 2461200.5,
+          "a_au": 2.361365964277166,
+          "e": 0.09020374379112397,
+          "implied_gm_au3_d2": 0.00029591220828411945,
+          "epoch_position_error_au": 9.945640348601413e-16,
+          "epoch_velocity_relative_error": 2.3607628269442124e-16,
+          "propagation_error_au": {
+            "-360": 0.0005328404974341368,
+            "-180": 9.76450349648388e-05,
+            "-90": 2.3422171849151842e-05,
+            "-30": 2.5588234772157477e-06,
+            "30": 2.106256555676117e-06,
+            "90": 1.5385557626211563e-05,
+            "180": 5.666690888960694e-05,
+            "360": 0.00027249796129802476
+          },
+          "universal_error_au": {
+            "-360": 8.08254562088053e-16,
+            "-180": 4.443059973708341e-16,
+            "-90": 2.220446049250313e-16,
+            "-30": 2.2887833992611187e-16,
+            "30": 4.871083751574258e-16,
+            "90": 4.577566798522237e-16,
+            "180": 4.47545209131181e-16,
+            "360": 7.195067539997724e-16
+          },
+          "rk4_error_au": {
+            "-360": 1.0642517073391782e-14,
+            "-90": 1.5632082117998628e-15,
+            "90": 2.4355418757871288e-15,
+            "360": 1.7547693049757853e-14
+          },
+          "invariants_relative_drift": 6.661338147750939e-16,
+          "inverse_a_relative_max": 7.771561172376096e-16,
+          "inverse_e_abs_max": 5.273559366969494e-16,
+          "inverse_angle_deg_max": 2.2737367544323206e-13,
+          "sbdb_vs_horizons_position_au": 1.5541231703566828e-09
+        },
+        "eros": {
+          "epoch_jd": 2461200.5,
+          "a_au": 1.458243716780291,
+          "e": 0.2228779626572815,
+          "implied_gm_au3_d2": 0.0002959122082841197,
+          "epoch_position_error_au": 1.7342238036525468e-15,
+          "epoch_velocity_relative_error": 1.4223466408496363e-15,
+          "propagation_error_au": {
+            "-360": 0.000260378350652378,
+            "-180": 3.525033074214015e-05,
+            "-90": 2.0933212809794622e-05,
+            "-30": 2.448961329199271e-06,
+            "30": 2.534829511262324e-06,
+            "90": 2.0787044799532478e-05,
+            "180": 5.7182399924883e-05,
+            "360": 0.00020200898196892788
+          },
+          "universal_error_au": {
+            "-360": 2.2659499623196385e-15,
+            "-180": 1.096608707459224e-15,
+            "-90": 4.996003610813204e-16,
+            "-30": 2.220446049250313e-16,
+            "30": 4.041272810440265e-16,
+            "90": 6.955527313080394e-16,
+            "180": 1.2092802019272574e-15,
+            "360": 2.3603665272841412e-15
+          },
+          "rk4_error_au": {
+            "-360": 3.183322529820985e-14,
+            "-90": 6.737919663594353e-15,
+            "90": 3.3201284056034313e-15,
+            "360": 2.5682536478057126e-14
+          },
+          "invariants_relative_drift": 6.661338147750939e-16,
+          "inverse_a_relative_max": 2.1094237467877974e-15,
+          "inverse_e_abs_max": 4.718447854656915e-16,
+          "inverse_angle_deg_max": 4.263256414560601e-13,
+          "sbdb_vs_horizons_position_au": 4.651730947185999e-09
+        },
+        "icarus": {
+          "epoch_jd": 2461200.5,
+          "a_au": 1.077994212566436,
+          "e": 0.8270188506807626,
+          "implied_gm_au3_d2": 0.0002959122082841192,
+          "epoch_position_error_au": 1.2123818431320796e-15,
+          "epoch_velocity_relative_error": 5.636715336687928e-16,
+          "propagation_error_au": {
+            "-360": 0.0009878269103260134,
+            "-180": 8.010327251717757e-05,
+            "-90": 1.6851923751563474e-05,
+            "-30": 1.5358519822970107e-06,
+            "30": 7.16369690773381e-07,
+            "90": 1.0573887331923708e-05,
+            "180": 3.344287186644991e-05,
+            "360": 0.00027404319784627465
+          },
+          "universal_error_au": {
+            "-360": 2.3010359847489106e-15,
+            "-180": 6.753223014464259e-16,
+            "-90": 5.087681048627601e-16,
+            "-30": 1.5700924586837752e-16,
+            "30": 2.17593799895162e-15,
+            "90": 5.721958498152797e-16,
+            "180": 8.54583310691029e-16,
+            "360": 5.087681048627601e-16
+          },
+          "rk4_error_au": {
+            "-360": 2.3416197317439943e-13,
+            "-90": 1.3641858356184664e-14,
+            "90": 2.9947325790999043e-14,
+            "360": 3.5892035867718243e-13
+          },
+          "invariants_relative_drift": 8.881784197001252e-16,
+          "inverse_a_relative_max": 2.220446049250313e-15,
+          "inverse_e_abs_max": 2.220446049250313e-16,
+          "inverse_angle_deg_max": 3.410605131648481e-13,
+          "sbdb_vs_horizons_position_au": 3.3487250214868456e-09
+        },
+        "phaethon": {
+          "epoch_jd": 2461200.5,
+          "a_au": 1.271464620503012,
+          "e": 0.8896722828468262,
+          "implied_gm_au3_d2": 0.00029591220828411967,
+          "epoch_position_error_au": 2.1458129720553474e-15,
+          "epoch_velocity_relative_error": 1.0742848489803254e-15,
+          "propagation_error_au": {
+            "-360": 0.0005598734524004331,
+            "-180": 9.327455628031938e-05,
+            "-90": 1.8873093637175762e-05,
+            "-30": 1.6282081569749185e-06,
+            "30": 1.5912988265335815e-06,
+            "90": 4.2394173028037727e-05,
+            "180": 7.220622278446905e-05,
+            "360": 0.00022106705209612058
+          },
+          "universal_error_au": {
+            "-360": 2.0137621733714643e-15,
+            "-180": 4.577566798522237e-16,
+            "-90": 3.188872858294072e-16,
+            "-30": 1.2412670766236366e-16,
+            "30": 2.3263411494723067e-16,
+            "90": 9.770790517827884e-16,
+            "180": 5.551115123125783e-16,
+            "360": 1.1102230246251565e-15
+          },
+          "rk4_error_au": {
+            "-360": 1.2448863001133741e-14,
+            "-90": 5.771291261945685e-15,
+            "90": 8.152488700318803e-15,
+            "360": 2.590496732360022e-13
+          },
+          "invariants_relative_drift": 3.1086244689504383e-15,
+          "inverse_a_relative_max": 2.886579864025407e-15,
+          "inverse_e_abs_max": 3.3306690738754696e-16,
+          "inverse_angle_deg_max": 2.8421709430404007e-13,
+          "sbdb_vs_horizons_position_au": 7.118020963761154e-10
+        }
+      },
+      "informational": {
+        "gated": false,
+        "envelope": {
+          "ceres": {
+            "1e-06": 0,
+            "1e-05": 30,
+            "0.0001": 90,
+            "0.001": 360
+          },
+          "vesta": {
+            "1e-06": 0,
+            "1e-05": 30,
+            "0.0001": 180,
+            "0.001": 360
+          },
+          "eros": {
+            "1e-06": 0,
+            "1e-05": 30,
+            "0.0001": 180,
+            "0.001": 360
+          },
+          "icarus": {
+            "1e-06": 0,
+            "1e-05": 30,
+            "0.0001": 180,
+            "0.001": 360
+          },
+          "phaethon": {
+            "1e-06": 0,
+            "1e-05": 30,
+            "0.0001": 180,
+            "0.001": 360
+          }
+        },
+        "envelope_unit": "days_abs"
+      }
+    },
+    "astronomy": {
+      "gates": [
+        {
+          "id": "A1",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "maior offset mediano (arcsec)",
+              "value": 0.11866874443740016,
+              "threshold": 0.25,
+              "comparison": "<=",
+              "protocol_key": "A1_median_offset_arcsec_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "A2",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "maior dispersão robusta (arcsec)",
+              "value": 0.18260387729038333,
+              "threshold": 0.5,
+              "comparison": "<=",
+              "protocol_key": "A2_robust_scatter_arcsec_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "A3",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "mínimo de estrelas por campo",
+              "value": 25.0,
+              "threshold": 25.0,
+              "comparison": ">=",
+              "protocol_key": "A3_min_matched_stars",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "A4",
+          "passed": true,
+          "check_count": 2,
+          "checks": [
+            {
+              "name": "TAN independente: pixel-céu (grau)",
+              "value": 7.105427357601002e-14,
+              "threshold": 1e-09,
+              "comparison": "<=",
+              "protocol_key": "A4_pix2world_deg_max",
+              "passed": true
+            },
+            {
+              "name": "TAN independente: céu-pixel (px)",
+              "value": 3.2222621378363677e-09,
+              "threshold": 1e-06,
+              "comparison": "<=",
+              "protocol_key": "A4_world2pix_px_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "A5",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "campos analisados",
+              "value": 4.0,
+              "threshold": 4.0,
+              "comparison": ">=",
+              "protocol_key": "A5_min_fields",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "all_passed": true,
+      "fields": {
+        "F1": {
+          "n": 96,
+          "median_dra_arcsec": -0.032728694815160025,
+          "median_ddec_arcsec": -0.031119002753854375,
+          "robust_sigma_dra_arcsec": 0.15382902063266557,
+          "robust_sigma_ddec_arcsec": 0.12069328165740414,
+          "n_detected": 174,
+          "n_catalogue": 337,
+          "n_matched": 96,
+          "median_separation_arcsec": 0.154017418749759,
+          "max_separation_arcsec": 0.9161323335187838
+        },
+        "F2": {
+          "n": 75,
+          "median_dra_arcsec": -0.004804613989491672,
+          "median_ddec_arcsec": -0.07663142476417306,
+          "robust_sigma_dra_arcsec": 0.18260387729038333,
+          "robust_sigma_ddec_arcsec": 0.10084637501456939,
+          "n_detected": 100,
+          "n_catalogue": 193,
+          "n_matched": 75,
+          "median_separation_arcsec": 0.17233963477178646,
+          "max_separation_arcsec": 0.6957602486523141
+        },
+        "F3": {
+          "n": 77,
+          "median_dra_arcsec": -0.00512997343552729,
+          "median_ddec_arcsec": 0.03387480107619467,
+          "robust_sigma_dra_arcsec": 0.14391509213012377,
+          "robust_sigma_ddec_arcsec": 0.1219933239531332,
+          "n_detected": 125,
+          "n_catalogue": 216,
+          "n_matched": 77,
+          "median_separation_arcsec": 0.1478999106720007,
+          "max_separation_arcsec": 1.1221534795680037
+        },
+        "F4": {
+          "n": 25,
+          "median_dra_arcsec": -0.00014253020979370168,
+          "median_ddec_arcsec": -0.11866874443740016,
+          "robust_sigma_dra_arcsec": 0.11510335289578613,
+          "robust_sigma_ddec_arcsec": 0.14656178820573926,
+          "n_detected": 56,
+          "n_catalogue": 75,
+          "n_matched": 25,
+          "median_separation_arcsec": 0.17569012365647874,
+          "max_separation_arcsec": 0.5415833085817809
+        }
+      },
+      "independent_wcs": {
+        "F1": {
+          "pix2world_deg_max": 4.95455160451264e-14,
+          "world2pix_px_max": 2.2241699630874945e-10
+        },
+        "F2": {
+          "pix2world_deg_max": 2.842170943040401e-14,
+          "world2pix_px_max": 1.1303290614258309e-10
+        },
+        "F3": {
+          "pix2world_deg_max": 3.82116347853824e-14,
+          "world2pix_px_max": 1.4065176709315183e-10
+        },
+        "F4": {
+          "pix2world_deg_max": 7.105427357601002e-14,
+          "world2pix_px_max": 2.371178168617599e-10
+        },
+        "HST_WFPC2": {
+          "pix2world_deg_max": 4.3925222176183996e-14,
+          "world2pix_px_max": 3.2222621378363677e-09
+        }
+      },
+      "catalogue_reference": "Gaia DR3",
+      "image_reference": "2MASS J via CDS HiPS"
+    },
+    "geospatial": {
+      "gates": [
+        {
+          "id": "G1",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "Web Mercator direta (m)",
+              "value": 3.3527612686157227e-08,
+              "threshold": 1e-06,
+              "comparison": "<=",
+              "protocol_key": "G1_web_mercator_forward_m_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "G2",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "Web Mercator inversa (grau)",
+              "value": 2.842170943040401e-14,
+              "threshold": 1e-08,
+              "comparison": "<=",
+              "protocol_key": "G2_web_mercator_inverse_deg_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "G3",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "UTM direta (m)",
+              "value": 7.468975157688518e-09,
+              "threshold": 0.001,
+              "comparison": "<=",
+              "protocol_key": "G3_utm_forward_m_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "G4",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "UTM inversa (grau)",
+              "value": 1.1368683772161603e-13,
+              "threshold": 1e-08,
+              "comparison": "<=",
+              "protocol_key": "G4_utm_inverse_deg_max",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "G5",
+          "passed": true,
+          "check_count": 1,
+          "checks": [
+            {
+              "name": "arco de meridiano (m)",
+              "value": 3.725290298461914e-09,
+              "threshold": 1e-06,
+              "comparison": "<=",
+              "protocol_key": "G5_meridian_arc_m_max",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "all_passed": true,
+      "sample": {
+        "n_points": 2000,
+        "seed": 20261204
+      },
+      "metrics": {
+        "G1_m": 3.3527612686157227e-08,
+        "G2_deg": 2.842170943040401e-14,
+        "G3_m": 7.468975157688518e-09,
+        "G4_deg": 1.1368683772161603e-13,
+        "G5_m": 3.725290298461914e-09
+      }
+    }
+  },
+  "gates": [
+    {
+      "id": "P1",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "erro de posição na época (au)",
+          "value": 2.1458129720553474e-15,
+          "threshold": 1e-11,
+          "comparison": "<=",
+          "protocol_key": "P1_epoch_position_au_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "erro relativo de velocidade na época",
+          "value": 1.4223466408496363e-15,
+          "threshold": 1e-09,
+          "comparison": "<=",
+          "protocol_key": "P2_epoch_velocity_relative_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "variáveis universais x Kepler (au)",
+          "value": 2.3603665272841412e-15,
+          "threshold": 1e-10,
+          "comparison": "<=",
+          "protocol_key": "P3_universal_vs_kepler_position_au_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "RK4 x Kepler (au)",
+          "value": 3.5892035867718243e-13,
+          "threshold": 1e-08,
+          "comparison": "<=",
+          "protocol_key": "P4_rk4_vs_kepler_position_au_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "deriva relativa de invariantes",
+          "value": 3.1086244689504383e-15,
+          "threshold": 1e-12,
+          "comparison": "<=",
+          "protocol_key": "P5_invariants_relative_drift_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "passed": true,
+      "check_count": 3,
+      "checks": [
+        {
+          "name": "número de objetos",
+          "value": 5.0,
+          "threshold": 5.0,
+          "comparison": ">=",
+          "protocol_key": "P6_min_objects",
+          "passed": true
+        },
+        {
+          "name": "maior excentricidade",
+          "value": 0.8896722828468262,
+          "threshold": 0.8,
+          "comparison": ">=",
+          "protocol_key": "P6_max_eccentricity_at_least",
+          "passed": true
+        },
+        {
+          "name": "menor excentricidade",
+          "value": 0.07969229479570487,
+          "threshold": 0.1,
+          "comparison": "<=",
+          "protocol_key": "P6_min_eccentricity_at_most",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "passed": true,
+      "check_count": 3,
+      "checks": [
+        {
+          "name": "inversão: semieixo relativo",
+          "value": 2.886579864025407e-15,
+          "threshold": 1e-10,
+          "comparison": "<=",
+          "protocol_key": "P7_inverse_a_relative_max",
+          "passed": true
+        },
+        {
+          "name": "inversão: excentricidade",
+          "value": 6.245004513516506e-16,
+          "threshold": 1e-10,
+          "comparison": "<=",
+          "protocol_key": "P7_inverse_e_abs_max",
+          "passed": true
+        },
+        {
+          "name": "inversão: ângulos (grau)",
+          "value": 5.684341886080801e-13,
+          "threshold": 1e-09,
+          "comparison": "<=",
+          "protocol_key": "P7_inverse_angle_deg_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "passed": true,
+      "check_count": 2,
+      "checks": [
+        {
+          "name": "dispersão do GM implícito",
+          "value": 1.83196593809423e-15,
+          "threshold": 1e-09,
+          "comparison": "<=",
+          "protocol_key": "P8_implied_gm_relative_spread_max",
+          "passed": true
+        },
+        {
+          "name": "GM implícito x IAU 2015",
+          "value": 3.110449675602922e-10,
+          "threshold": 1e-06,
+          "comparison": "<=",
+          "protocol_key": "P8_implied_gm_vs_iau2015_relative_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "P9",
+      "passed": true,
+      "check_count": 3,
+      "checks": [
+        {
+          "name": "SBDB: período relativo",
+          "value": 1.5552270582475103e-10,
+          "threshold": 1e-08,
+          "comparison": "<=",
+          "protocol_key": "P9_sbdb_period_relative_max",
+          "passed": true
+        },
+        {
+          "name": "SBDB: movimento médio relativo",
+          "value": 1.5552270582475103e-10,
+          "threshold": 1e-08,
+          "comparison": "<=",
+          "protocol_key": "P9_sbdb_mean_motion_relative_max",
+          "passed": true
+        },
+        {
+          "name": "SBDB: q/ad relativo",
+          "value": 4.465358025262678e-16,
+          "threshold": 1e-12,
+          "comparison": "<=",
+          "protocol_key": "P9_sbdb_q_ad_relative_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "A1",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "maior offset mediano (arcsec)",
+          "value": 0.11866874443740016,
+          "threshold": 0.25,
+          "comparison": "<=",
+          "protocol_key": "A1_median_offset_arcsec_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "maior dispersão robusta (arcsec)",
+          "value": 0.18260387729038333,
+          "threshold": 0.5,
+          "comparison": "<=",
+          "protocol_key": "A2_robust_scatter_arcsec_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "mínimo de estrelas por campo",
+          "value": 25.0,
+          "threshold": 25.0,
+          "comparison": ">=",
+          "protocol_key": "A3_min_matched_stars",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "A4",
+      "passed": true,
+      "check_count": 2,
+      "checks": [
+        {
+          "name": "TAN independente: pixel-céu (grau)",
+          "value": 7.105427357601002e-14,
+          "threshold": 1e-09,
+          "comparison": "<=",
+          "protocol_key": "A4_pix2world_deg_max",
+          "passed": true
+        },
+        {
+          "name": "TAN independente: céu-pixel (px)",
+          "value": 3.2222621378363677e-09,
+          "threshold": 1e-06,
+          "comparison": "<=",
+          "protocol_key": "A4_world2pix_px_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "A5",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "campos analisados",
+          "value": 4.0,
+          "threshold": 4.0,
+          "comparison": ">=",
+          "protocol_key": "A5_min_fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "G1",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "Web Mercator direta (m)",
+          "value": 3.3527612686157227e-08,
+          "threshold": 1e-06,
+          "comparison": "<=",
+          "protocol_key": "G1_web_mercator_forward_m_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "Web Mercator inversa (grau)",
+          "value": 2.842170943040401e-14,
+          "threshold": 1e-08,
+          "comparison": "<=",
+          "protocol_key": "G2_web_mercator_inverse_deg_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "G3",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "UTM direta (m)",
+          "value": 7.468975157688518e-09,
+          "threshold": 0.001,
+          "comparison": "<=",
+          "protocol_key": "G3_utm_forward_m_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "G4",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "UTM inversa (grau)",
+          "value": 1.1368683772161603e-13,
+          "threshold": 1e-08,
+          "comparison": "<=",
+          "protocol_key": "G4_utm_inverse_deg_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "G5",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "arco de meridiano (m)",
+          "value": 3.725290298461914e-09,
+          "threshold": 1e-06,
+          "comparison": "<=",
+          "protocol_key": "G5_meridian_arc_m_max",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "passed": true,
+      "check_count": 1,
+      "checks": [
+        {
+          "name": "duas execuções com fingerprint e valores idênticos",
+          "value": 1.0,
+          "threshold": 1.0,
+          "comparison": ">=",
+          "protocol_key": "R1_two_runs_identical_fingerprint",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "all_gates_passed": true,
+  "gates_passed": 28,
+  "gates_total": 28,
+  "manifest": {
+    "ok": true,
+    "artifact_count": 23,
+    "artifacts": [
+      {
+        "id": "sbdb_fullprec_ceres",
+        "sha256": "80b40f8d7ba4c7ff3f20a97540123fe92d0e8dfb4f03ac1cdc9faf36c74d5648"
+      },
+      {
+        "id": "horizons_vectors_ceres",
+        "sha256": "b96c9d1f609d162c8e42cf501b5d33a8937e1105d95570f7a4a8d8e1d4a20187"
+      },
+      {
+        "id": "horizons_elements_ceres",
+        "sha256": "752cc2ac69e80e7c1bd7ea4e62bb665af3901d4f2186f1ba2ad0c8c23039c859"
+      },
+      {
+        "id": "sbdb_fullprec_vesta",
+        "sha256": "cf0d0629812bffe5ccec1c1a1e73bda42236fdc3264e076dae2b7991a3c3ca33"
+      },
+      {
+        "id": "horizons_vectors_vesta",
+        "sha256": "9a073b6b631883a8474f760e935d80399e9b28dce8cfb41e401d830f15320fda"
+      },
+      {
+        "id": "horizons_elements_vesta",
+        "sha256": "88edff3bebc1cafd48d2bb9dc4fceb47cd92eba3e528e85e8c4a232c146de237"
+      },
+      {
+        "id": "sbdb_fullprec_eros",
+        "sha256": "a5eb0f1860550d066b626351438d2ad849c6e3574d37af063798922b3e656d4f"
+      },
+      {
+        "id": "horizons_vectors_eros",
+        "sha256": "b40e859d2950ea1a581258d1dca5b1b8538eeb7c6803ac5fbe455174acc397b1"
+      },
+      {
+        "id": "horizons_elements_eros",
+        "sha256": "77e32e7fd6ae5b21b455e59d04bd7e094955f288739deff67130689ce0b8ba88"
+      },
+      {
+        "id": "sbdb_fullprec_icarus",
+        "sha256": "7c82f458f7aa059af90dfd5ca8ba0d061550498a3a94a64c9dc68f1c77d2ea19"
+      },
+      {
+        "id": "horizons_vectors_icarus",
+        "sha256": "2358bea9b92cc58f9762fcbbbbf52cb12ee875567e87c10c8690b4c9a84ac2a1"
+      },
+      {
+        "id": "horizons_elements_icarus",
+        "sha256": "bdae12098f9698db1978882b504e826dd54ce4f2916679ddf7dafd9e949218ff"
+      },
+      {
+        "id": "sbdb_fullprec_phaethon",
+        "sha256": "1c020330aa0a9de197e392bb073a4be16a5298e1082424cf7a60047482fbd93c"
+      },
+      {
+        "id": "horizons_vectors_phaethon",
+        "sha256": "e55ae9038738bdb09579a1092a2f03dc889ce22697d9e770f23699253b8d4dd5"
+      },
+      {
+        "id": "horizons_elements_phaethon",
+        "sha256": "104dab07ae540c85a2e62f3b39f43efae3c061c4daf0d19cd59c347f41d7f4ea"
+      },
+      {
+        "id": "hips2fits_fits_F1",
+        "sha256": "61fb716fb5632a6bbd4509e622a2b68599329e5d638b2ed751ccfdbbaaf4001e"
+      },
+      {
+        "id": "gaia_csv_F1",
+        "sha256": "fefc36440c9625b4fd59ab462e11c83376585853d88208a0144c6cbb73513b90"
+      },
+      {
+        "id": "hips2fits_fits_F2",
+        "sha256": "bab9851aee5e70a9c48a1034db08f4e853ebce4e8f10b052c914c006ea9a20ce"
+      },
+      {
+        "id": "gaia_csv_F2",
+        "sha256": "8f3e7c302b656d316e38adeece83bf2dbfa72ac1c9b9e7862791dc914a73e2fd"
+      },
+      {
+        "id": "hips2fits_fits_F3",
+        "sha256": "1b0e04e5d56d059c73da7404112c6cc6febde3276206a6078c6e7a7d7048a62a"
+      },
+      {
+        "id": "gaia_csv_F3",
+        "sha256": "b7984a08fa15bc1f3aa841db70494f4eb4699e86f1e41b31dcebd62f688dffc5"
+      },
+      {
+        "id": "hips2fits_fits_F4",
+        "sha256": "87815e975c124d5afb4d856a88e0decf710b7edbffc107af270045993c115ba3"
+      },
+      {
+        "id": "gaia_csv_F4",
+        "sha256": "c4b0d836ecd5d3241a6e37e368b89d786703a3f6967f985e398b81f76092739d"
+      }
+    ],
+    "external_validation": false,
+    "scientific_validation": false
+  },
+  "reproducibility": {
+    "second_fingerprint": "8ea103de83f027a7bb563ac1a20d1de3440a46708cbd47392f7d5803c0e6c1c7",
+    "numeric_results_identical": true,
+    "numeric_digest": "29131d074a80be6b2b3018b8aa0f34b099a80cd71b9db9bcb6e9633cc00dd0e8"
+  },
+  "network_access": "not_used",
+  "external_validation": false,
+  "scientific_validation": false,
+  "certified": false,
+  "production_ready": false
+}

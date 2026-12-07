@@ -72,11 +72,13 @@ def checkout(target: Path):
 def test_numeros_do_readme_conferem_com_as_fontes():
     assert FACTS.is_file(), "falta docs/fatos.json"
     sync = module("scripts.reconcile_operational_docs")
-    assert not {"README.md", "docs/fatos.json"} & set(sync.synchronize(ROOT, check_count()))
+    assert sync.synchronize(ROOT, check_count()) == []
 
 
 def test_mudar_a_fonte_reprova_o_texto_e_a_sincronizacao_o_corrige(tmp_path):
     sync = checkout(tmp_path)
+    sync.synchronize(tmp_path, check_count(), write=True)
+    assert sync.synchronize(tmp_path, check_count()) == []
     source = tmp_path / "reports/r1047/asr-check.json"
     source.write_text('{"wer": 0.5}', encoding="utf-8")
     assert sync.synchronize(tmp_path, check_count()) == ["docs/fatos.json", "README.md"]
@@ -107,20 +109,53 @@ def test_toda_regra_do_portao_tem_um_caso_que_a_protege(gate):
 
 # --- DOI ---
 
-def test_release_traz_orcid_e_deixa_de_fora_o_que_nao_pode_ser_permanente():
+def orcid_valido(orcid: str) -> bool:
+    """Formato da URL e dígito verificador (ISO 7064 mod 11-2)."""
+    if not re.fullmatch(r"https://orcid\.org/\d{4}-\d{4}-\d{4}-\d{3}[\dX]", orcid):
+        return False
+    digits, total = orcid.rsplit("/", 1)[1].replace("-", ""), 0
+    for char in digits[:-1]:
+        total = (total + int(char)) * 2
+    check = (12 - total % 11) % 11
+    return digits[-1] == ("X" if check == 10 else str(check))
+
+
+def test_release_traz_orcid_valido_e_marca_o_que_nao_pode_entrar_no_pacote():
     citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
-    assert all(author["orcid"] for author in citation["authors"])
+    assert citation["authors"] and all(orcid_valido(author.get("orcid", "")) for author in citation["authors"])
+    assert not orcid_valido("invalido") and not orcid_valido("https://orcid.org/0000-0001-8996-2880")
     folder = "artigos/AIRAM VERA-SISTEMA"
     attributes = subprocess.run(["git", "check-attr", "export-ignore", "--", folder, f"{folder}.zip"],
                                 cwd=ROOT, capture_output=True, text=True, check=True).stdout
     assert attributes.count("export-ignore: set") == 2
 
 
+def test_export_ignore_tira_o_caminho_do_pacote_do_git_archive(tmp_path):
+    """Prova o mecanismo local. Não prova o que o Zenodo faz com o pacote da release."""
+    import tarfile
+
+    repo = tmp_path / "repo"
+    (repo / "artigos/AIRAM VERA-SISTEMA").mkdir(parents=True)
+    shutil.copy(ROOT / ".gitattributes", repo / ".gitattributes")
+    (repo / "artigos/AIRAM VERA-SISTEMA/dado.txt").write_text("x", encoding="utf-8")
+    (repo / "artigos/AIRAM VERA-SISTEMA.zip").write_text("x", encoding="utf-8")
+    (repo / "LICENSE").write_text("x", encoding="utf-8")
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t"]
+    for command in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"]):
+        subprocess.run([*git, *command], cwd=repo, check=True, capture_output=True)
+    archive = tmp_path / "pacote.tar"
+    subprocess.run([*git, "archive", "-o", str(archive), "HEAD"], cwd=repo, check=True, capture_output=True)
+    with tarfile.open(archive) as tar:
+        names = tar.getnames()
+    assert "LICENSE" in names and not [n for n in names if n.startswith("artigos/AIRAM")]
+
+
 # --- intervenções humanas ---
 
 def test_intervencoes_contam_so_a_pessoa_e_so_a_sessao_de_origem(tmp_path):
     interventions = module("evolution.interventions")
-    question = json.dumps({"content": [{"name": "question", "state": {"status": "completed"}},
+    question = json.dumps({"content": [{"name": "question", "state": {"status": "completed"},
+                                        "time": {"completed": 2500}},
                                        {"name": "shell", "state": {"status": "completed"}},
                                        {"type": "text", "text": "R1"}]})
     with closing(sqlite3.connect(tmp_path / "sessoes.db")) as db:

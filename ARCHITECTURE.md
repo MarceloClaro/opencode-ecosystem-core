@@ -22,7 +22,7 @@ python3 -c "import json; c=json.load(open('opencode.json', encoding='utf-8')); p
 ```
 
 <!-- core-state:start -->
-**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
+**341 agentes** · **28 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -156,7 +156,7 @@ flowchart TB
 
 | Componente | Papel observável | Fronteira |
 |---|---|---|
-| `marceloclaro.science` | GeoTIFF, FITS, WCS, SBDB e corpo orbital com manifesto de procedência e hash | engenharia local; dependências científicas opcionais; sem PDS4, SPICE ou validação externa |
+| `marceloclaro.science` | GeoTIFF, FITS, WCS, SBDB e corpo orbital; manifesto fail-closed com hash (três domínios únicos, JSON estrito, sem symlinks) e artefatos reais em `data/science_framework/` | engenharia local; dependências científicas opcionais, importadas sob demanda; WCS só por ida e volta; sem PDS4, SPICE ou validação externa |
 | `marceloclaro.geospatial_processing` | Capacidade geoespacial persistente, mapas topográficos e NDVI de Crateús | mapas são renderizações esquemáticas; não são produto cartográfico validado |
 | `integrations.opencode_voice_bridge` e `opencode_voice_tui/` | Ponte WSL2, TUI Piper, narração e briefing didático | áudio não é aprovação de naturalidade, tradução ou direitos de voz |
 | `integrations.user_memory` e `marceloclaro.memory_cli` | Memória declarativa do operador, importação e consulta | entradas `UNVERIFIED`; diretório `0700` e arquivo `0600` fora do Git |
@@ -196,21 +196,22 @@ As entradas abaixo são derivadas das chaves `mcp` de `opencode.json`:
 10. `educacao-legislacao`;
 11. `fetch`;
 12. `filesystem`;
-13. `latexmk-mcp`;
-14. `litert-lm`;
-15. `metacognitive-interconnect`;
-16. `oa-resolver`;
-17. `polymath-labs-mcp`;
-18. `pypi-search`;
-19. `rea`;
-20. `remotion-audit`;
-21. `scanners-mcp`;
-22. `scientific-data`;
-23. `sequential-thinking`;
-24. `servers`;
-25. `storage-operator`;
-26. `tiangong-hdr`;
-27. `web-deploy-mcp`;
+13. `gemini-mcp`;
+14. `latexmk-mcp`;
+15. `litert-lm`;
+16. `metacognitive-interconnect`;
+17. `oa-resolver`;
+18. `polymath-labs-mcp`;
+19. `pypi-search`;
+20. `rea`;
+21. `remotion-audit`;
+22. `scanners-mcp`;
+23. `scientific-data`;
+24. `sequential-thinking`;
+25. `servers`;
+26. `storage-operator`;
+27. `tiangong-hdr`;
+28. `web-deploy-mcp`;
 <!-- core-mcp:end -->
 
 O MCP `ecosystem-network` conecta o `MarceloClaroOrchestrator`, o roteamento
@@ -219,7 +220,9 @@ de análise e leitura Claude, Antigravity e Codex disponíveis no ambiente. A
 coordenação tem limites de passos e tempo, não executa hooks importados e
 exige a conclusão para reportar sucesso. O identificador `chatgpt` não controla
 o aplicativo ChatGPT; o uso da CLI Codex requer selecionar `codex`
-explicitamente. Disponibilidade e autenticação são verificações locais.
+explicitamente. Disponibilidade e autenticação são verificações locais. A
+instalação, o login e os limites do Claude Code CLI estão em
+[Claude Code CLI no Core](docs/CLAUDE_CODE_CLI_CORE.md).
 
 Na R644, `ecosystem_workflow` executa um DAG validado de até oito nós sobre
 `AutonomousCoordinator`, sob um orçamento global de passos e prazo por

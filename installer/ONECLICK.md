@@ -26,6 +26,13 @@ cega de bytes de rede.
 | `media` | `ollama` manual; `remotion` já scaffoldado; `ffmpeg`, `tesseract` via apt |
 | `science` | `colab`, `kaggle`, `nlm` (uv/pip); `minizinc` via apt |
 
+> **Nota sobre o `claude`:** o pacote npm é um *wrapper* e o binário nativo
+> (≈ 426 MB) depende do `postinstall` de um pacote opcional por plataforma. Em
+> 03/12/2026, com npm 11.19.1, uma instalação local simples deixou o `claude`
+> como *stub* (`claude native binary not installed`). O `npm install -g` deste
+> catálogo não foi exercitado para essa versão; confira `claude --version` e veja
+> [Claude Code CLI no Core](../docs/CLAUDE_CODE_CLI_CORE.md).
+
 ## Um clique no desktop
 
 Há dois lançadores de exemplo:

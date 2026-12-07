@@ -1,0 +1,450 @@
+{
+  "schema_version": 1,
+  "package": "science_validation_references",
+  "protocol_sha256": "6226767f93ec06fe43b33ca25bfb685beb34ce649eb97ca3a7e7212413c9ed0d",
+  "external_validation": false,
+  "scientific_validation": false,
+  "artifacts": [
+    {
+      "id": "sbdb_fullprec_ceres",
+      "kind": "sbdb_fullprec",
+      "subject": "ceres",
+      "domain": "planetary",
+      "local_path": "planetary/sbdb_fullprec_ceres.json",
+      "source_url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=20000001&full-prec=true",
+      "retrieved_at": "2026-12-04",
+      "sha256": "80b40f8d7ba4c7ff3f20a97540123fe92d0e8dfb4f03ac1cdc9faf36c74d5648",
+      "bytes": 2168,
+      "role": "validation_reference",
+      "data_kind": "json",
+      "credit": "NASA/JPL Solar System Dynamics — Small-Body Database API (SBDB)",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Solução orbital e época específicas; não é efeméride de precisão."
+      ]
+    },
+    {
+      "id": "horizons_vectors_ceres",
+      "kind": "horizons_vectors",
+      "subject": "ceres",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_vectors_ceres.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%271%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2460840.500000000%27&STOP_TIME=%27JD+2461560.500000000%27&STEP_SIZE=%2730+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "b96c9d1f609d162c8e42cf501b5d33a8937e1105d95570f7a4a8d8e1d4a20187",
+      "bytes": 10691,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, vetores heliocêntricos J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Produto e solução orbital dependentes da data da consulta."
+      ]
+    },
+    {
+      "id": "horizons_elements_ceres",
+      "kind": "horizons_elements",
+      "subject": "ceres",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_elements_ceres.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%271%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2461200.500000000%27&STOP_TIME=%27JD+2461201.500000000%27&STEP_SIZE=%271+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&ELM_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "752cc2ac69e80e7c1bd7ea4e62bb665af3901d4f2186f1ba2ad0c8c23039c859",
+      "bytes": 7119,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, elementos osculantes J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Elementos osculantes válidos na época; não são elementos médios."
+      ]
+    },
+    {
+      "id": "sbdb_fullprec_vesta",
+      "kind": "sbdb_fullprec",
+      "subject": "vesta",
+      "domain": "planetary",
+      "local_path": "planetary/sbdb_fullprec_vesta.json",
+      "source_url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=20000004&full-prec=true",
+      "retrieved_at": "2026-12-04",
+      "sha256": "cf0d0629812bffe5ccec1c1a1e73bda42236fdc3264e076dae2b7991a3c3ca33",
+      "bytes": 2169,
+      "role": "validation_reference",
+      "data_kind": "json",
+      "credit": "NASA/JPL Solar System Dynamics — Small-Body Database API (SBDB)",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Solução orbital e época específicas; não é efeméride de precisão."
+      ]
+    },
+    {
+      "id": "horizons_vectors_vesta",
+      "kind": "horizons_vectors",
+      "subject": "vesta",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_vectors_vesta.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%274%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2460840.500000000%27&STOP_TIME=%27JD+2461560.500000000%27&STEP_SIZE=%2730+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "9a073b6b631883a8474f760e935d80399e9b28dce8cfb41e401d830f15320fda",
+      "bytes": 10691,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, vetores heliocêntricos J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Produto e solução orbital dependentes da data da consulta."
+      ]
+    },
+    {
+      "id": "horizons_elements_vesta",
+      "kind": "horizons_elements",
+      "subject": "vesta",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_elements_vesta.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%274%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2461200.500000000%27&STOP_TIME=%27JD+2461201.500000000%27&STEP_SIZE=%271+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&ELM_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "88edff3bebc1cafd48d2bb9dc4fceb47cd92eba3e528e85e8c4a232c146de237",
+      "bytes": 7119,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, elementos osculantes J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Elementos osculantes válidos na época; não são elementos médios."
+      ]
+    },
+    {
+      "id": "sbdb_fullprec_eros",
+      "kind": "sbdb_fullprec",
+      "subject": "eros",
+      "domain": "planetary",
+      "local_path": "planetary/sbdb_fullprec_eros.json",
+      "source_url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=20000433&full-prec=true",
+      "retrieved_at": "2026-12-04",
+      "sha256": "a5eb0f1860550d066b626351438d2ad849c6e3574d37af063798922b3e656d4f",
+      "bytes": 2146,
+      "role": "validation_reference",
+      "data_kind": "json",
+      "credit": "NASA/JPL Solar System Dynamics — Small-Body Database API (SBDB)",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Solução orbital e época específicas; não é efeméride de precisão."
+      ]
+    },
+    {
+      "id": "horizons_vectors_eros",
+      "kind": "horizons_vectors",
+      "subject": "eros",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_vectors_eros.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27433%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2460840.500000000%27&STOP_TIME=%27JD+2461560.500000000%27&STEP_SIZE=%2730+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "b40e859d2950ea1a581258d1dca5b1b8538eeb7c6803ac5fbe455174acc397b1",
+      "bytes": 10692,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, vetores heliocêntricos J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Produto e solução orbital dependentes da data da consulta."
+      ]
+    },
+    {
+      "id": "horizons_elements_eros",
+      "kind": "horizons_elements",
+      "subject": "eros",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_elements_eros.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27433%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2461200.500000000%27&STOP_TIME=%27JD+2461201.500000000%27&STEP_SIZE=%271+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&ELM_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "77e32e7fd6ae5b21b455e59d04bd7e094955f288739deff67130689ce0b8ba88",
+      "bytes": 7120,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, elementos osculantes J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Elementos osculantes válidos na época; não são elementos médios."
+      ]
+    },
+    {
+      "id": "sbdb_fullprec_icarus",
+      "kind": "sbdb_fullprec",
+      "subject": "icarus",
+      "domain": "planetary",
+      "local_path": "planetary/sbdb_fullprec_icarus.json",
+      "source_url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=20001566&full-prec=true",
+      "retrieved_at": "2026-12-04",
+      "sha256": "7c82f458f7aa059af90dfd5ca8ba0d061550498a3a94a64c9dc68f1c77d2ea19",
+      "bytes": 3060,
+      "role": "validation_reference",
+      "data_kind": "json",
+      "credit": "NASA/JPL Solar System Dynamics — Small-Body Database API (SBDB)",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Solução orbital e época específicas; não é efeméride de precisão."
+      ]
+    },
+    {
+      "id": "horizons_vectors_icarus",
+      "kind": "horizons_vectors",
+      "subject": "icarus",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_vectors_icarus.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%271566%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2460840.500000000%27&STOP_TIME=%27JD+2461560.500000000%27&STEP_SIZE=%2730+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "2358bea9b92cc58f9762fcbbbbf52cb12ee875567e87c10c8690b4c9a84ac2a1",
+      "bytes": 11095,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, vetores heliocêntricos J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Produto e solução orbital dependentes da data da consulta."
+      ]
+    },
+    {
+      "id": "horizons_elements_icarus",
+      "kind": "horizons_elements",
+      "subject": "icarus",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_elements_icarus.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%271566%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2461200.500000000%27&STOP_TIME=%27JD+2461201.500000000%27&STEP_SIZE=%271+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&ELM_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "bdae12098f9698db1978882b504e826dd54ce4f2916679ddf7dafd9e949218ff",
+      "bytes": 7523,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, elementos osculantes J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Elementos osculantes válidos na época; não são elementos médios."
+      ]
+    },
+    {
+      "id": "sbdb_fullprec_phaethon",
+      "kind": "sbdb_fullprec",
+      "subject": "phaethon",
+      "domain": "planetary",
+      "local_path": "planetary/sbdb_fullprec_phaethon.json",
+      "source_url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=20003200&full-prec=true",
+      "retrieved_at": "2026-12-04",
+      "sha256": "1c020330aa0a9de197e392bb073a4be16a5298e1082424cf7a60047482fbd93c",
+      "bytes": 3235,
+      "role": "validation_reference",
+      "data_kind": "json",
+      "credit": "NASA/JPL Solar System Dynamics — Small-Body Database API (SBDB)",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Solução orbital e época específicas; não é efeméride de precisão."
+      ]
+    },
+    {
+      "id": "horizons_vectors_phaethon",
+      "kind": "horizons_vectors",
+      "subject": "phaethon",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_vectors_phaethon.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%273200%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2460840.500000000%27&STOP_TIME=%27JD+2461560.500000000%27&STEP_SIZE=%2730+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "e55ae9038738bdb09579a1092a2f03dc889ce22697d9e770f23699253b8d4dd5",
+      "bytes": 11096,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, vetores heliocêntricos J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Produto e solução orbital dependentes da data da consulta."
+      ]
+    },
+    {
+      "id": "horizons_elements_phaethon",
+      "kind": "horizons_elements",
+      "subject": "phaethon",
+      "domain": "planetary",
+      "local_path": "planetary/horizons_elements_phaethon.txt",
+      "source_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%273200%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&START_TIME=%27JD+2461200.500000000%27&STOP_TIME=%27JD+2461201.500000000%27&STEP_SIZE=%271+d%27&TIME_TYPE=%27TDB%27&OUT_UNITS=%27AU-D%27&CSV_FORMAT=%27YES%27&VEC_CORR=%27NONE%27&ELM_LABELS=%27NO%27",
+      "retrieved_at": "2026-12-04",
+      "sha256": "104dab07ae540c85a2e62f3b39f43efae3c061c4daf0d19cd59c347f41d7f4ea",
+      "bytes": 7524,
+      "role": "validation_reference",
+      "data_kind": "text",
+      "credit": "NASA/JPL Horizons On-Line Ephemeris System, elementos osculantes J2000",
+      "terms_note": "Dados obtidos da API pública oficial NASA/JPL; manter atribuição. O Core não relicencia os dados nem afirma uma licença geral ausente na resposta.",
+      "license": "Termos NASA/JPL; nenhuma relicença pelo Core",
+      "limitations": [
+        "Elementos osculantes válidos na época; não são elementos médios."
+      ]
+    },
+    {
+      "id": "hips2fits_fits_F1",
+      "kind": "hips2fits_fits",
+      "subject": "F1",
+      "domain": "astronomy",
+      "local_path": "astronomy/hips2fits_2massj_F1.fits",
+      "source_url": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2F2MASS%2FJ&width=360&height=360&fov=0.1&projection=TAN&coordsys=icrs&ra=284.038000000&dec=29.403000000&format=fits",
+      "retrieved_at": "2026-12-04",
+      "sha256": "61fb716fb5632a6bbd4509e622a2b68599329e5d638b2ed751ccfdbbaaf4001e",
+      "bytes": 521280,
+      "role": "validation_reference",
+      "data_kind": "fits",
+      "credit": "2MASS (UMass/IPAC-Caltech, NASA/NSF); HiPS e hips2fits do CDS (CNRS/Unistra)",
+      "terms_note": "Recorte 2MASS servido pelo CDS HiPS/hips2fits; exige reconhecimento 2MASS e CDS. Dados de terceiros não são relicenciados pelo Core.",
+      "license": "Termos 2MASS/CDS; nenhuma relicença pelo Core",
+      "limitations": [
+        "Recorte de imagem, não catálogo 2MASS nem fotometria calibrada."
+      ]
+    },
+    {
+      "id": "gaia_csv_F1",
+      "kind": "gaia_csv",
+      "subject": "F1",
+      "domain": "astronomy",
+      "local_path": "third_party_nc/gaia_dr3_F1.csv",
+      "source_url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+source_id%2Cra%2Cdec%2Cpmra%2Cpmdec%2Cphot_g_mean_mag%2Cref_epoch+FROM+gaiadr3.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C284.038000000%2C29.403000000%2C0.090000000%29%29+AND+phot_g_mean_mag+BETWEEN+11.500000+AND+18.000000+AND+pmra+IS+NOT+NULL+AND+pmdec+IS+NOT+NULL",
+      "retrieved_at": "2026-12-04",
+      "sha256": "fefc36440c9625b4fd59ab462e11c83376585853d88208a0144c6cbb73513b90",
+      "bytes": 38299,
+      "role": "validation_reference",
+      "data_kind": "csv",
+      "credit": "ESA/Gaia/DPAC, Gaia Data Release 3 (Gaia Collaboration, 2023)",
+      "terms_note": "ESA/Gaia/DPAC sob CC BY-NC 3.0 IGO; atribuição e uso não comercial. Licença: https://www.cosmos.esa.int/web/gaia-users/license",
+      "license": "CC BY-NC 3.0 IGO — uso não comercial e atribuição",
+      "limitations": [
+        "Posições propagadas linearmente; sem paralaxe radial ou covariância."
+      ]
+    },
+    {
+      "id": "hips2fits_fits_F2",
+      "kind": "hips2fits_fits",
+      "subject": "F2",
+      "domain": "astronomy",
+      "local_path": "astronomy/hips2fits_2massj_F2.fits",
+      "source_url": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2F2MASS%2FJ&width=360&height=360&fov=0.1&projection=TAN&coordsys=icrs&ra=50.258000000&dec=42.874000000&format=fits",
+      "retrieved_at": "2026-12-04",
+      "sha256": "bab9851aee5e70a9c48a1034db08f4e853ebce4e8f10b052c914c006ea9a20ce",
+      "bytes": 521280,
+      "role": "validation_reference",
+      "data_kind": "fits",
+      "credit": "2MASS (UMass/IPAC-Caltech, NASA/NSF); HiPS e hips2fits do CDS (CNRS/Unistra)",
+      "terms_note": "Recorte 2MASS servido pelo CDS HiPS/hips2fits; exige reconhecimento 2MASS e CDS. Dados de terceiros não são relicenciados pelo Core.",
+      "license": "Termos 2MASS/CDS; nenhuma relicença pelo Core",
+      "limitations": [
+        "Recorte de imagem, não catálogo 2MASS nem fotometria calibrada."
+      ]
+    },
+    {
+      "id": "gaia_csv_F2",
+      "kind": "gaia_csv",
+      "subject": "F2",
+      "domain": "astronomy",
+      "local_path": "third_party_nc/gaia_dr3_F2.csv",
+      "source_url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+source_id%2Cra%2Cdec%2Cpmra%2Cpmdec%2Cphot_g_mean_mag%2Cref_epoch+FROM+gaiadr3.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C50.258000000%2C42.874000000%2C0.090000000%29%29+AND+phot_g_mean_mag+BETWEEN+11.500000+AND+18.000000+AND+pmra+IS+NOT+NULL+AND+pmdec+IS+NOT+NULL",
+      "retrieved_at": "2026-12-04",
+      "sha256": "8f3e7c302b656d316e38adeece83bf2dbfa72ac1c9b9e7862791dc914a73e2fd",
+      "bytes": 21750,
+      "role": "validation_reference",
+      "data_kind": "csv",
+      "credit": "ESA/Gaia/DPAC, Gaia Data Release 3 (Gaia Collaboration, 2023)",
+      "terms_note": "ESA/Gaia/DPAC sob CC BY-NC 3.0 IGO; atribuição e uso não comercial. Licença: https://www.cosmos.esa.int/web/gaia-users/license",
+      "license": "CC BY-NC 3.0 IGO — uso não comercial e atribuição",
+      "limitations": [
+        "Posições propagadas linearmente; sem paralaxe radial ou covariância."
+      ]
+    },
+    {
+      "id": "hips2fits_fits_F3",
+      "kind": "hips2fits_fits",
+      "subject": "F3",
+      "domain": "astronomy",
+      "local_path": "astronomy/hips2fits_2massj_F3.fits",
+      "source_url": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2F2MASS%2FJ&width=360&height=360&fov=0.1&projection=TAN&coordsys=icrs&ra=188.643000000&dec=-47.776000000&format=fits",
+      "retrieved_at": "2026-12-04",
+      "sha256": "1b0e04e5d56d059c73da7404112c6cc6febde3276206a6078c6e7a7d7048a62a",
+      "bytes": 521280,
+      "role": "validation_reference",
+      "data_kind": "fits",
+      "credit": "2MASS (UMass/IPAC-Caltech, NASA/NSF); HiPS e hips2fits do CDS (CNRS/Unistra)",
+      "terms_note": "Recorte 2MASS servido pelo CDS HiPS/hips2fits; exige reconhecimento 2MASS e CDS. Dados de terceiros não são relicenciados pelo Core.",
+      "license": "Termos 2MASS/CDS; nenhuma relicença pelo Core",
+      "limitations": [
+        "Recorte de imagem, não catálogo 2MASS nem fotometria calibrada."
+      ]
+    },
+    {
+      "id": "gaia_csv_F3",
+      "kind": "gaia_csv",
+      "subject": "F3",
+      "domain": "astronomy",
+      "local_path": "third_party_nc/gaia_dr3_F3.csv",
+      "source_url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+source_id%2Cra%2Cdec%2Cpmra%2Cpmdec%2Cphot_g_mean_mag%2Cref_epoch+FROM+gaiadr3.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C188.643000000%2C-47.776000000%2C0.090000000%29%29+AND+phot_g_mean_mag+BETWEEN+11.500000+AND+18.000000+AND+pmra+IS+NOT+NULL+AND+pmdec+IS+NOT+NULL",
+      "retrieved_at": "2026-12-04",
+      "sha256": "b7984a08fa15bc1f3aa841db70494f4eb4699e86f1e41b31dcebd62f688dffc5",
+      "bytes": 25191,
+      "role": "validation_reference",
+      "data_kind": "csv",
+      "credit": "ESA/Gaia/DPAC, Gaia Data Release 3 (Gaia Collaboration, 2023)",
+      "terms_note": "ESA/Gaia/DPAC sob CC BY-NC 3.0 IGO; atribuição e uso não comercial. Licença: https://www.cosmos.esa.int/web/gaia-users/license",
+      "license": "CC BY-NC 3.0 IGO — uso não comercial e atribuição",
+      "limitations": [
+        "Posições propagadas linearmente; sem paralaxe radial ou covariância."
+      ]
+    },
+    {
+      "id": "hips2fits_fits_F4",
+      "kind": "hips2fits_fits",
+      "subject": "F4",
+      "domain": "astronomy",
+      "local_path": "astronomy/hips2fits_2massj_F4.fits",
+      "source_url": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2F2MASS%2FJ&width=360&height=360&fov=0.1&projection=TAN&coordsys=icrs&ra=300.000000000&dec=80.000000000&format=fits",
+      "retrieved_at": "2026-12-04",
+      "sha256": "87815e975c124d5afb4d856a88e0decf710b7edbffc107af270045993c115ba3",
+      "bytes": 521280,
+      "role": "validation_reference",
+      "data_kind": "fits",
+      "credit": "2MASS (UMass/IPAC-Caltech, NASA/NSF); HiPS e hips2fits do CDS (CNRS/Unistra)",
+      "terms_note": "Recorte 2MASS servido pelo CDS HiPS/hips2fits; exige reconhecimento 2MASS e CDS. Dados de terceiros não são relicenciados pelo Core.",
+      "license": "Termos 2MASS/CDS; nenhuma relicença pelo Core",
+      "limitations": [
+        "Recorte de imagem, não catálogo 2MASS nem fotometria calibrada."
+      ]
+    },
+    {
+      "id": "gaia_csv_F4",
+      "kind": "gaia_csv",
+      "subject": "F4",
+      "domain": "astronomy",
+      "local_path": "third_party_nc/gaia_dr3_F4.csv",
+      "source_url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+source_id%2Cra%2Cdec%2Cpmra%2Cpmdec%2Cphot_g_mean_mag%2Cref_epoch+FROM+gaiadr3.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C300.000000000%2C80.000000000%2C0.090000000%29%29+AND+phot_g_mean_mag+BETWEEN+11.500000+AND+18.000000+AND+pmra+IS+NOT+NULL+AND+pmdec+IS+NOT+NULL",
+      "retrieved_at": "2026-12-04",
+      "sha256": "c4b0d836ecd5d3241a6e37e368b89d786703a3f6967f985e398b81f76092739d",
+      "bytes": 9077,
+      "role": "validation_reference",
+      "data_kind": "csv",
+      "credit": "ESA/Gaia/DPAC, Gaia Data Release 3 (Gaia Collaboration, 2023)",
+      "terms_note": "ESA/Gaia/DPAC sob CC BY-NC 3.0 IGO; atribuição e uso não comercial. Licença: https://www.cosmos.esa.int/web/gaia-users/license",
+      "license": "CC BY-NC 3.0 IGO — uso não comercial e atribuição",
+      "limitations": [
+        "Posições propagadas linearmente; sem paralaxe radial ou covariância."
+      ]
+    }
+  ],
+  "global_limitations": [
+    "Hashes comprovam bytes locais, não autenticidade criptográfica da origem.",
+    "Aquisição é uma captura datada de serviços externos, não uma replicação independente."
+  ]
+}

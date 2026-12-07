@@ -29437,6 +29437,67 @@
       "prev_state_merkle_root": ""
     },
     {
+      "round_id": "R1437",
+      "objective": "Produzir vídeo didático de apresentação do OpenCode Ecosystem Core (autor, orquestração, funcionalidades, limites, correlações conceituais e professor pesquisador/mediador) — SPEC-935-R1437",
+      "changes": [
+        "Roteiro de 28 cenas em PT-BR com ledger claims.json (fonte, data e tipo de evidência) e lista do que não foi medido.",
+        "Narração sintética local com Piper faber-medium (68 falas, 608,8 s), sem clonagem de voz e sem rede.",
+        "Renderizador próprio em Pillow + FFmpeg (sem Remotion, cuja aprovação de render não foi dada): 17 layouts com entrada por camadas.",
+        "Testes C1–C8 em tests/test_r1437_video_apresentacao.py, com RED inicial e correção de falso positivo por negação.",
+        "Leitura somente GET do repositório privado do curso via gh, sem clonar mídia; correção de um DOI inválido de Nii após verificação."
+      ],
+      "score": null,
+      "lessons": [
+        "A duração derivada do áudio garante sincronia por construção; métricas técnicas não provam inteligibilidade nem estética.",
+        "Referências precisam ser verificadas antes de entrar no roteiro: um DOI inválido foi detectado e corrigido.",
+        "Teste anti-overclaim lexical reprova a forma negada correta; predicados de risco exigem negação explícita.",
+        "Sparse-checkout e diretórios ignorados mudam o resultado dos testes; falha em checkout limpo não prova defeito.",
+        "Nada foi publicado; a revisão humana do autor é condição de entrega."
+      ],
+      "timestamp": 1796361588.2194037,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1438",
+      "objective": "Extrair as skills do Claude (.claude) e instalá-las no OpenCode Ecosystem Core — SPEC-935-R1438",
+      "changes": [
+        "Inventário das raízes .claude (usuário, projeto, plugins, Windows e clone R1431): 11 skills, iguais às do HarnessRegistry; registro em federation/claude-skills-extraction-r1438.json.",
+        "ffmpeg-skill instalada em .opencode/skills/ffmpeg-skill como cópia verbatim (84 arquivos, LICENSE e origin.json), fixada no commit upstream kajisho5/ffmpeg-skill@1ce2c186 com 156/156 blobs idênticos.",
+        "As dez skills cp-*/meia-* permanecem em .claude/skills: já pertencem ao Core e a SPEC-935-R1016 as define como fonte única.",
+        "Exclusões declaradas: 71 GIFs de docs/demos (13,1 MB), docs/demos.md e 18 arquivos __pycache__; MCP da skill não registrado; nenhum script executado.",
+        "tests/test_r1438_claude_skills_extraction.py (11 testes): RED antes da instalação, GREEN depois; .gitattributes marca a árvore como -text.",
+        "package.json da skill incluído no índice com git add -f: .opencode/.gitignore (gerado pelo OpenCode) o ignorava, e os scripts leem a versão desse arquivo."
+      ],
+      "score": null,
+      "lessons": [
+        "A cópia local não correspondia a nenhuma tag; a comparação de blobs git localizou o commit exato entre v3.1.1 e v3.1.2.",
+        "Um .gitignore aninhado pode excluir do clone um arquivo necessário sem aviso; git check-ignore no teste protege a entrega.",
+        "Skills de projeto em .claude/skills já são descobertas pelo OpenCode; duplicá-las em .opencode/skills criaria duas fontes.",
+        "Varredura manual e inventário da federação devem coincidir antes de instalar; ambos encontraram 11 skills.",
+        "O gate formal SpecVerifier/TDDHistory não foi executado; RED/GREEN foi observado com pytest e o ciclo permanece legado."
+      ],
+      "timestamp": 1796404959.7948668,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
       "round_id": "R1439",
       "objective": "Adotar cinco práticas da comparação com o M1 — guardião cego do L3, números do README gerados de fatos.json, uma mutação por regra dos portões, preparo do DOI no Zenodo e contagem de intervenções humanas por ciclo — SPEC-935-R1439",
       "changes": [
@@ -29491,6 +29552,38 @@
         "check-ignore -v imprime também padrões de negação; ler só o código de saída faz arquivo rastreável parecer ignorado."
       ],
       "timestamp": 1796448556.7153974,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1442",
+      "objective": "Finalizacao da SPEC-935-R1436: validacao cientifica contra referencias independentes e prontidao para certificacao externa — spec marcada implemented, evidencia registrada, ciclo evolutivo e licoes no MetaBus.",
+      "changes": [
+        "specs/SPEC-935-R1436-science-validation-protocol.md: status red -> implemented; secao Evidencia preenchida (28/28 gates, fingerprint, digest, assess engineering_beta, lacunas).",
+        "marceloclaro/science/{validation,maturity,acquire,ephemeris,reference_models,astrometry,refdata,cli,provenance}.py + __init__: nucleo matematico, aquisicao fail-closed, validacao offline e maturidade fail-closed (ja implementados; finalizacao registra o ciclo).",
+        "tests/test_r1436_science_validation.py: C1-C7 passando; correcao do subprocesso C7 para herdar PYTHONPATH (astropy).",
+        "data/science_framework/validation/: protocolo 1.0.2, manifesto, 23 artefatos (2.282.885 bytes), report.json, assessment.json.",
+        "docs/SCIENCE_VALIDATION.md, docs/SCIENCE_FRAMEWORK.md (estendido), data/science_framework/PROVENANCE.md, validation/third_party_nc/README.md.",
+        "Gate SDD (SpecVerifier): verified=true, 7/7, criteria_only, runtime_evidence_valid=true (recibo /tmp/opencode/r1436-science-validation/spec-verifier.json).",
+        "Suíte combinada: 14/14 passando (pytest 9.2.0, venv cientifico offline recriado a partir do cache uv)."
+      ],
+      "score": 9.0,
+      "lessons": [
+        "O gate SpecVerifier deve usar TDDRunner.run_spec_test com require_red_history=False e escopo criteria_only; run_delivery_test exige historico RED e estoura o tempo.",
+        "Quando o subprocesso de teste troca PYTHONPATH por apenas o repo, as dependencias do venv científico (astropy) somem; herdar os.environ['PYTHONPATH'] corrige.",
+        "Apos reinicio do servidor, reconfirmar os artefatos (venv, recibo, hashes) antes de declarar implemented; o fingerprint e o digest numérico precisam coincidir com o registrado.",
+        "Emenda pós-hoc de parâmetro (nsigma) não relaxa limiar, mas converte a evidencia em pós-hoc: exige replicação independente antes de alegação prospectiva.",
+        "Nunca declarar certificação, validação científica externa ou prontidão de produção; engineering_beta é o máximo automático e certified/production permanecem false."
+      ],
+      "timestamp": 1796514601.0266364,
       "artifact_hashes": {},
       "external_verdict": null,
       "verifier_identity": "",
@@ -29574,6 +29667,34 @@
       "prev_state_merkle_root": ""
     },
     {
+      "round_id": "R1444",
+      "objective": "R1444: revisão de todas as alterações para commit e pull; bloqueado antes de modificar o histórico por dois testes de documentação reprovados.",
+      "changes": [
+        "Especificação operacional SPEC-935-R1444 registrada; fetch sem integração e inventário de segurança/sintaxe.",
+        "Preflight parcial: 41 passed, 2 failed; reprodução isolada dos dois bloqueadores; nenhum commit/pull/push.",
+        "Hook post-commit com push automático identificado; checkpoint concorrente R1443 preservado."
+      ],
+      "score": null,
+      "lessons": [
+        "Configuração global fica fora do Git; verificar escopo antes de preparar arquivos.",
+        "Inspecionar post-commit: o hook local tenta push e deve ser suprimido por invocação quando não autorizado.",
+        "Usar --maxfail=1 na primeira regressão de preflight para evitar consumir minutos após falha conhecida.",
+        "Checkout esparso e commits concorrentes exigem preservar skip-worktree e reconfirmar HEAD antes de commit.",
+        "Comando Code Mode malformado não executou workflow; chamada sintaticamente válida ficou bloqueada sem agente elegível."
+      ],
+      "timestamp": 1796588665.2768817,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
       "round_id": "R1445",
       "objective": "Atualizar README com implementações, evidências e avaliação pós-M1 e preparar commit/pull sem destruição de alterações concorrentes — SPEC-935-R1445",
       "changes": [
@@ -29592,6 +29713,35 @@
         "Avaliar evolução como mudança de controle de entrega e rastreabilidade, com corpus e escopo delimitados; não transformar contagens ou revisão interna em mérito científico."
       ],
       "timestamp": 1796589189.7215078,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1447",
+      "objective": "R1444: correção documental autorizada e conjunto inicial revisado pronto para commit/pull, após desbloqueio de testes e integração concorrente preservada.",
+      "changes": [
+        "Sete inventários derivados corrigidos de 27 para 28 MCPs, sem modificar fontes históricas.",
+        "Dois testes R1439 reforçados/isolados; três testes R1444 acrescentados. RED funcional observado e GREEN focal com cinco testes.",
+        "Regressão final com 610 testes passando, sete campanhas R1439 desmarcadas e 19 avisos FITS. Pacote learning materializado sem modificar bytes e com 21 testes passando.",
+        "SpecVerifier criteria_only aprovado; histórico TDD formal não atestado após timeout de captura integral. Revisão textual interna task-06e08b13 por test-engineer via primário.",
+        "Conjunto limitado ao inventário inicial e à correção autorizada; relatórios novos de outra sessão não serão incluídos. Índice real preservado enquanto candidato é preparado."
+      ],
+      "score": null,
+      "lessons": [
+        "Fixar o inventário no consentimento: all não deve capturar indefinidamente arquivos novos de sessões paralelas.",
+        "Para índices temporários em checkout esparso, partir do HEAD e usar --sparse somente com lista explícita; preservar package.json já autorizado quando uma regra genérica de ignore o oculta.",
+        "No preflight, diferenciar mutações caras de testes unitários e reservar prazo coerente: o gate R1441 levou cerca de 250 segundos.",
+        "Whitespaces de fontes byte a byte e vendor fixado são avisos de importação; preservar hashes e checar o restante, sem alterar evidências para maquiar o diff."
+      ],
+      "timestamp": 1796653653.5312846,
       "artifact_hashes": {},
       "external_verdict": null,
       "verifier_identity": "",

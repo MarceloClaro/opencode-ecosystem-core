@@ -1,0 +1,138 @@
+{
+  "schema": "opencode-core/claude-skills-extraction/v1",
+  "round": "R1438",
+  "spec": "specs/SPEC-935-R1438-extracao-skills-claude.md",
+  "observed_at": "2026-12-04",
+  "coordinator": "marceloclaro",
+  "method": "Varredura de SKILL.md nas raízes .claude acessíveis e inventário da federação (HarnessRegistry, SPEC-935-R621); nenhum script de skill foi executado.",
+  "roots": [
+    {
+      "label": "claude:user",
+      "path": "~/.claude/skills",
+      "skills_found": 1,
+      "note": "Perfil global do Claude Code nesta máquina."
+    },
+    {
+      "label": "claude:project",
+      "path": ".claude/skills",
+      "skills_found": 10,
+      "note": "Já versionadas no Core (SPEC-935-R1016)."
+    },
+    {
+      "label": "claude:plugins",
+      "path": "~/.claude/plugins",
+      "skills_found": 0,
+      "note": "Só cache do diretório de plugins e registro de uso do plugin interno agents-md; nenhum plugin instalado."
+    },
+    {
+      "label": "claude:windows",
+      "path": "/mnt/c/Users/<usuario>/.claude",
+      "skills_found": 0,
+      "note": "installed_plugins.json sem plugins; diretório marketplaces vazio; sem skills/."
+    },
+    {
+      "label": "claude:clone-r1431",
+      "path": "~/opencode-ecosystem-core-r1431/.claude/skills",
+      "skills_found": 10,
+      "note": "Cópia byte a byte de .claude/skills do projeto (diff -rq sem diferença); não é fonte nova."
+    }
+  ],
+  "skills": [
+    {
+      "name": "ffmpeg-skill",
+      "source": "~/.claude/skills/ffmpeg-skill",
+      "federation_artifact_id": "claude:skill:user:ffmpeg-skill",
+      "license": "MIT",
+      "decision": "installed_core_copy",
+      "core_path": ".opencode/skills/ffmpeg-skill/SKILL.md",
+      "origin_manifest": ".opencode/skills/ffmpeg-skill/origin.json",
+      "reason": "Única skill fora do repositório; cópia verbatim fixada no commit upstream 1ce2c186."
+    },
+    {
+      "name": "cp-apresentador-em-cena",
+      "source": ".claude/skills/cp-apresentador-em-cena",
+      "federation_artifact_id": "claude:skill:first_party:cp-apresentador-em-cena",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/cp-apresentador-em-cena/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    },
+    {
+      "name": "cp-direcao-de-edicao",
+      "source": ".claude/skills/cp-direcao-de-edicao",
+      "federation_artifact_id": "claude:skill:first_party:cp-direcao-de-edicao",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/cp-direcao-de-edicao/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    },
+    {
+      "name": "cp-estilo-por-referencia",
+      "source": ".claude/skills/cp-estilo-por-referencia",
+      "federation_artifact_id": "claude:skill:first_party:cp-estilo-por-referencia",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/cp-estilo-por-referencia/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    },
+    {
+      "name": "cp-extratora-de-referencia",
+      "source": ".claude/skills/cp-extratora-de-referencia",
+      "federation_artifact_id": "claude:skill:first_party:cp-extratora-de-referencia",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/cp-extratora-de-referencia/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    },
+    {
+      "name": "cp-lettering-com-hierarquia",
+      "source": ".claude/skills/cp-lettering-com-hierarquia",
+      "federation_artifact_id": "claude:skill:first_party:cp-lettering-com-hierarquia",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/cp-lettering-com-hierarquia/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    },
+    {
+      "name": "cp-motion-explicativo",
+      "source": ".claude/skills/cp-motion-explicativo",
+      "federation_artifact_id": "claude:skill:first_party:cp-motion-explicativo",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/cp-motion-explicativo/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    },
+    {
+      "name": "cp-variacoes-controladas",
+      "source": ".claude/skills/cp-variacoes-controladas",
+      "federation_artifact_id": "claude:skill:first_party:cp-variacoes-controladas",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/cp-variacoes-controladas/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    },
+    {
+      "name": "meia-briefing-de-edicao",
+      "source": ".claude/skills/meia-briefing-de-edicao",
+      "federation_artifact_id": "claude:skill:first_party:meia-briefing-de-edicao",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/meia-briefing-de-edicao/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    },
+    {
+      "name": "meia-legendas-e-enquadramento",
+      "source": ".claude/skills/meia-legendas-e-enquadramento",
+      "federation_artifact_id": "claude:skill:first_party:meia-legendas-e-enquadramento",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/meia-legendas-e-enquadramento/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    },
+    {
+      "name": "meia-revisao-economia",
+      "source": ".claude/skills/meia-revisao-economia",
+      "federation_artifact_id": "claude:skill:first_party:meia-revisao-economia",
+      "decision": "already_in_core",
+      "core_path": ".claude/skills/meia-revisao-economia/SKILL.md",
+      "governing_spec": "specs/SPEC-935-R1016-caixa-preta-skills.md"
+    }
+  ],
+  "not_done": [
+    "As dez skills de projeto não foram copiadas para .opencode/skills: já estão no Core e a SPEC-935-R1016 as mantém em .claude/skills como fonte única.",
+    "A cópia global ~/.claude/skills/ffmpeg-skill não foi removida; o Claude Code continua a usá-la.",
+    "O servidor MCP da ffmpeg-skill não foi registrado no opencode.json.",
+    "Nenhum script da ffmpeg-skill foi executado."
+  ]
+}

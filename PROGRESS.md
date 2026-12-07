@@ -7,7 +7,7 @@ contagens das fontes locais; o histórico R414 preservado ao final não represen
 o último estado operacional do Core.
 
 <!-- core-state:start -->
-**341 agentes** · **27 MCPs** · **40 comandos** · **22 checks**
+**341 agentes** · **28 MCPs** · **40 comandos** · **22 checks**
 
 Inventário derivado de [opencode.json](opencode.json) e do [diagnóstico estrutural](marceloclaro/doctor.py). Contagens de configuração e checks não comprovam disponibilidade, autenticação, inferência ou validação externa.
 
@@ -23,33 +23,46 @@ explicam integrações e limites específicos. Recibos datados em `outputs/` e
 `docs/evidence/` são evidências de execuções determinadas; uma suíte interrompida
 não comprova o aceite integral.
 
-## Checkpoint R1275–R1430 — ciência local, voz, memória e geoespaço
+## Checkpoint R1275–R1435 — ciência local, voz, memória, geoespaço e executor Claude
 
-- **Superfície em 03/12/2026 (base `16a046ca`):** 341 agentes, 27 MCPs,
+- **Superfície em 03/12/2026 (base `f1d4f216`):** 341 agentes, 27 MCPs,
   40 comandos, 22 checks, 792 specs, 756 arquivos de teste e 71 skills.
   `doctor`: **17 pass / 5 warn / 0 fail**. Avisos: CLIs externas ausentes,
   nenhum provedor LLM, LiteRT-LM, Colibri e `runai` ausentes.
-- **Ciência local e geoespaço:** R1335 (capacidade geoespacial), R1336 (DEM
-  Terrarium), R1342 (NDVI Crateús), R1344 (mapas) e R1430 (framework
-  científico com GeoTIFF/FITS/SBDB e manifesto de procedência). É engenharia
-  local; não há PDS4, SPICE, efeméride independente ou validação externa.
-- **Voz e memória:** R1371/R1374 (ponte e Piper), R1379 (TUI V2), R1395–R1423
-  (narração, briefing, dossiê, modo aula e explicador), R1424 (memória
-  declarativa `UNVERIFIED`) e R1427–R1429 (autostart e segurança). R1377
-  permanece **em progresso**.
-- **REA, vídeo e câmeras:** R1294 (Ghidra), R1386 (Playwright), R1426
-  (endurecimento do REA), contrato R1326 do `rea-video`, R1329/R1331/R1333
-  (MediaMTX, convite e kit). R1275 (túnel) segue **proposto**.
+- **Ciência local e geoespaço:** R1334, R1335, R1336, R1342, R1344 e R1430. O
+  framework `marceloclaro.science` foi endurecido nos ciclos R1434 (base
+  persistente) e R1435 (fail-closed após revisão independente): manifesto com os
+  três domínios únicos, JSON estrito e sem symlinks; `verify --root`; importação
+  sob demanda; três artefatos reais em `data/science_framework/` (`.gitignore`
+  ancorado em `/data/`, `.gitattributes` sem conversão de fim de linha). É
+  engenharia local; não há PDS4, SPICE, efeméride independente ou validação externa.
+- **Voz e memória:** R1371/R1374, R1379 (TUI V2), R1395–R1423, R1424 (memória
+  `UNVERIFIED`) e R1427–R1429. Os testes dessas specs passam em checkout isolado;
+  em R1393, 3 de 5 testes estão presos a hashes e a um PID do instante da captura.
+- **REA, vídeo e câmeras:** R1275 (túnel), R1276, R1294, R1326–R1333, R1386 e
+  R1426, todos com testes passando; o `status` de R1275, R1276, R1327 e R1334 no
+  front-matter está defasado.
+- **Executor Claude Code CLI:** 2.1.336 na instalação gerenciada do Core,
+  autenticado pelo operador (OAuth); `HarnessRuntime` exercitado por uma chamada
+  direta. O caminho orquestrado (`ecosystem_text_spec` → `ecosystem_run`) não foi
+  exercitado e o instalador verificado deixa o `claude` como *stub* na 2.1.336.
+  Guia: [Claude Code CLI no Core](docs/CLAUDE_CODE_CLI_CORE.md).
 - **Skills e agentes:** R1425 publica a skill de artigo de alto impacto; os
-  agentes geospatial e artigo geográfico entram no catálogo. Skill é instrução,
-  não execução.
-- **Ainda especificado:** R1282–R1324 (workbooks RNA/TEA e artigo v16),
-  R1345–R1364 (artigo de Crateús), R1404–R1417 (piloto de três domínios) e
-  R1327 (Reels). Não tratar como concluído.
-- **Limite:** contagens de configuração não comprovam disponibilidade,
-  autenticação, inferência ou validação. O retrato completo, com links e
-  comandos de reprodução, está em
-  [Estado atual R1430](docs/ESTADO_ATUAL_CORE_R1430.md).
+  agentes geospatial e artigo geográfico entram no catálogo.
+- **Verificação (03/12/2026):** 34 de 83 arquivos de teste das specs R1275–R1430
+  passam em checkout isolado (213 testes); 16 dos que falharam nele passam fora
+  dele (15 no ambiente real e R1430 no científico) e 32 (cadeia RNA/TEA e artigo de
+  Crateús) não foram reexecutados. Testes ligados aos documentos: 0 regressões
+  (17/17 arquivos com falhas idênticas em `HEAD` pristino). Detalhes em
+  [Estado atual R1430](docs/ESTADO_ATUAL_CORE_R1430.md#verificação-de-testes-desta-revisão).
+- **Próximos passos:** (1) corrigir o instalador do Claude Code CLI com spec e
+  testes; (2) exercitar o caminho orquestrado do Claude; (3) reconciliar o campo
+  `status` das specs com a evidência; (4) revisão humana do PDF completo do piloto
+  R1417; (5) tornar R1393 e as cadeias RNA/TEA e de Crateús verificáveis fora da
+  máquina de origem, ou documentá-las como locais.
+- **Limite:** contagens de configuração não comprovam disponibilidade, autenticação,
+  inferência ou validação. O retrato completo, com links e comandos de reprodução,
+  está em [Estado atual R1430](docs/ESTADO_ATUAL_CORE_R1430.md).
 
 ## Checkpoint R1088–R1109 — MCP, autonomia, reconciliação e automação
 
