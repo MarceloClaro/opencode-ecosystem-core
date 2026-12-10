@@ -16,6 +16,10 @@ da camada Metacognitive Interconnect (MCI):
 SAÍDA OBRIGATÓRIA: PORTUGUÊS BRASILEIRO FORMAL
 """
 
+# R1447: as importações do projeto vêm depois de sys.path.insert de propósito, para que
+# o arquivo também rode diretamente; por isso a regra E402 fica desligada neste arquivo.
+# ruff: noqa: E402
+
 import copy
 import math
 import uuid
@@ -437,11 +441,16 @@ class MarceloClaroOrchestrator:
         return snapshot
 
     def perceive(self, topic: str = "general_execution", limit: int = 5) -> Dict[str, Any]:
-        """Consulta o Global Workspace antes de decidir: lições + contexto recente."""
+        """Consulta o Global Workspace antes de decidir: lições + contexto recente.
+
+        R1446: ``relevant_memories`` traz as memórias mais relevantes para o texto
+        do tópico (BM25 sem acentos), não apenas as mais recentes.
+        """
         return {
             "recent_context": metabus.memory.get_recent_context(limit),
             "lessons": metabus.memory.extract_lessons(topic),
             "confidence_ledger": dict(metabus.memory.confidence_ledger),
+            "relevant_memories": metabus.memory.rank_memory(topic, limit=limit),
         }
 
     # ------------------------------------------------------------------

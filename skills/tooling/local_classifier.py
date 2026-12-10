@@ -22,12 +22,12 @@ import time
 import pickle
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
+
+if TYPE_CHECKING:
+    from sklearn.pipeline import Pipeline
 
 # Classificadores disponíveis (tentativa de import)
 __all__ = ["LocalClassifier", "get_classifier"]
@@ -108,6 +108,11 @@ class LocalClassifier:
             labels: lista de rótulos correspondentes
             max_features: máx features TF-IDF
         """
+        # R1447: sklearn só é importado quando há treino.
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.pipeline import Pipeline
+
         unique_labels = sorted(set(labels))
         self._label_map = {l: i for i, l in enumerate(unique_labels)}
         self._reverse_map = {i: l for l, i in self._label_map.items()}

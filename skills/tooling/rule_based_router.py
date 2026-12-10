@@ -23,8 +23,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.tree import DecisionTreeClassifier
 
 # Banco de regras: padrão textual → agente alvo
 # (ordem importa: primeiro match vence para regras)
@@ -141,7 +139,8 @@ class RuleBasedRouter:
 
     def __init__(self, model_path: Optional[str] = None):
         self.text_rules = TEXT_RULES
-        self._train()
+        # R1447: a árvore (e o sklearn) só é carregada na primeira consulta sem regra.
+        self._clf = None
         self.stats = {
             "total_routes": 0,
             "rule_matches": 0,
@@ -152,6 +151,9 @@ class RuleBasedRouter:
 
     def _train(self):
         """Treina DecisionTreeClassifier com dados de exemplo."""
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.tree import DecisionTreeClassifier
+
         texts = [t for t, _ in TRAIN_DATA]
         labels = [l for _, l in TRAIN_DATA]
 
@@ -213,6 +215,8 @@ class RuleBasedRouter:
 
         # 2. Fallback: DecisionTree
         try:
+            if self._clf is None:
+                self._train()
             X = self._vectorizer.transform([text_lower])
             pred = self._clf.predict(X)[0]
             probas = self._clf.predict_proba(X)[0]
@@ -251,7 +255,7 @@ class RuleBasedRouter:
 
     def get_stats(self) -> Dict[str, Any]:
         """Estatísticas do roteador."""
-        return {**self.stats, "agents": len(self._label_to_idx)}
+        return {**self.stats, "agents": len({label for _, label in TRAIN_DATA})}
 
 
 # Singleton
@@ -283,7 +287,7 @@ if __name__ == "__main__":
     ]
 
     print("=== RuleBasedRouter ===")
-    print(f"Regras: {len(router.text_rules)} | Treino: {len(TRAIN_DATA)} amostras | Agentes: {len(router._label_to_idx)}\n")
+    print(f"Regras: {len(router.text_rules)} | Treino: {len(TRAIN_DATA)} amostras | Agentes: {router.get_stats()['agents']}\n")
 
     for task in test_tasks:
         result = router.route(task)

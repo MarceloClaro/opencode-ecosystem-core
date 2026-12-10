@@ -29602,6 +29602,62 @@
       "origin_commit": "",
       "state_merkle_root": "",
       "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1446",
+      "objective": "Eficiência do carregamento de specs e recuperação ranqueada na MCI (PR 12, rascunho) — SPEC-935-R1446",
+      "changes": [
+        "MetaBus.publish_many grava os eventos da carga de specs numa transação e despacha em ordem; falha fecha sem despachar.",
+        "Frontmatter das specs lido com o carregador C do PyYAML (libyaml) quando disponível, com equivalência conferida em todas as specs.",
+        "Busca na memória ignora acentos em português; rank_memory ordena por relevância, inclui lições semânticas, respeita limite e não promove confiança.",
+        "perceive preserva as chaves anteriores e acrescenta memórias relevantes.",
+        "Medição local (3 execuções, Python 3.13): import sdd.spec_engine ~1,0 s -> ~0,35 s; import do orquestrador ~1,9 s -> ~1,2 s; 426 specs e 426 eventos nos dois lados.",
+        "9 testes novos em tests/test_r1446_eficiencia_cognicao.py; o CI do GitHub não rodou por bloqueio de cobrança da conta."
+      ],
+      "score": null,
+      "lessons": [
+        "Gravar eventos em lote reduz custo de E/S sem mudar a ordem observada pelos assinantes, desde que a falha não despache parcialmente.",
+        "Trocar o parser de YAML exige conferir a equivalência em todo o corpus de specs, não em amostras."
+      ],
+      "timestamp": 1796942831.295752,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1447",
+      "objective": "Carga sob demanda de sklearn e sympy no caminho do orquestrador (PR 12, rascunho) — SPEC-935-R1447",
+      "changes": [
+        "RuleBasedRouter treina a árvore (e importa sklearn) só na primeira consulta sem regra; get_stats conta agentes pelos dados de treino.",
+        "LocalClassifier importa sklearn apenas em fit; SymPyEngine informa disponibilidade por importlib.util.find_spec sem importar sympy.",
+        "orchestrator.py declara a isenção E402 dos imports posteriores ao sys.path.insert; o lint do CI (ruff E4,E7,E9,F) passa no arquivo.",
+        "Medição local (mediana de 7, Python 3.12): import do orquestrador 1,85 s -> 0,69 s; import + primeira rota por regra 0,93 s -> 0,08 s; primeira rota por árvore 0,75 s -> 0,73 s.",
+        "9 testes novos em tests/test_r1447_carga_sob_demanda.py (6 RED antes, 9 GREEN depois); saídas do roteador e do classificador iguais às de a23d2e9.",
+        "Passos do CI reproduzidos localmente como substituto do GitHub Actions bloqueado; sem validação externa."
+      ],
+      "score": null,
+      "lessons": [
+        "Imports pesados no topo de módulos do roteamento pagam o custo mesmo quando só a regra é usada; adiar para o primeiro uso preserva o resultado.",
+        "Checar disponibilidade de pacote com find_spec evita importar o pacote só para descobrir que existe."
+      ],
+      "timestamp": 1796942831.3511608,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
     }
   ],
   "legacy_migrations": [
