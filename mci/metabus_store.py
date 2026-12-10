@@ -492,6 +492,17 @@ class MetaBusSQLiteStore:
         except Exception as exc:
             raise MetaBusPersistenceError("metabus_event_persistence_failed") from exc
 
+    def append_events(self, events: list[dict[str, Any]]) -> None:
+        """R1446: grava vários eventos em uma única transação (tudo ou nada)."""
+        if not events:
+            return
+        try:
+            with self._transaction() as connection:
+                for event in events:
+                    self._insert_event(connection, event)
+        except Exception as exc:
+            raise MetaBusPersistenceError("metabus_event_persistence_failed") from exc
+
     @staticmethod
     def _escape_like_prefix(value: str) -> str:
         return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"

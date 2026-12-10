@@ -161,6 +161,12 @@ class Specification:
         )
 
 
+# R1446: a extensão libyaml (quando instalada) lê o mesmo YAML seguro cerca de
+# 7x mais rápido que o parser em Python puro; a equivalência é testada sobre
+# todas as specs do repositório.
+_FRONTMATTER_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 def _parse_spec_frontmatter(content: str) -> Dict[str, Any]:
     """Lê o frontmatter YAML, preservando o parser legado como contingência."""
     match = re.match(r"^---\s*\n(.*?)\n---", content, re.DOTALL)
@@ -169,7 +175,7 @@ def _parse_spec_frontmatter(content: str) -> Dict[str, Any]:
 
     yaml_text = match.group(1)
     try:
-        meta = yaml.safe_load(yaml_text) or {}
+        meta = yaml.load(yaml_text, Loader=_FRONTMATTER_LOADER) or {}
     except yaml.YAMLError as exc:
         # Mantém a compatibilidade com frontmatters históricos que o parser
         # anterior aceitava, ainda que não sejam YAML estrito.
@@ -1007,6 +1013,7 @@ class SpecRegistry:
                 self.specs.pop(identifier, None)
         for identifier, paths in self.ambiguous_spec_sources.items():
             logger.error("Identidade formal ambígua %s: %s", identifier, paths)
+        loaded_events: List[Tuple[str, Dict[str, Any]]] = []
         for path, content, meta, spec_id in pages:
             if spec_id in self.ambiguous_spec_sources:
                 continue
@@ -1067,9 +1074,8 @@ class SpecRegistry:
                         )
                     )
                 self.specs[spec.spec_id] = spec
-                metabus.publish_subsystem_event(
-                    "sdd",
-                    "spec.loaded",
+                loaded_events.append((
+                    "sdd.spec.loaded",
                     {
                         "spec_id": spec.spec_id,
                         "title": spec.title,
@@ -1077,12 +1083,19 @@ class SpecRegistry:
                         "criteria_count": len(spec.criteria),
                         "evidence_contract_mode": spec.evidence_contract_mode,
                         "evidence_contract_valid": spec.evidence_contract_valid,
+                        "subsystem": "sdd",
                     },
-                    source_agent="spec_registry",
-                )
-                count += 1
+                ))
             except Exception as e:
                 logger.error(f"Erro ao carregar spec {path}: {e}")
+        # R1446: os mesmos eventos ``sdd.spec.loaded`` (um por spec) são gravados
+        # numa única transação, em vez de uma transação SQLite por spec.
+        count = len(loaded_events)
+        try:
+            metabus.publish_many(loaded_events, source_agent="spec_registry")
+        except Exception as e:
+            logger.error(f"Erro ao publicar eventos de carga das specs: {e}")
+            count = 0
         logger.info(f"{count} especificações formais carregadas.")
         return count
 

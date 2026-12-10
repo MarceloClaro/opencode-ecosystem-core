@@ -14,10 +14,13 @@ SAÍDA OBRIGATÓRIA: PORTUGUÊS BRASILEIRO FORMAL
 """
 
 import os
+import re
 import json
 import uuid
 import logging
 import math
+import unicodedata
+from collections import Counter
 from numbers import Real
 from typing import Dict, List, Any, Optional, Callable
 from datetime import datetime, timezone
@@ -96,6 +99,26 @@ def _validate_reflection_text(value: Any, field: str, max_length: int) -> str:
     if len(value) > max_length:
         raise ValueError(f"{field} excede {max_length} caracteres.")
     return value
+
+
+def fold_text(value: str) -> str:
+    """R1446: minúsculas sem acentos, para buscas em português ("validação" ~ "validacao")."""
+    decomposed = unicodedata.normalize("NFKD", value.casefold())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+_TOKEN_RE = re.compile(r"[a-z0-9_]+")
+# Palavras funcionais frequentes em PT-BR/EN que não distinguem memórias.
+_STOPWORDS = frozenset(
+    "para pela pelo pelas pelos com como uma umas uns que nao sem sob sobre entre "
+    "dos das nos nas aos este esta isso essa esse the and for with from this that "
+    "are was were not".split()
+)
+
+
+def _tokens(text: str) -> List[str]:
+    return [t for t in _TOKEN_RE.findall(fold_text(text))
+            if len(t) > 2 and t not in _STOPWORDS]
 
 
 def memory_entry_text(entry: Dict[str, Any]) -> str:
@@ -227,13 +250,14 @@ class MetacognitiveMemory:
         limit = _validate_memory_limit(limit)
         if limit == 0:
             return []
-        q = (query or "").lower().strip()
+        # R1446: comparação sem acentos nem caixa ("validacao" encontra "validação").
+        q = fold_text(query or "").strip()
         if not q:
             return []
         tokens = [t for t in q.split() if len(t) > 2]
 
         def _matches(hay: str) -> bool:
-            hay_l = hay.lower()
+            hay_l = fold_text(hay)
             if q in hay_l:
                 return True
             if tokens and all(t in hay_l for t in tokens):
@@ -247,7 +271,7 @@ class MetacognitiveMemory:
         for entry in reversed(self.episodic):
             if not isinstance(entry, dict):
                 continue
-            hay = memory_entry_text(entry).lower()
+            hay = memory_entry_text(entry)
             if _matches(hay):
                 results.append({"kind": "episodic", **entry})
                 if len(results) >= limit:
@@ -260,7 +284,7 @@ class MetacognitiveMemory:
                 topic,
                 json.dumps(data.get("lessons", []), ensure_ascii=False),
                 json.dumps(data.get("metadata", {}), ensure_ascii=False),
-            ]).lower()
+            ])
             if _matches(hay):
                 results.append({
                     "kind": "semantic",
@@ -271,6 +295,73 @@ class MetacognitiveMemory:
                 if len(results) >= limit:
                     return results
         return results
+
+    # Parâmetros BM25 usuais (Robertson & Zaragoza, 2009) e meia-vida de
+    # recência expressa em número de episódios mais novos.
+    RANK_K1 = 1.2
+    RANK_B = 0.75
+    RANK_RECENCY_HALF_LIFE = 50
+
+    def rank_memory(self, query: str, limit: int = 10) -> List[Dict[str, Any]]:
+        """R1446: recupera memórias por relevância (BM25 + recência), sem acentos.
+
+        Considera entradas episódicas e lições semânticas. Cada item devolvido
+        traz ``kind`` e ``relevance`` (> 0). É uma leitura: não grava episódios
+        nem altera o ``confidence_ledger``. Relevância lexical não é inferência
+        semântica nem validação.
+        """
+        limit = _validate_memory_limit(limit)
+        if limit == 0:
+            return []
+        query_terms = set(_tokens(query or ""))
+        if not query_terms:
+            return []
+
+        docs: List[tuple] = []  # (item, termos, fator de recência)
+        total = len(self.episodic)
+        for index, entry in enumerate(self.episodic):
+            if not isinstance(entry, dict):
+                continue
+            age = total - 1 - index
+            recency = 1.0 / (1.0 + age / self.RANK_RECENCY_HALF_LIFE)
+            docs.append(({"kind": "episodic", **entry},
+                         Counter(_tokens(memory_entry_text(entry))), recency))
+        for topic, data in self.semantic.items():
+            if not isinstance(data, dict):
+                continue
+            lessons = data.get("lessons", [])
+            metadata = data.get("metadata", {})
+            text = " ".join([
+                str(topic),
+                json.dumps(lessons, ensure_ascii=False, default=str),
+                json.dumps(metadata, ensure_ascii=False, default=str),
+            ])
+            docs.append(({"kind": "semantic", "topic": topic, "lessons": lessons,
+                          "metadata": metadata}, Counter(_tokens(text)), 1.0))
+        if not docs:
+            return []
+
+        n_docs = len(docs)
+        avg_len = sum(sum(terms.values()) for _, terms, _ in docs) / n_docs or 1.0
+        doc_freq = {term: sum(1 for _, terms, _ in docs if term in terms)
+                    for term in query_terms}
+        idf = {term: math.log(1.0 + (n_docs - df + 0.5) / (df + 0.5))
+               for term, df in doc_freq.items()}
+
+        scored = []
+        for order, (item, terms, recency) in enumerate(docs):
+            length = sum(terms.values())
+            score = 0.0
+            for term in query_terms:
+                tf = terms.get(term, 0)
+                if tf:
+                    norm = tf + self.RANK_K1 * (1 - self.RANK_B + self.RANK_B * length / avg_len)
+                    score += idf[term] * tf * (self.RANK_K1 + 1) / norm
+            if score > 0:
+                scored.append((score * recency, order, item))
+        # Empate: o mais recente primeiro (ordem de inserção maior).
+        scored.sort(key=lambda row: (-row[0], -row[1]))
+        return [{**item, "relevance": round(score, 6)} for score, _, item in scored[:limit]]
 
     def upsert_semantic_topic(self, topic: str,
                               lesson: Optional[str] = None,
@@ -357,14 +448,16 @@ class MetaBus:
         # O evento só pode ser observado localmente depois de um commit
         # durável. Falha de persistência bloqueia o despacho.
         self.memory._ensure_store().append_event(event)
+        return self._dispatch(event)
 
-        # Roteamento
+    def _dispatch(self, event: Dict[str, Any]) -> int:
+        """Roteia um evento já persistido aos assinantes do tópico e ao wildcard."""
+        topic = event["topic"]
         # Copiar impede que o wildcard seja anexado permanentemente à lista do
         # tópico a cada publicação.
         handlers = list(self.subscribers.get(topic, []))
         if topic != "*":
-            handlers.extend(list(self.subscribers.get("*", []))) # Wildcard
-        
+            handlers.extend(list(self.subscribers.get("*", [])))
         dispatched = 0
         for handler in handlers:
             try:
@@ -372,8 +465,28 @@ class MetaBus:
                 dispatched += 1
             except Exception as e:
                 logger.error(f"Erro no handler do evento {topic}: {e}")
-                
         return dispatched
+
+    def publish_many(self, items: List[tuple], source_agent: str = "system") -> int:
+        """R1446: publica vários eventos com um único commit durável.
+
+        Cada item é ``(topic, payload)``. Os eventos são idênticos aos de
+        ``publish``; só são despachados depois do commit e na ordem dada. Se a
+        gravação falhar, nenhum evento é despachado (fail-closed).
+        """
+        events = []
+        for topic, payload in items:
+            events.append({
+                "event_id": str(uuid.uuid4()),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "topic": topic,
+                "source": source_agent,
+                "payload": payload,
+            })
+        if not events:
+            return 0
+        self.memory._ensure_store().append_events(events)
+        return sum(self._dispatch(event) for event in events)
 
     def publish_legal_event(self, event_name: str, domain_id: str,
                             payload: Dict[str, Any],
