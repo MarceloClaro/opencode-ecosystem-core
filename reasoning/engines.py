@@ -26,6 +26,7 @@ Motores:
 from __future__ import annotations
 
 import ast
+import importlib.util
 import math
 import operator
 import re
@@ -500,11 +501,8 @@ class SymPyEngine:
     name = "sympy"
 
     def __init__(self):
-        try:
-            import sympy  # noqa: F401
-            self.available = True
-        except ImportError:
-            self.available = False
+        # R1447: só verifica se o SymPy existe; o import acontece em reason().
+        self.available = importlib.util.find_spec("sympy") is not None
 
     def reason(self, query: str, expression: Optional[str] = None) -> ReasoningResult:
         started = time.time()

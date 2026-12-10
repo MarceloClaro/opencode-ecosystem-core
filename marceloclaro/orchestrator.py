@@ -16,6 +16,10 @@ da camada Metacognitive Interconnect (MCI):
 SAÍDA OBRIGATÓRIA: PORTUGUÊS BRASILEIRO FORMAL
 """
 
+# R1447: as importações do projeto vêm depois de sys.path.insert de propósito, para que
+# o arquivo também rode diretamente; por isso a regra E402 fica desligada neste arquivo.
+# ruff: noqa: E402
+
 import copy
 import math
 import uuid
