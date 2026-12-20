@@ -1,0 +1,84 @@
+{
+  "schema": "opencode-core/gguf-selection/v1",
+  "spec": "SPEC-935-R1466",
+  "observed_at": "2026-12-20",
+  "repo_id": "QuantStack/Wan2.2-I2V-A14B-GGUF",
+  "repo_sha": "6c6717459277",
+  "files": [
+    {
+      "repo_id": "QuantStack/Wan2.2-I2V-A14B-GGUF",
+      "file": "HighNoise/Wan2.2-I2V-A14B-HighNoise-Q2_K.gguf",
+      "size": 5300957696,
+      "sha256": "8426c0c02a2878f4f20c28a620a1516787045a7a56301f5b6a1d91198c15a8c1",
+      "license": "apache-2.0",
+      "observed_at": "2026-12-20",
+      "path": "external/models/QuantStack/Wan2.2-I2V-A14B-GGUF/HighNoise/Wan2.2-I2V-A14B-HighNoise-Q2_K.gguf",
+      "present": true,
+      "actual_size": 5300957696,
+      "size_matches": true,
+      "actual_sha256": "8426c0c02a2878f4f20c28a620a1516787045a7a56301f5b6a1d91198c15a8c1",
+      "sha256_matches": true
+    },
+    {
+      "repo_id": "QuantStack/Wan2.2-I2V-A14B-GGUF",
+      "file": "LowNoise/Wan2.2-I2V-A14B-LowNoise-Q2_K.gguf",
+      "size": 5300957696,
+      "sha256": "384b33bfebf1e3277abc2373b9d55d9672e49f3cfa92887161a6c72dd479ec5d",
+      "license": "apache-2.0",
+      "observed_at": "2026-12-20",
+      "path": "external/models/QuantStack/Wan2.2-I2V-A14B-GGUF/LowNoise/Wan2.2-I2V-A14B-LowNoise-Q2_K.gguf",
+      "present": true,
+      "actual_size": 5300957696,
+      "size_matches": true,
+      "actual_sha256": "384b33bfebf1e3277abc2373b9d55d9672e49f3cfa92887161a6c72dd479ec5d",
+      "sha256_matches": true
+    },
+    {
+      "repo_id": "QuantStack/Wan2.2-I2V-A14B-GGUF",
+      "file": "VAE/Wan2.1_VAE.safetensors",
+      "size": 253815318,
+      "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+      "license": "apache-2.0",
+      "observed_at": "2026-12-20",
+      "path": "external/models/QuantStack/Wan2.2-I2V-A14B-GGUF/VAE/Wan2.1_VAE.safetensors",
+      "present": true,
+      "actual_size": 253815318,
+      "size_matches": true,
+      "actual_sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+      "sha256_matches": true
+    }
+  ],
+  "verified": true,
+  "total_bytes": 10855730710,
+  "rejected": [
+    {
+      "repo_id": "unsloth/LTX-2.5-GGUF",
+      "license": "other",
+      "reason": "license=other; operador manteve pending em 2026-12-20; 479 GB no repo"
+    },
+    {
+      "repo_id": "tencent/HunyuanVideo-1.5",
+      "license": "other",
+      "reason": "license=other; operador manteve pending em 2026-12-20"
+    },
+    {
+      "repo_id": "MiniMaxAI/MiniMax-H3",
+      "license": "other",
+      "reason": "license=other; operador manteve pending em 2026-12-20"
+    },
+    {
+      "repo_id": "Lightricks/LTX-2.5",
+      "license": "other",
+      "reason": "license=other e gated=auto; repo distinto de LTX-Video (Apache-2.0)"
+    }
+  ],
+  "runtime_executed": false,
+  "scripts_executed": [],
+  "mcp_installed": [],
+  "agents_registered": [],
+  "skills_registered": [],
+  "opencode_json_sha256": "1c055dea8d2c1906799775145c04a142f8763acb1362822075ed142cb5d583d8",
+  "activated_json_sha256": "f88eff64f56910b35ec0bf461b6c846d1bb3062cc60dd14fda42dcf820a6cbd4",
+  "legal_notice": "Somente apache-2.0 autorizado; pesos baixados não são runtime integrado.",
+  "sha256": "21886889c51e0c84944de52169389ced93d4877f5c0c78c835a89870c6538332"
+}

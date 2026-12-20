@@ -1,0 +1,627 @@
+{
+  "schema": "opencode-core/skill-pack/v1",
+  "spec": "SPEC-935-R1469",
+  "observed_at": "2026-12-20",
+  "authorization": "operador autorizou a adoção em 2026-12-20",
+  "source": {
+    "repo": "zenstory-ai/drama-skills",
+    "url": "https://github.com/zenstory-ai/drama-skills.git",
+    "commit": "624e9ec85be0450262d1610b43f6cf7ab4ed9337",
+    "commit_date": "2026-12-18T23:20:16+08:00",
+    "spdx": "MIT",
+    "license_source": "LICENSE (MIT, Copyright (c) 2026 drama-skills contributors) + GitHub API",
+    "snapshot_path": "external/video-studios/drama-skills"
+  },
+  "skills": [
+    "short-drama",
+    "short-drama-assets",
+    "short-drama-develop",
+    "short-drama-image-prompts",
+    "short-drama-novel-analyze",
+    "short-drama-review",
+    "short-drama-storyboard",
+    "short-drama-video-prompts",
+    "short-drama-write"
+  ],
+  "excluded": [
+    {
+      "name": "short-drama-produce",
+      "reason": "adaptadores de rede, chaves de API e geração paga; exige consentimento e provedor do operador"
+    },
+    {
+      "name": "short-drama-edit",
+      "reason": "subprocess/shutil com ffmpeg; sobrepõe ffmpeg-skill e video-editor-universal"
+    },
+    {
+      "name": "short-drama-breakdown",
+      "reason": "subprocess/shutil com ffmpeg/ffprobe para medir vídeo de referência"
+    }
+  ],
+  "limits": [
+    "Conteúdo upstream em chinês; o agente responde no idioma do usuário, mas as instruções da skill são chinesas.",
+    "short-drama/scripts/dashboard_server.py (servidor local com subprocess/urllib) é instalado como arquivo e não deve ser executado sem consentimento explícito.",
+    "Nenhum script do pacote foi executado nesta rodada; são skills de referência e autoria."
+  ],
+  "files": [
+    {
+      "path": ".opencode/skills/short-drama/SKILL.md",
+      "sha256": "07fd66778be86be4eb9b5dc8f52ed6962ba90d55aaae0d5f0fcfa8c3bcd556b7",
+      "bytes": 10521
+    },
+    {
+      "path": ".opencode/skills/short-drama/agents/openai.yaml",
+      "sha256": "d28698dc92fcae5209658fb235e1661a4ffef9aa145066e4571305192a51d694",
+      "bytes": 356
+    },
+    {
+      "path": ".opencode/skills/short-drama/assets/dashboard/app.js",
+      "sha256": "c46a5f8e3800766a1fed0fe97ede0cb3fd44d3333a7a9a1728c7dab70c0f0693",
+      "bytes": 167300
+    },
+    {
+      "path": ".opencode/skills/short-drama/assets/dashboard/index.html",
+      "sha256": "d64d81049f3970185af239f4934b3c519ca417c4fd5fe7c8984a517ec2015e3c",
+      "bytes": 1891
+    },
+    {
+      "path": ".opencode/skills/short-drama/assets/dashboard/styles.css",
+      "sha256": "e7b8048a3cd145a53301fc5f5bfc59f380a67be6f518637d609b96051f76cde1",
+      "bytes": 72496
+    },
+    {
+      "path": ".opencode/skills/short-drama/assets/dashboard/tokens.css",
+      "sha256": "d4fc891ff971d9c06f8a2b1c0dbd86d741e4c1c81b354740dce011d34e969226",
+      "bytes": 13903
+    },
+    {
+      "path": ".opencode/skills/short-drama/assets/project-template/short-drama.json",
+      "sha256": "4fac682fff7b69fb226c64ac4acdec63f100a44f14cb82e0d7ff194f1e0b5adb",
+      "bytes": 858
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/audience-reveal.md",
+      "sha256": "0e6e5026c4184e83ab322722acdbee3fd10b9c2b3d8fc592858f9b0cda32589e",
+      "bytes": 869
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/creator-documents.md",
+      "sha256": "834c66898a7aad973adb8606136c3444c1fb206b178425aae5584be50cacda22",
+      "bytes": 11994
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/form-cards/Q版表达.md",
+      "sha256": "e789c0a047f36b7f8700796391221f9e3ba83193e0b2064dcf37b0d9673151a4",
+      "bytes": 1265
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/form-cards/二维动态漫.md",
+      "sha256": "67db6a1347c2f8f4d7a852939dde8ab606e15bbe0ca94ca7ed9a29bbcf2393a5",
+      "bytes": 1308
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/form-cards/国漫二次元.md",
+      "sha256": "14600805c0c4f48f97fce74394eef2af456cdf13b0cf96ea7236a678e78a325f",
+      "bytes": 1253
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/form-cards/实拍.md",
+      "sha256": "aca9dda5e7f1df5de84fad45939708454bf1509a96c3a22ddd7a218579b9fafc",
+      "bytes": 1205
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/form-cards/水墨笔触.md",
+      "sha256": "43ab925ed730dec2cfd9962072bb02fa86b443b8463bcaacaab1287bf6469ac1",
+      "bytes": 1410
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/form-cards/风格化三维.md",
+      "sha256": "760b5c0e76118433afb085a00e8a116f57762acda3c6cfe393701d173d5105e4",
+      "bytes": 1371
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/knowhow-index.md",
+      "sha256": "77f30d50d952353dae5e6492707dc2756f01525abab6663b7785dd068c62eb95",
+      "bytes": 2623
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/pickup-and-alternate.md",
+      "sha256": "fb31e8bbcc144975dbb3470afc226de11ba5917dc3b222aa1dd087d282fe744a",
+      "bytes": 1103
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/production-form-profiles.md",
+      "sha256": "9b30da2a596f0b2f1083b18bb0fd23b86dc60d5d97a3d26f6bd00b6a11e67bd2",
+      "bytes": 3699
+    },
+    {
+      "path": ".opencode/skills/short-drama/references/reference-roles.md",
+      "sha256": "fc8d62b6eb77ebe0d057c56490252b287ab4e0a0f4af435b851c5d156be09a0b",
+      "bytes": 3280
+    },
+    {
+      "path": ".opencode/skills/short-drama/scripts/creator_markdown_check.py",
+      "sha256": "0a0f2859b55855ebdb6df5e68b066493dec2272402a6ca3949132225082dd59b",
+      "bytes": 141882
+    },
+    {
+      "path": ".opencode/skills/short-drama/scripts/creator_views.py",
+      "sha256": "ede69ba046260f2ced6cd484dbc98789fa0d5fc5a838baabbf63142cee194ba8",
+      "bytes": 68001
+    },
+    {
+      "path": ".opencode/skills/short-drama/scripts/dashboard_server.py",
+      "sha256": "998f542e6b68485b49268ad1c38d908cf672a93348a42fc038764d670f60f78c",
+      "bytes": 94660
+    },
+    {
+      "path": ".opencode/skills/short-drama/scripts/project_tool.py",
+      "sha256": "c9bd77afc9d0035f227c2338c58546f9c5117fe9e71966ca21558ac4ad296380",
+      "bytes": 124729
+    },
+    {
+      "path": ".opencode/skills/short-drama-assets/SKILL.md",
+      "sha256": "050bbbba6452a35e01e0d0360d2aae650b541db1ec5280d5d368fa16af0fa344",
+      "bytes": 4376
+    },
+    {
+      "path": ".opencode/skills/short-drama-assets/agents/openai.yaml",
+      "sha256": "17d8b7e7c7b59ba62e9bbf99b5933f3530def3e3fdc8c0bd82140b7eff01b257",
+      "bytes": 330
+    },
+    {
+      "path": ".opencode/skills/short-drama-assets/references/asset-design-guide.md",
+      "sha256": "51d6146adb805b7c8b008a3458875a67dd57dce78b3bfcaa97f5a3ea07ab9477",
+      "bytes": 11628
+    },
+    {
+      "path": ".opencode/skills/short-drama-assets/references/continuity-and-locks.md",
+      "sha256": "16a01e544e9df9e2a843af130dd337362308b569a89839439b6d44d38bd308b8",
+      "bytes": 5467
+    },
+    {
+      "path": ".opencode/skills/short-drama-assets/references/stage-contract.md",
+      "sha256": "7dae4b1d3c71fff7b2ca664caed2eee2f0757390af060df0078527174507e84c",
+      "bytes": 4505
+    },
+    {
+      "path": ".opencode/skills/short-drama-assets/references/voice-direction.md",
+      "sha256": "fa8da5a9191524617cfe2685e3c401e4a99b640181d7407e70960a600a233c3c",
+      "bytes": 5622
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/SKILL.md",
+      "sha256": "e72a5dd0ecab7714e40c0a2c2a1ecb43d1258fbaa51b51123e4b5118a3fd238f",
+      "bytes": 8442
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/agents/openai.yaml",
+      "sha256": "ebd5c68b1bb831eb672d68456ecb82828ae58787909e1c6c2139adf8a9c68968",
+      "bytes": 343
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/assets/adaptation-map.example.jsonl",
+      "sha256": "1f8984724c3c62e526f04e4c98fce0172fa1673e826cb81caa3bf0f85c5c7ab4",
+      "bytes": 1017
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/assets/creative-brief.md",
+      "sha256": "443d79b748cbfce68f22b667f4e872a81d229f16eb49d5fd86cfe86919a3062c",
+      "bytes": 3679
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/assets/episode-map.jsonl",
+      "sha256": "1baff5d1ac70474cf4404acbf27ada1225361a15a8d22136ba1d2090f504115a",
+      "bytes": 262
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/assets/story-engine.md",
+      "sha256": "0f60d1b9c8b0fc257a0af00f42e13fcd09938d008a4a5a4614bf4b166380f8ef",
+      "bytes": 3202
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/adaptation-craft.md",
+      "sha256": "d750c24c66dedd192a17b82607d6f58cd89d8bd83c1c1db1f1e3f6ee98c31e10",
+      "bytes": 8838
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/director-brief-craft.md",
+      "sha256": "7ea495afae340a3c67529588ea90c2675db5234b9cfe23b95cbe5317a46d206c",
+      "bytes": 5641
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/episode-architecture.md",
+      "sha256": "3c0e19ba472a888d4f668a2e63f8dc74c86e0817e829ea9cbaf5762d3a4a02ff",
+      "bytes": 14480
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-and-hook-playbook.md",
+      "sha256": "9329d13b48a4bc9b77945dcf3207bb90904cf0b30e4d89b2ac7e04237ef41a00",
+      "bytes": 9959
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/亲子隐秘.md",
+      "sha256": "2330526e5e6419a4450134cd1ff454ccd6f7e952506ac53576c2a94936e8c262",
+      "bytes": 2259
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/仙侠修真.md",
+      "sha256": "6744187a3d913848fee0fa1afbc9d6ac12c28992027a902d9080fcf4151a3d26",
+      "bytes": 2068
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/动作任务.md",
+      "sha256": "8eefe73861e730b1cfa692e2387c535d72ad610375a50a023eeaac8b1bc490b2",
+      "bytes": 1946
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/古装权谋.md",
+      "sha256": "f5ceed2caa3b5f8df393acd7340779a31e0b40d65b7db29d1292a48dec1a50da",
+      "bytes": 1923
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/复仇打脸.md",
+      "sha256": "8903d863cc41c69449ae8bda512399a70e87990019ae075f1fe5164f6222c139",
+      "bytes": 2195
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/家庭关系.md",
+      "sha256": "b015704779ccc7072109ab2c125064118cbb630f06fb8fcf4636c4cb777b2754",
+      "bytes": 2055
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/悬疑规则.md",
+      "sha256": "ecc8c71a24f5e10301d6709eced299b3cde55530006365590d76a9d5399b49a1",
+      "bytes": 1935
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/生活流.md",
+      "sha256": "41d0dd2b644eff64fe680c8fbd81a481c4f9f184a2e16507de831d3e6ab8c213",
+      "bytes": 1977
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/破镜重圆.md",
+      "sha256": "3cfcba48b3620743cbac7c83bf77a4cef4ad422f35aeb4abe4b2ea2fe1c4cda3",
+      "bytes": 2231
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/系统流.md",
+      "sha256": "c2cb5184d9f9a4a9066e6695c25d5f56280b63aa1bece1c05f418eb7af870f1c",
+      "bytes": 2384
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/职场喜剧.md",
+      "sha256": "26454c19bc7b1fe355e7a92b33e50d94cb81d0ed7e128cea624b5a6a0ccde5a6",
+      "bytes": 2134
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/豪门婚恋.md",
+      "sha256": "1678f7706785afda13780e938746e414a554ce6bb449813e6eab3e71a0e24b3e",
+      "bytes": 2123
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/身份错位.md",
+      "sha256": "8bc39f3d07d7f634af1a733d05a95f1e21bfd747c55e4eb23ccc86febc35ed5e",
+      "bytes": 1967
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/逆袭.md",
+      "sha256": "287eb387981f3f4be5651dc90e9ef8c3e49c8468cca81a6fb7dd5da9ef0308b8",
+      "bytes": 1729
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards/重生穿越.md",
+      "sha256": "ac0b0f38f289c235abe655e87f9e1032c761c1dc402a74899e0c5ccd60055878",
+      "bytes": 2207
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/genre-cards.md",
+      "sha256": "ca0afe8ed26e2cf8adb596cb309c56a95f44a30147bf2c0d7fc05311637adb27",
+      "bytes": 4054
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/multi-episode-intake.md",
+      "sha256": "9a4dec3415a72346bb7f577c4915994cbf1079d984e2acdfbc2097a2672293d4",
+      "bytes": 4411
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/stage-contract.md",
+      "sha256": "2f37f6113c7f109c2ed386dbf2ec77398f9f9847f8767a8bf892c84292b72c14",
+      "bytes": 4325
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/references/story-and-character-craft.md",
+      "sha256": "2ff2d6c0172d2d4361ae280301b2c8fb06ccd7b563ab720e4c8bc379e87af39c",
+      "bytes": 13852
+    },
+    {
+      "path": ".opencode/skills/short-drama-develop/scripts/episode_intake.py",
+      "sha256": "56f22aa2537c9caf9176fcd8fd14c712206d786b94eae23d206481474aa96732",
+      "bytes": 47681
+    },
+    {
+      "path": ".opencode/skills/short-drama-image-prompts/SKILL.md",
+      "sha256": "ad0694970d6101bde13fda24d7edd572935fea8fd014fbfa6d80b5daab7d0c94",
+      "bytes": 4373
+    },
+    {
+      "path": ".opencode/skills/short-drama-image-prompts/agents/openai.yaml",
+      "sha256": "6131701cf2eebe5531d2fa1934ddd62fe6b304aced8b9ea472e7bc17e1dd4d2d",
+      "bytes": 365
+    },
+    {
+      "path": ".opencode/skills/short-drama-image-prompts/references/format-spec.md",
+      "sha256": "6bbb897707412e90da028f460fca1c7bfdf501c58e444f78609d671240e1bc73",
+      "bytes": 2857
+    },
+    {
+      "path": ".opencode/skills/short-drama-image-prompts/references/sheet-prompt-guide.md",
+      "sha256": "e9fb4f4581a6b5850967a48f232205cea055fb543565ce67a37e4d72abbbc1c7",
+      "bytes": 8493
+    },
+    {
+      "path": ".opencode/skills/short-drama-image-prompts/references/stage-contract.md",
+      "sha256": "2d67da758ced81721b9c106dd7424583f93819eb5f727b26204e1c190ba84bd2",
+      "bytes": 3126
+    },
+    {
+      "path": ".opencode/skills/short-drama-image-prompts/references/variants-and-edits.md",
+      "sha256": "3d72e31294d9345352f6bba7c536e48ae724da16d95c6cd8c1ddb28fe86ddfe8",
+      "bytes": 3622
+    },
+    {
+      "path": ".opencode/skills/short-drama-novel-analyze/SKILL.md",
+      "sha256": "13fc22af1e5251c5ee74bf47a6ee91466f8527200d6b387592f72cc6cc591b8b",
+      "bytes": 8785
+    },
+    {
+      "path": ".opencode/skills/short-drama-novel-analyze/agents/openai.yaml",
+      "sha256": "14fab04dc9cd539db910dfcfb6224f3ec01891fbbfa3c86edfc23ccaa2df22b3",
+      "bytes": 326
+    },
+    {
+      "path": ".opencode/skills/short-drama-novel-analyze/references/adaptation-triage.md",
+      "sha256": "c04b4f152437e15a8e8fea82d48417d2837b65d4a2a21c58f6b479482c1a2801",
+      "bytes": 2762
+    },
+    {
+      "path": ".opencode/skills/short-drama-novel-analyze/references/adaptation-value.md",
+      "sha256": "74502065f034e6930ce9f512a17f64f0c242925b1bca0063ae8e58f91bc8de50",
+      "bytes": 7925
+    },
+    {
+      "path": ".opencode/skills/short-drama-novel-analyze/references/chapter-extraction.md",
+      "sha256": "dbb51569e0034dfb90683a48f17f474df63e81365ec5617b20203eb40c745df4",
+      "bytes": 6642
+    },
+    {
+      "path": ".opencode/skills/short-drama-novel-analyze/references/stage-contract.md",
+      "sha256": "1bbd3541ac9d49a7b9d9c5d675b52f8179866dfe8de9c06fc128efde9bf9b6d0",
+      "bytes": 3355
+    },
+    {
+      "path": ".opencode/skills/short-drama-novel-analyze/scripts/novel_index.py",
+      "sha256": "6f782c96f6d6939542b1cd15adecfe84aac581796f8674f1d71edbdff722aa0c",
+      "bytes": 42971
+    },
+    {
+      "path": ".opencode/skills/short-drama-review/SKILL.md",
+      "sha256": "e6e19374e281fa191672e922ce343bcb094862b747e551056aa76da02f840c0d",
+      "bytes": 7588
+    },
+    {
+      "path": ".opencode/skills/short-drama-review/agents/openai.yaml",
+      "sha256": "920d6ecc66cf8e29fd4bd54830f67077846a41458fcd12b43c6b99bb02939479",
+      "bytes": 348
+    },
+    {
+      "path": ".opencode/skills/short-drama-review/references/anti-template-repair.md",
+      "sha256": "574d55c681f535c820fee82c0ae1a5d84992debf8f0b4c7af58125e6c938b2c2",
+      "bytes": 4454
+    },
+    {
+      "path": ".opencode/skills/short-drama-review/references/generated-media.md",
+      "sha256": "9b9b6970559e55df51aa666ebcffa05d5dbe75365a38e71dad6ad3d81bd26fcb",
+      "bytes": 10055
+    },
+    {
+      "path": ".opencode/skills/short-drama-review/references/rubric-assets-prompts.md",
+      "sha256": "5af2204bb782dc3aabfd8987fc3765119222c318700226ba6c2ce55dbdd0b22b",
+      "bytes": 4316
+    },
+    {
+      "path": ".opencode/skills/short-drama-review/references/rubric-source-analysis.md",
+      "sha256": "5dc9f6902f17cf861de9f2c482fc93b28ab047b8be25fd2e21ba7e721de6ea81",
+      "bytes": 4252
+    },
+    {
+      "path": ".opencode/skills/short-drama-review/references/rubric-story-script.md",
+      "sha256": "4e4214b40e86b71ab5bb9f1220190173edc096523e570fb31ff66e6d061eb63b",
+      "bytes": 7464
+    },
+    {
+      "path": ".opencode/skills/short-drama-review/references/rubric-visual-motion.md",
+      "sha256": "6d30323a68e1bcab09ec2112386dcd1c9b01b48ca4413c449c6f255e0a7602c0",
+      "bytes": 7469
+    },
+    {
+      "path": ".opencode/skills/short-drama-review/references/stage-contract.md",
+      "sha256": "69f34e7f10efc9aac86149f11a1d79541249140816e4c406b8024b4e189c28a9",
+      "bytes": 1878
+    },
+    {
+      "path": ".opencode/skills/short-drama-storyboard/SKILL.md",
+      "sha256": "8871d78f22f06b0e27d5cad227a5763852d9fa1d55be795bbf88f69f3394141a",
+      "bytes": 8400
+    },
+    {
+      "path": ".opencode/skills/short-drama-storyboard/agents/openai.yaml",
+      "sha256": "10dd66679cb878a7b69ff8ed03328fde6aeba7803409195182115bce796b8d8d",
+      "bytes": 316
+    },
+    {
+      "path": ".opencode/skills/short-drama-storyboard/references/blocking-playbooks.md",
+      "sha256": "6381bc79adda4b8a2a53f6c8766c4efebef92b065f679436fd1438ad29201f34",
+      "bytes": 5332
+    },
+    {
+      "path": ".opencode/skills/short-drama-storyboard/references/fight-craft.md",
+      "sha256": "5204b067db31aabb223bab3e9b7a90f47a1735d647c494b3671d08d93a855273",
+      "bytes": 4069
+    },
+    {
+      "path": ".opencode/skills/short-drama-storyboard/references/format-spec.md",
+      "sha256": "c00f20104cf806a5904381cd295546e650db525d1950010fe861d9c45b842d6c",
+      "bytes": 7092
+    },
+    {
+      "path": ".opencode/skills/short-drama-storyboard/references/keyframe-craft.md",
+      "sha256": "f06cdec85dc19eed400f5eaf37be7a4e05794a4eb9577aea84df3ed9c81849d5",
+      "bytes": 8022
+    },
+    {
+      "path": ".opencode/skills/short-drama-storyboard/references/screenplay-to-keyframe-example.md",
+      "sha256": "b510d31892e94c676b18a1af8019b45b6b28991b746b1fe21e3edacae9dd0c8a",
+      "bytes": 7160
+    },
+    {
+      "path": ".opencode/skills/short-drama-storyboard/references/shot-craft.md",
+      "sha256": "956f2c64e7eec123a20d52521ad4927b09616667ec0f601df3fd9eb34ae59014",
+      "bytes": 10201
+    },
+    {
+      "path": ".opencode/skills/short-drama-storyboard/references/stage-contract.md",
+      "sha256": "85e4c12bee8a50350da9f4e2a7ab948ecf7a424e93980f227c2b3bdc0d42093c",
+      "bytes": 7809
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/SKILL.md",
+      "sha256": "ee49301f8d0724e74d7bbebe178da2321add80ff7361e09e04046cdc22e7093c",
+      "bytes": 8230
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/agents/openai.yaml",
+      "sha256": "7e95a9f925216134b2e1de56fb032fe651fbe6a4248c375b77663ca0fcd255d0",
+      "bytes": 356
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/camera-audio-continuity.md",
+      "sha256": "22814ff9a69217ef85c8a9d6141f041a6e580962170cb7c2d541d30324841671",
+      "bytes": 5318
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/format-spec.md",
+      "sha256": "d98f35a320a3a37d05cebd6abdaf219bc0e1e67b79474a38e16cb4a4ed734724",
+      "bytes": 7046
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/happywan.md",
+      "sha256": "832c24451c630b8e75bf237b85e758cfbaf50502cb97ef9fe4c20c7b8bd3dca3",
+      "bytes": 6174
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/kling-4.0.md",
+      "sha256": "aab1ea598040d0b6bce306a23d7b972df653c187514e7e6968a219ade3f0dc44",
+      "bytes": 8713
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/kling-4.5-preview.md",
+      "sha256": "68cbbed3c02b8bd422f18b74b45dc97d1161f42264cbc9ebd9df2ebe0759d20e",
+      "bytes": 6933
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/magi-2.md",
+      "sha256": "51addc20a77f4b40888cb41a2f0993a3494639cc5e3abe5548e8825f5ec47894",
+      "bytes": 7254
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/minimax-h3.md",
+      "sha256": "5536aa95572af88f44d05412ae7d59b8bb1b1145a589be9571015082d61c3a72",
+      "bytes": 11686
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/model-and-delivery-profiles.md",
+      "sha256": "7cb9f54319a610853d567f7b59aeca993fb9fa1590e8beac071726e9df5be508",
+      "bytes": 7700
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/performance-action-timing.md",
+      "sha256": "05344fbca5d7df99e587a7a8dd900754dd9baebe65441f372233b8ab3a62d684",
+      "bytes": 5033
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/seedance-2.0.md",
+      "sha256": "ed2285b6977bfcfccfdfafb8653dfc3449d75c88a1ef21f6dd331805d6f5ab16",
+      "bytes": 4291
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/seedance-2.5.md",
+      "sha256": "f41c3d703abba65a182f2d5792c6c21940feb163febd0de37e86ddce5d4a0fda",
+      "bytes": 6177
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/stage-contract.md",
+      "sha256": "c3186b1b2d9a17e6d53bf38cd3fcd780aad1a2127b506bd671586ccfa99c25f3",
+      "bytes": 7436
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/video-prompt-guide.md",
+      "sha256": "088c30c82f396458f3c989c7c78125b89e9e0422ad195e9894ff7d90afb1c0e5",
+      "bytes": 9581
+    },
+    {
+      "path": ".opencode/skills/short-drama-video-prompts/references/wan-3.0.md",
+      "sha256": "3a79fb1492f951a865adfe77a68278742982714aa2865aa1658c56b5c3dc9e22",
+      "bytes": 5089
+    },
+    {
+      "path": ".opencode/skills/short-drama-write/SKILL.md",
+      "sha256": "f8930a8b0215464d163871b9d2c2013a96ace9676bef2fcfb0995fbbecadbb03",
+      "bytes": 9067
+    },
+    {
+      "path": ".opencode/skills/short-drama-write/agents/openai.yaml",
+      "sha256": "cb296b8d13e4b2c1c5b01484a4334c72ee1e3c1115fda3b4e9ccbe385ebaeff9",
+      "bytes": 327
+    },
+    {
+      "path": ".opencode/skills/short-drama-write/references/dialogue-craft.md",
+      "sha256": "3001ee46008b24cc53dd0447d08a69d2504ef778f4a059f91238b4fc6ff42aa5",
+      "bytes": 16327
+    },
+    {
+      "path": ".opencode/skills/short-drama-write/references/production-format-dialect.md",
+      "sha256": "4e7a4b9dc45d81f981226d8dc2054ae81c051c30ce291710f1dfd24116b988d7",
+      "bytes": 2013
+    },
+    {
+      "path": ".opencode/skills/short-drama-write/references/screenplay-format.md",
+      "sha256": "727d2791cac5e1477751957ab88957b9e4f0b0baa169a9a6503075ba1890f596",
+      "bytes": 7921
+    },
+    {
+      "path": ".opencode/skills/short-drama-write/references/script-craft.md",
+      "sha256": "7df2a4a87ea1b9119140c3f573f2092461030a2f6d38cfb0f20fa7a1e2b06d61",
+      "bytes": 22231
+    },
+    {
+      "path": ".opencode/skills/short-drama-write/references/stage-contract.md",
+      "sha256": "6f708a852fd137557ad2a50452c5b87866c5ea711e76fed275606949af1a9fb6",
+      "bytes": 1723
+    },
+    {
+      "path": ".opencode/skills/short-drama-write/scripts/duration_estimate.py",
+      "sha256": "31239e4debf3d7c62b2e2dee315f01134660c4e3e47cf584e46eee5464b1c9e6",
+      "bytes": 49405
+    }
+  ],
+  "totals": {
+    "files": 114,
+    "bytes": 1339082
+  },
+  "runtime_executed": false,
+  "mcp_installed": [],
+  "agents_registered": [],
+  "home_files_written": [],
+  "opencode_json_sha256": "1c055dea8d2c1906799775145c04a142f8763acb1362822075ed142cb5d583d8",
+  "activated_json_sha256": "f88eff64f56910b35ec0bf461b6c846d1bb3062cc60dd14fda42dcf820a6cbd4"
+}

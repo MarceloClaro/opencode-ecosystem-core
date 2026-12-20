@@ -63,6 +63,10 @@ com orçamento, prazo, cancelamento e estado persistido. A pergunta central do
 projeto não é “quantos agentes existem?”, mas **“o que foi executado, com qual
 fonte, qual hash e qual limite?”**.
 
+<img src="docs/core-intro.gif" alt="Animação explicativa do OpenCode Ecosystem Core: ciclo Perceber, Especificar, Delegar, Executar, Verificar e Refletir, seguido de SDD, TDD e evidência por hash" width="100%">
+
+<sub>Vídeo explicativo gerado por código ([R1470](specs/SPEC-935-R1470-readme-video-explicativo.md)); o vídeo-fonte H.264 está em `docs/core-intro.mp4`.</sub>
+
 ### O que este core faz
 
 - **Pesquisa científica ponta a ponta** — tema, contrato de recuperação, busca,
@@ -82,6 +86,12 @@ fonte, qual hash e qual limite?”**.
   smoke tests delimitados.
 - **Book Studio e Molambudos** — fontes, testes, capas selecionadas e provas
   documentadas; os miolos compilados e pacotes de mídia não acompanham o clone.
+- **Canal no YouTube (R1468)** — 11 skills `yt-*` e 6 ferramentas locais:
+  roteiro com hook pontuado, título/thumbnail, EDL, retenção, Shorts, SEO,
+  capítulos, auditoria, comentários e planejamento. Elas escrevem; **não publicam**.
+- **Drama, estilos e enredos (R1469)** — 9 skills `short-drama*` com banco de
+  6 form cards (estilos visuais), 15 genre cards (enredos), personagens,
+  `looks`, cenários, props e vozes. Produção paga e edição por ffmpeg ficaram fora.
 
 ## Por que este projeto é diferente
 
@@ -185,6 +195,17 @@ registrada, não escondida. Evidência:
 | Book Studio | 🟡 R1078–R1082 | KDP, tokens, licença, auditoria EPUB, capas e 6 pranchas de prova | arte final, 2× 300 DPI, CMYK/PDF-X e prova física pendentes |
 
 **Legenda:** ✅ implementado e testado; 🟡 implementado com limites; 🧪 experimental; 📋 apenas especificado.
+
+### Skills criativas nativas (R1468–R1469)
+
+| Pacote | Origem e licença | O que entrou | Limite honesto |
+|---|---|---|---|
+| `youtube-agent-skill` | fork de `Jakeschincariol/youtube-agent-skill`, MIT, commit `a2feb210` | 11 skills `yt-*` + 6 ferramentas Python locais em `.opencode/skills` | escreve roteiro, título, EDL, capítulos e relatórios; **não publica**; hookscore é heurística, não preditor |
+| `drama-skills` | `zenstory-ai/drama-skills`, MIT, commit `624e9ec8` | 9 skills `short-drama*`: 6 form cards (estilos), 15 genre cards (enredos), assets/looks/props/vozes | instruções em chinês; `produce` (rede e geração paga), `edit` e `breakdown` (ffmpeg) ficaram fora |
+
+Proveniência verificável: [`federation/youtube-agent-skill-r1468.json`](federation/youtube-agent-skill-r1468.json) ·
+[`federation/drama-skills-install-r1469.json`](federation/drama-skills-install-r1469.json) ·
+[`specs/`](specs/). Nenhum runtime, MCP ou agente novo foi registrado por esses pacotes.
 
 ## Estado atual R1275–R1430
 

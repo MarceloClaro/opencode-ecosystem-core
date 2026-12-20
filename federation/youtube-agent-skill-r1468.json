@@ -1,0 +1,139 @@
+{
+  "schema": "opencode-core/skill-pack/v1",
+  "spec": "SPEC-935-R1468",
+  "observed_at": "2026-12-20",
+  "authorization": "operador autorizou instalação nativa em 2026-12-20",
+  "source": {
+    "repo": "MarceloClaro/youtube-agent-skill",
+    "upstream": "Jakeschincariol/youtube-agent-skill",
+    "url": "https://github.com/MarceloClaro/youtube-agent-skill.git",
+    "commit": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "commit_date": "2026-09-16T09:31:59-04:00",
+    "spdx": "MIT",
+    "license_source": "LICENSE (MIT, Copyright (c) 2026 Jake Schincariol) + GitHub API",
+    "snapshot_path": "external/youtube-agent-skill"
+  },
+  "skills": [
+    "yt-audit",
+    "yt-chapters",
+    "yt-comment",
+    "yt-edit",
+    "yt-package",
+    "yt-plan",
+    "yt-retention",
+    "yt-script",
+    "yt-seo",
+    "yt-shorts",
+    "yt-viral"
+  ],
+  "tools_executed_in_tests": [
+    "yt-chapters/chapters.py",
+    "yt-edit/deadair.py",
+    "yt-package/title.py",
+    "yt-retention/retention.py",
+    "yt-script/hookscore.py",
+    "yt-viral/swipe.py"
+  ],
+  "files": [
+    {
+      "path": ".opencode/skills/yt-audit/SKILL.md",
+      "sha256": "a4d6583d9d8ef274bb589abd3c222330bcd5d731b1a05d921dd0d25b8b1ecb98",
+      "bytes": 2327
+    },
+    {
+      "path": ".opencode/skills/yt-chapters/SKILL.md",
+      "sha256": "06d2fc094d59ec6da73d812bd7b21590f8099352922ea2e3151b45922bf315b3",
+      "bytes": 1380
+    },
+    {
+      "path": ".opencode/skills/yt-chapters/chapters.py",
+      "sha256": "f21f17a74f0b2b6719bbf45b16bf404acb4fa639fc765df46b2aec442ab2dcbe",
+      "bytes": 3744
+    },
+    {
+      "path": ".opencode/skills/yt-comment/SKILL.md",
+      "sha256": "5b569ef7564d9ca271fd158f0cdbd835073eacc887139c7d6d15899142d46892",
+      "bytes": 2304
+    },
+    {
+      "path": ".opencode/skills/yt-edit/SKILL.md",
+      "sha256": "b9f83e8b972e91a4abb5e0f4f9fc4b5cde9e8727609ce1213b0e583718cd8aeb",
+      "bytes": 1639
+    },
+    {
+      "path": ".opencode/skills/yt-edit/deadair.py",
+      "sha256": "61d13cd77e7c31e5e12b6e9e016c7d1ffb92d4a5ec5597dd69b98545c81eb9c3",
+      "bytes": 4244
+    },
+    {
+      "path": ".opencode/skills/yt-package/SKILL.md",
+      "sha256": "0347a791664ff5d05eda87b2535e34ef8177c9e9b5e5c077c2f8113942108506",
+      "bytes": 2303
+    },
+    {
+      "path": ".opencode/skills/yt-package/title.py",
+      "sha256": "e5f2ba4e205cc5d4bca9c8c0dd92890ea964158ee8266759e2c75c3958cef723",
+      "bytes": 4080
+    },
+    {
+      "path": ".opencode/skills/yt-plan/SKILL.md",
+      "sha256": "c82983c91e69b1d816a978157dd1b3c37241611ad2a22463ad2c9291ca1b94cd",
+      "bytes": 2097
+    },
+    {
+      "path": ".opencode/skills/yt-retention/SKILL.md",
+      "sha256": "2777dd1f8f9ea04174bf13c9dc0132be907fb3852380376db359bcf786ba4f8e",
+      "bytes": 1696
+    },
+    {
+      "path": ".opencode/skills/yt-retention/retention.py",
+      "sha256": "2ed29f0bc24e7b65e9661a879692fe954b4f29e486ebf19f3c2c672e21b0a906",
+      "bytes": 4666
+    },
+    {
+      "path": ".opencode/skills/yt-script/SKILL.md",
+      "sha256": "23fe2c4c52b4dbdae03295d71a8bdede254a94b3d6b0da83b025e8b622020366",
+      "bytes": 2685
+    },
+    {
+      "path": ".opencode/skills/yt-script/hooks.json",
+      "sha256": "76c47b4ad410a8856c9d27aa489d7c447b3ebe30a9024f03e2d59fefe267f5cb",
+      "bytes": 9894
+    },
+    {
+      "path": ".opencode/skills/yt-script/hookscore.py",
+      "sha256": "8205dca03de1d5d8e25614e7c0d8d40fd756a99b838320462195b342d5eb0545",
+      "bytes": 5703
+    },
+    {
+      "path": ".opencode/skills/yt-seo/SKILL.md",
+      "sha256": "7ce49d03104f4f94698ba57a3ef7aa826b697cd01cbc95d7d18dca912287c046",
+      "bytes": 2176
+    },
+    {
+      "path": ".opencode/skills/yt-shorts/SKILL.md",
+      "sha256": "cbaaaf907bb14491baba0ea23e3415f268f7fff21897c6eb487e7cb1113b32c8",
+      "bytes": 1516
+    },
+    {
+      "path": ".opencode/skills/yt-viral/SKILL.md",
+      "sha256": "2dae2b23919464450e66dde15eaa0fd6d82dac4ca5c6c553d8bf2d604d38bdb4",
+      "bytes": 1748
+    },
+    {
+      "path": ".opencode/skills/yt-viral/swipe.py",
+      "sha256": "8035c0868f66929d8b63dfa4997c8b1abc3ac29a19165ba17487242616cb0d96",
+      "bytes": 3573
+    }
+  ],
+  "totals": {
+    "files": 18,
+    "bytes": 57775
+  },
+  "runtime_executed": false,
+  "mcp_installed": [],
+  "agents_registered": [],
+  "home_files_written": [],
+  "opencode_json_sha256": "1c055dea8d2c1906799775145c04a142f8763acb1362822075ed142cb5d583d8",
+  "activated_json_sha256": "f88eff64f56910b35ec0bf461b6c846d1bb3062cc60dd14fda42dcf820a6cbd4"
+}

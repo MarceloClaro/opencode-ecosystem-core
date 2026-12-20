@@ -1,0 +1,161 @@
+{
+  "schema": "opencode-core/video-license-ledger/v1",
+  "spec": "SPEC-935-R1463",
+  "date": "2026-12-20",
+  "authorized_by_operator": [
+    "AGPL-3.0",
+    "MIT",
+    "CC-BY-NC-SA-4.0",
+    "Elastic-2.0",
+    "NO_LICENSE_DETECTED",
+    "Apache-2.0",
+    "ISC"
+  ],
+  "repositories": [
+    {
+      "repo": "firecrawl/firecrawl-claude-plugin",
+      "spdx": "MIT",
+      "license_source": "LICENSE + GitHub API",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "README declara AGPL-3.0; LICENSE e API declaram MIT. Ambos autorizados pelo operador.",
+      "evidence": "https://github.com/firecrawl/firecrawl-claude-plugin/blob/main/LICENSE",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "firecrawl/cli",
+      "spdx": "ISC",
+      "license_source": "package.json",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "ISC autorizado pelo operador em 2026-12-20; ausência de LICENSE registrada como complemento.",
+      "evidence": "https://github.com/firecrawl/cli/blob/main/package.json",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "HKUDS/ViMax",
+      "spdx": "MIT",
+      "license_source": "LICENSE + GitHub API",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "MIT confirmado no repositório oficial.",
+      "evidence": "https://github.com/HKUDS/ViMax/blob/main/LICENSE",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "HBAI-Ltd/Toonflow-app",
+      "spdx": "MIT",
+      "license_source": "LICENSE + package.json",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "Fonte oficial diz MIT, embora o texto colado pelo operador dissesse Apache-2.0.",
+      "evidence": "https://github.com/HBAI-Ltd/Toonflow-app/blob/master/LICENSE",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "Hao0321/ai-short-drama",
+      "spdx": "MIT",
+      "license_source": "LICENSE + README",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "MIT confirmado; usado apenas como referência conceitual.",
+      "evidence": "https://github.com/Hao0321/ai-short-drama/blob/main/LICENSE",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "chatfire-AI/huobao-drama",
+      "spdx": "CC-BY-NC-SA-4.0",
+      "license_source": "LICENSE",
+      "disposition": "authorized",
+      "restriction": "noncommercial_sharealike",
+      "reason": "Autorizado pelo operador em 2026-12-20; restrições de uso preservadas.",
+      "evidence": "https://github.com/chatfire-AI/huobao-drama/blob/master/LICENSE",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "waooAI/waoowaoo",
+      "spdx": "Elastic-2.0",
+      "license_source": "LICENSE",
+      "disposition": "authorized",
+      "restriction": "no_hosted_service",
+      "reason": "Autorizado pelo operador em 2026-12-20; restrição de serviço gerenciado preservada.",
+      "evidence": "https://github.com/waooAI/waoowaoo/blob/main/LICENSE",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "dramaclaw/dramaclaw",
+      "spdx": "NO_LICENSE_DETECTED",
+      "license_source": "nenhum arquivo de licença detectável",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "Autorizado pelo operador em 2026-12-20; ausência de licença não é domínio público.",
+      "evidence": "https://api.github.com/repos/dramaclaw/dramaclaw",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "showlab/MovieAgent",
+      "spdx": "NO_LICENSE_DETECTED",
+      "license_source": "nenhum arquivo de licença detectável",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "Autorizado pelo operador em 2026-12-20; uso restrito ao ambiente local.",
+      "evidence": "https://api.github.com/repos/showlab/MovieAgent",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "Anil-matcha/Open-AI-Micro-Drama-Generator",
+      "spdx": "NO_LICENSE_DETECTED",
+      "license_source": "nenhum arquivo de licença detectável",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "Autorizado pelo operador em 2026-12-20; ausência de licença registrada, não presumida.",
+      "evidence": "https://api.github.com/repos/Anil-matcha/Open-AI-Micro-Drama-Generator",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "PAMPAS-Lab/awesome-ai-short-drama",
+      "spdx": "NO_LICENSE_DETECTED",
+      "license_source": "nenhum arquivo de licença detectável",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "Autorizado pelo operador em 2026-12-20; curadoria permanece somente leitura.",
+      "evidence": "https://api.github.com/repos/PAMPAS-Lab/awesome-ai-short-drama",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "Lightricks/LTX-Video",
+      "spdx": "Apache-2.0",
+      "license_source": "LICENSE + GitHub API",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "Apache-2.0 autorizado pelo operador em 2026-12-20.",
+      "evidence": "https://github.com/Lightricks/LTX-Video/blob/main/LICENSE",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "Wan-Video/Wan2.2",
+      "spdx": "Apache-2.0",
+      "license_source": "LICENSE.txt + GitHub API",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "Apache-2.0 autorizado pelo operador em 2026-12-20.",
+      "evidence": "https://github.com/Wan-Video/Wan2.2/blob/main/LICENSE.txt",
+      "authorization_date": "2026-12-20"
+    },
+    {
+      "repo": "62656456/ai-film-skills",
+      "spdx": "Apache-2.0",
+      "license_source": "LICENSE + GitHub API",
+      "disposition": "authorized",
+      "restriction": "none",
+      "reason": "Apache-2.0 autorizado pelo operador em 2026-12-20.",
+      "evidence": "https://github.com/62656456/ai-film-skills/blob/main/LICENSE",
+      "authorization_date": "2026-12-20"
+    }
+  ],
+  "installed_artifacts": [],
+  "activated_artifacts": [],
+  "side_effects": [],
+  "legal_notice": "Autorização registrada como decisão do operador, não parecer jurídico.",
+  "sha256": "c95c5f6c1f004b6cb107f3bd6ea5563ca0e8ccf486f1096a42cbf1dc5917bb15"
+}

@@ -29752,6 +29752,511 @@
       "origin_commit": "",
       "state_merkle_root": "",
       "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1450",
+      "objective": "Implementar runtime e provider multi-backend MedGemma 2 (HAI-DEF) no Core",
+      "changes": [
+        "specs/SPEC-935-R1450-medgemma2-core-runtime.md",
+        "integrations/medgemma2_provider.py",
+        "integrations/model_router.py",
+        "integrations/medical/__init__.py",
+        "marceloclaro/orchestrator.py",
+        "marceloclaro/medgemma2_cli.py",
+        "marceloclaro/cli.py",
+        "integrations/ecosystem_mcp.py",
+        "marceloclaro/doctor.py",
+        "tests/test_r1450_medgemma2.py"
+      ],
+      "score": null,
+      "lessons": [
+        "Separar deteccao de GPU NVIDIA (/dev/nvidia0) do dispositivo paravirtualizado WSL (/dev/dxg).",
+        "Normalizar acentos na deteccao de sinais de alarme clinicos sem perder o ClinicalSafetyVerifier original.",
+        "Manter list_all_models() inalterado para preservar integralmente o contrato R622."
+      ],
+      "timestamp": 1796879155.6592457,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1451",
+      "objective": "Reconciliar skills e agentes do Claude CLI e .claude com o Core, sem duplicar nem ativar artefatos.",
+      "changes": [
+        "Inventário federation/claude-artifacts-extraction-r1451.json: 11 skills já incorporadas, hashes de 118 arquivos, sete descritores de interface e zero agentes independentes exportáveis.",
+        "Revalidação de 84/84 arquivos operacionais globais ffmpeg-skill contra a proveniência R1438; nenhuma cópia nova ou prompt interno do CLI incorporado.",
+        "Spec SPEC-935-R1451, documentação docs/CLAUDE_SKILLS_E_AGENTES.md e tests/test_r1451_claude_artifacts.py; RED funcional e GREEN local.",
+        "146 testes aprovados nas suítes R1451/R1438/R1016/R621/R661/R662/R471; lint aprovado. Sem gate integral TDDHistory/SpecVerifier ou revisão externa.",
+        "Preservadas configurações e mudanças paralelas. R1448/R1449 continuam pendentes de correções e validação próprias."
+      ],
+      "score": null,
+      "lessons": [
+        "Descritores agents/openai.yaml de skills não são agentes independentes: preservar sua associação sem inflar o catálogo.",
+        "Reinventariar antes de copiar: não duplicar fontes já integradas nem presumir licença de prompts internos do executável.",
+        "Resolução e handoff instrucional testados não comprovam carregamento pelo host ou execução de mídia."
+      ],
+      "timestamp": 1797271650.5257258,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1452",
+      "objective": "Buscar no GitHub e incorporar skills relevantes ao Core com licença, commits fixos e adaptação governada.",
+      "changes": [
+        "Busca pública e triagem: openai/skills, addyosmani/agent-skills, anthropics/skills, mattpocock/skills, obra/superpowers e trailofbits/skills; decisões em federation/github-skills-r1452.json.",
+        "Instaladas gh-fix-ci, gh-address-comments, security-best-practices, security-threat-model e accessibility-engineering em .opencode/skills; 38 arquivos de texto com fontes, referências, licenças, NOTICE e origin.json.",
+        "23 arquivos upstream conferidos por blob Git, 483716 bytes; fontes Apache comparadas integralmente à licença oficial após normalização só de espaços/apóstrofo escapado, sem alterar o gate compartilhado.",
+        "Entradas adaptadas ao primário, em português e com invocação explícita; sem scripts, escalada automática, instalação de dependências, ativação de hooks/MCP ou alteração de opencode.json.",
+        "Spec SPEC-935-R1452 e docs/GITHUB_SKILLS_R1452.md; RED limpo 19 falhas, GREEN focal 19 aprovados e regressão 165 aprovados. Lint, ignorados Git e atributos de bytes conferidos.",
+        "Não executados workflows de CI/PR/segurança/acessibilidade nem gate integral TDDHistory/SpecVerifier; sem auditoria externa. R1448/R1449 continuam pendentes."
+      ],
+      "score": null,
+      "lessons": [
+        "Curar por lacuna funcional e licença, não por estrelas ou quantidade de skills; evitar duplicar métodos já presentes.",
+        "Instruções upstream podem sugerir escalada ou auto-instalação; preservar origem como dado, adaptar a entrada e não importar permissão.",
+        "Um classificador conservador pode rejeitar o boilerplate Apache may not use; comparação integral com texto oficial e blobs fixados permite admissão específica sem enfraquecer o gate geral."
+      ],
+      "timestamp": 1797295303.570541,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1453",
+      "objective": "Restaurar o carregamento MCP no OpenCode V2 e impedir perda silenciosa de inventário.",
+      "changes": [
+        "Removidas exportações globais OPENCODE_DISABLE_PROJECT_CONFIG de .bashrc e .profile, com backups privados.",
+        "Guardião stdlib, manifesto de 31 MCPs, lançador V2 específico do projeto e timer systemd de usuário add-only.",
+        "32 testes novos e 24 regressões focais passaram; divergência preexistente R137 preservada e documentada.",
+        "31 MCPs registrados, 30 conectados; Burp indisponível na porta local 9876 permanece explicitamente failed.",
+        "Recuperação do sequential-thinking validada pelo serviço instalado, sem reiniciar o OpenCode nem alterar opencode.json."
+      ],
+      "score": null,
+      "lessons": [
+        "Distinguir o CLI do PATH da versão e do contexto de autenticação do serviço ativo.",
+        "Variáveis de startup persistem no servidor; corrigir a origem e proteger recargas sem reiniciar sessões.",
+        "Reposição deve ser add-only: não sobrescrever credenciais, políticas ou desconexões intencionais.",
+        "Inventário completo não comprova conexão; estados externos devem permanecer explícitos."
+      ],
+      "timestamp": 1797296149.2103083,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1454",
+      "objective": "Complementar a seleção GitHub do Core com skills oficiais Anthropic/Claude, sem duplicação ou execução automática.",
+      "changes": [
+        "Incorporadas frontend-design e webapp-testing de anthropics/skills, commit c82f95bc9d46711013adb11f692bcd915f559ce0, com Apache-2.0 local e quatro blobs fixados (34822 bytes).",
+        "Entradas adaptadas em português com invocação explícita, NOTICE, licença, fonte arquivada e origin.json; dez arquivos de texto, 48155 bytes, sem scripts ou marketplace.",
+        "Seleção federation/anthropic-skills-r1454.json, docs/CLAUDE_SKILLS_OFICIAIS_R1454.md e SPEC-935-R1454. Preservadas skill-creator/mcp-builder existentes e a extração local R1451.",
+        "RED nove falhas, GREEN focal nove aprovados e regressão R1454/R1452/R1451/R1438/R661/R662/R471 com 112 aprovados; lint, Git ignore e atributos de bytes conferidos.",
+        "Sem inferência, browser, teste de aplicação, deploy, alteração de permissões/provedores ou execução de helpers. Não executado gate integral TDDHistory/SpecVerifier nem auditoria externa.",
+        "R1453 está reservada por trabalho paralelo e não foi alterada. R1448/R1449 continuam pendentes."
+      ],
+      "score": null,
+      "lessons": [
+        "Skill oficial Anthropic é uma origem documental, não autorização de marketplace ou extração de prompts internos do Claude CLI.",
+        "Teste em browser real cobre lacunas distintas de um stub DOM; preparar instruções não comprova execução de nenhum deles.",
+        "Não herdar recomendações de executar helpers como caixas-pretas ou networkidle obrigatório; adaptar com revisão, orçamento e condições de prontidão observáveis."
+      ],
+      "timestamp": 1797296422.0251372,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1456",
+      "objective": "Criar skills originais adaptadas para pesquisa aplicada, usando COR-DO-SOLO como contexto e sem fabricar resultados.",
+      "changes": [
+        "Criadas geomaker-solo-cientifico, solo-colorimetria-munsell, pesquisa-validacao-preditiva e pesquisa-relatorio-auditavel em .opencode/skills, com invocação explícita e MIT do Core.",
+        "Pacote com 20 arquivos/44889 bytes: entradas, quatro templates de protocolo, doze prompts de avaliação não executados, licença e manifestos SHA-256. Fontes externas referenciadas por link, sem conteúdo/dados de terceiros copiados.",
+        "Registro federation/research-skills-r1456.json, documentação docs/SKILLS_PESQUISA_APLICADA_R1456.md e SPEC-935-R1456. Dependências resolvidas sem ciclos e sem duplicar as skills gerais existentes.",
+        "Contratos distinguem medição/inferência, balanço de branco/calibração, estabilidade/acurácia, referência independente/pseudo-rótulo e cobertura conformal marginal/garantia por subgrupo.",
+        "RED inicial 17 falhas; GREEN focal 17 aprovados e regressão R1456/R1454/R1452/R1451/R1438/R661/R662/R471 com 129 aprovados. Lint, manifestos, Git ignore e atributos conferidos.",
+        "Sem experimento, treino, chamada paga, benchmark LLM, gate integral TDDHistory/SpecVerifier ou auditoria externa. Preservados COR-DO-SOLO remoto, opencode.json e trabalhos paralelos R1453/R1455. R1448/R1449 continuam fora deste aceite."
+      ],
+      "score": null,
+      "lessons": [
+        "Skills científicas devem tornar impossível confundir protocolo preparado com resultado medido ou validação externa; testes lexicais não demonstram eficácia semântica.",
+        "Separar calibração colorimétrica, validação preditiva e relato evita transformar estimativa de cor/Monte Carlo em diagnóstico de solo ou química de laboratório.",
+        "Preparar casos adversos de avaliação é útil, mas não autoriza declarar um benchmark executado ou melhora de desempenho sem rodá-lo."
+      ],
+      "timestamp": 1797329043.4579673,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1457",
+      "objective": "Tornar o rastro técnico/científico das skills R1456 verificável localmente, sem executar pesquisa nem inventar validade.",
+      "changes": [
+        "Criados research/traceability.py, research/traceability.schema.json e research/examples/research-trace-protocol.json: verificador somente leitura, contrato rigoroso e template sem execução.",
+        "Recibos reutilizados do contrato v41 por $ref local; leitura confinada componente a componente com O_NOFOLLOW, JSON estrito, limites de bytes e hashes/ponteiros conferidos uma única vez por artefato.",
+        "Integração ao primário e à CLI existentes por integration_research_trace/integration_service.research_trace e `integracoes rastro`, sem novos agentes, hooks, MCPs, redes ou execuções automáticas.",
+        "Quatro skills R1456 atualizadas com o contrato R1457 e manifestos origin.json reconciliados; documentação docs/RASTREABILIDADE_PESQUISA_R1457.md e Guia R1456 atualizado.",
+        "RED 31 falhas; GREEN focal 48 aprovados e regressão ampliada 219 aprovados. Lint, doctor e Git check-ignore/check-attr conferidos.",
+        "Nenhuma execução científica, LLM eval, benchmark, publicação ou auditoria externa. Flags execution_verified/scientific_validity_verified/external_validation permanecem false. Preservadas mudanças paralelas e extração Claude R1451."
+      ],
+      "score": null,
+      "lessons": [
+        "Rastreabilidade verificável é encadeamento local; não transforma recibo declarado, hash ou número consistente em validade científica.",
+        "Reutilizar o contrato de recibos e a abertura segura de raiz evita duplicar ledgers e reduz superfície de leitura sem exigir releituras.",
+        "Template vazio que reporta protocol_only ajuda a impedir que um esqueleto estrutural seja confundido com execução real."
+      ],
+      "timestamp": 1797345293.650789,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1458",
+      "objective": "Fechar divergências da orquestração entre contrato SDD, Blackboard, resultado, memória e aprendizado, reutilizando o primário.",
+      "changes": [
+        "Spec vinculada antes de task.post nas delegações SDD/autônoma/MIRA e ativação acadêmica gerenciada; vínculo tardio removido dos consumidores de produção auditados.",
+        "report_completion exige atribuição ativa e agente responsável; reserva transitória compartilhada impede replay/reentrada/disputa no mesmo processo.",
+        "Confirmação do Blackboard precede resultado, reflexão avaliativa, dossiê, trust e stake; falhas auxiliares de trust/reflexão não interrompem o fechamento aceito.",
+        "Harness unitário R1441 e dublês SDD/adoption adaptados ao mesmo contrato, com restauração de estado; recibos históricos mantidos.",
+        "SPEC-935-R1458 e documentação; 26 testes focais aprovados, 589 casos distintos aprovados em rodadas locais e duas falhas preexistentes reproduzidas no baseline.",
+        "Lint crítico aprovado, zero diagnóstico novo no lint diferencial; doctor estrutural com 19 pass, quatro avisos e zero falhas; evidências locais em /tmp/opencode/core-orchestration-r1458/."
+      ],
+      "score": null,
+      "lessons": [
+        "Publicação durável de evento não equivale a aceitação pelo Blackboard; consumidores precisam confirmar o mesmo desfecho.",
+        "Vincular contrato após publicar deixa uma janela real em barramento síncrono. Toda rota auditada reutiliza a vinculação anterior do primário.",
+        "Reservas locais não são exactly-once durável, autenticação de agentes, transação distribuída ou prova de integração operacional do inventário.",
+        "Sem inferência externa, auditoria externa ou ateste autenticado TDDHistory/SpecVerifier desta entrega; não afirmar suíte completa verde."
+      ],
+      "timestamp": 1797359984.510776,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1461",
+      "objective": "Auditar item a item o inventário federado colado (R1461), sem duplicar e sem efeito colateral",
+      "changes": [
+        "specs/SPEC-935-R1461-auditoria-inventario-933.md",
+        "tests/test_r1461_inventario_dump.py e tests/test_r1461_inventario_audit.py (5 testes GREEN)",
+        "federation/inventory_audit.py (parser + classificador determinísticos)",
+        "federation/inventory-audit-r1461.json e .md (1940 itens únicos)"
+      ],
+      "score": 8.0,
+      "lessons": [
+        "O dump original estava na tabela session_message do banco da sessão; recuperá-lo evitou re-colar 155 KB.",
+        "Anotações sem legenda incluem formatos '1,6 mil' e '2 mil'; um parser de inteiros perderia 424 itens por bloco duplicado.",
+        "O bloco veio duas vezes; contagens finais: 38/0 MCP não enumerado, 104/104 agentes, 903/903 skills, 933/933 MCPs adiados.",
+        "Classificação por substring gera falsos positivos (canva/canvas, flutter cardíaco, amplitude quântica); foi usada dedupe por capacidade com evidência.",
+        "Pontuação é autoavaliação de ciclo legado, não validação externa; nenhum artefato foi instalado, ativado ou commitado."
+      ],
+      "timestamp": 1797734014.0151067,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1462",
+      "objective": "Buscar os 3 grupos R1461 em Claude Code, Antigravity CLI, Claude CLI e GitHub e adotar somente o que é seguro (R1462)",
+      "changes": [
+        "specs/SPEC-935-R1462-adocao-controlada-r1461.md (implemented)",
+        "federation/adoption_r1462.py + federation/adoption-r1462.json (registro dos 4 ambientes)",
+        "federation/council_pattern.py (padrão nativo de deliberação, sem artefatos de terceiros)",
+        "tests/test_r1462_adocao_controlada.py (5 testes GREEN; suíte R1461+R1462 = 12 GREEN)"
+      ],
+      "score": 8.5,
+      "lessons": [
+        "O README do firecrawl declara AGPL-3.0 enquanto LICENSE e API dizem MIT; licença conflitante bloqueia adoção — nunca completar SPDX por suposição.",
+        "O commit revisado do firecrawl no cache não contém LICENSE; o arquivo apareceu só no main posterior — versão cacheada e versão atual divergem.",
+        "agentic-council declara 'Claude Code only' e depende de dynamic workflows do harness; importar 38 agents/66 skills duplicaria o catálogo do Core.",
+        "claude-for-financial-advisors exige 30 conectores de terceiros e se declara 'reference implementation, not maintained' — fora de escopo para o Core.",
+        "Claude CLI expõe conectores hospedados claude.ai; isso explica os 933 MCPs adiados e confirma a classificação out_of_scope do R1461.",
+        "Pontuação é autoavaliação de ciclo legado. Nenhum artefato externo foi instalado, habilitado ou ativado; hashes de config inalterados nesta rodada."
+      ],
+      "timestamp": 1797735423.9933057,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1463",
+      "objective": "Registrar ampliação de licenças autorizadas e adicionar continuidade narrativa nativa ao editor de vídeo (R1463)",
+      "changes": [
+        "specs/SPEC-935-R1463-continuidade-serie-video.md (implemented)",
+        "federation/video_license_ledger_r1463.py + federation/video-license-ledger-r1463.json (14 repositórios)",
+        "integrations/video_series_continuity.py (bíblia, arco, continuidade de planos, handoff sidecar)",
+        "tests/test_r1463_video_series_continuity.py (7 testes GREEN; suíte R1461+R1462+R1463 = 19 GREEN)",
+        "R1462 atualizado: conflito AGPL/MIT resolvido por autorização, ISC do CLI segue bloqueante"
+      ],
+      "score": 8.7,
+      "lessons": [
+        "Autorização do operador para AGPL-3.0 e MIT resolve o conflito documental do plugin Firecrawl, mas não cobre o ISC declarado no package.json do CLI.",
+        "A ampliação para CC BY-NC-SA 4.0, Elastic 2.0 e repos sem LICENSE foi registrada com restrições preservadas; ausência de LICENSE não é domínio público.",
+        "Apache-2.0 e ISC permanecem pendentes; never infer authorization from permissive reputation.",
+        "O gap real do editor de vídeo não era renderização: era continuidade de série. Implementamos o padrão nativamente, sem copiar código, schema ou texto dos repos auditados.",
+        "O handoff usa validate_plan existente e devolve relatório sidecar: nenhuma alteração no esquema R1024 e nenhum efeito em opencode.json/activated.json.",
+        "Pontuação é autoavaliação de ciclo legado. Nenhum repositório foi instalado, habilitado ou ativado nesta rodada."
+      ],
+      "timestamp": 1797735946.917451,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1464",
+      "objective": "Instalar isoladamente quatro estúdios autorizados e registrar a autorização final de Apache-2.0 e ISC (R1464)",
+      "changes": [
+        "specs/SPEC-935-R1464-instalacao-isolada-video.md (implemented)",
+        "external/video-studios/{ai-short-drama,ViMax,Toonflow-app,COR-DO-SOLO} (clones pinados)",
+        "federation/video_studio_install_r1464.py + federation/video-studio-install-r1464.json",
+        "tests/test_r1464_instalacao_isolada.py (4 testes GREEN; suíte R1461–R1464 = 23 GREEN)",
+        "R1463 ledger ampliado: Apache-2.0 e ISC agora autorizados; todos os 14 repos autorizados"
+      ],
+      "score": 8.9,
+      "lessons": [
+        "O branch padrão do COR-DO-SOLO é master, não main; git ls-remote resolveu o 404 da API e fixou fa212aac.",
+        "Instalar código-fonte não é integrar runtime: nenhum pip/pnpm install, hook, modelo ou chamada paga foi executado.",
+        "Todos os quatro clones conferem com os commits capturados; manifesto registra tamanho, arquivos e arquivos sensíveis apenas inventariados.",
+        "A autorização de Apache-2.0 e ISC encerrou as pendências do ledger; restrições de CC BY-NC-SA e Elastic permanecem registradas.",
+        "Pontuação é autoavaliação de ciclo legado. Configurações do Core seguem com hashes inalterados; nada foi registrado como MCP/agente/skill."
+      ],
+      "timestamp": 1797736346.0099385,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1465",
+      "objective": "Auditar metadados de modelos de vídeo do Hugging Face sem download e preservar divergências de licença (R1465)",
+      "changes": [
+        "specs/SPEC-935-R1465-auditoria-modelos-hf.md (implemented)",
+        "federation/hf_model_audit_r1465.py + federation/hf-model-audit-r1465.json (9 entradas + 3 complementares)",
+        "tests/test_r1465_hf_model_audit.py (4 testes GREEN; suíte R1461–R1465 = 27 GREEN)",
+        "Divergências registradas: LTX-2.5 license=other/gated=auto; HunyuanVideo-1.5 e MiniMax-H3 license=other; Kandinsky 6.0 não encontrado"
+      ],
+      "score": 8.8,
+      "lessons": [
+        "A API do Hugging Face rejeita ID com barra codificada (%2F): use a barra literal no caminho /api/models/{id}.",
+        "LTX-2.5 é repositório distinto de LTX-Video: a autorização Apache-2.0 da R1463 NÃO se aplica; license=other e gated=auto seguem pending.",
+        "Tencent Community e MiniMax H3 Community aparecem como license=other no Hub; não foram autorizadas pelo operador até 2026-12-20.",
+        "Kandinsky 6.0 não existe no Hub; inventar o modelo ou a licença MIT seria overclaim. Registrado como not_found.",
+        "Pesos de 43–124 GB não são 'leitura e auditoria': o ledger registra somente metadados, sem download, sem runtime e sem alteração de config.",
+        "Pontuação é autoavaliação de ciclo legado. Nenhum peso, script, MCP, agente ou skill foi instalado."
+      ],
+      "timestamp": 1797736673.9948776,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1467",
+      "objective": "Implementar suporte aditivo de redação de artigo de alto impacto em habilidades/, sem duplicar skill registrada",
+      "changes": [
+        "specs/SPEC-935-R1467-suporte-redacao-alto-impacto.md",
+        "tests/test_r1467_suporte_redacao.py (RED confirmado antes da implementação)",
+        "integrations/artigo_guia_suporte_r1467.py",
+        "habilidades/artigos-cientificos/GUIA-REDACAO-ALTO-IMPACTO.md",
+        "habilidades/artigos-cientificos/REFERENCIAS-GUIA.json",
+        "habilidades/artigos-cientificos/PROVENIENCIA-R1467.json"
+      ],
+      "score": 8.8,
+      "lessons": [
+        "RED por ModuleNotFoundError foi observado antes do módulo existir; GREEN 7/7 depois da implementação.",
+        "Proveniência com SHA-256 do guia e das referências impede deriva silenciosa entre conteúdo e registro.",
+        "As 229 referências permanecem auditado=false: proveniência do operador não é evidência verificada pelo Core.",
+        "Nenhuma nova skill/agente/MCP/hook foi registrado; opencode.json e activated.json mantiveram os hashes fixados."
+      ],
+      "timestamp": 1797738365.0541646,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1468",
+      "objective": "Instalar nativamente o pacote youtube-agent-skill (11 skills, 6 ferramentas) com proveniência e testes",
+      "changes": [
+        "specs/SPEC-935-R1468-youtube-agent-skill-nativo.md",
+        "tests/test_r1468_youtube_agent_skill.py (RED confirmado antes da instalação)",
+        "integrations/youtube_agent_skill_r1468.py",
+        "federation/youtube-agent-skill-r1468.json",
+        ".opencode/skills/yt-* (11 skills instaladas byte a byte)",
+        "external/youtube-agent-skill (snapshot pinado a2feb210)"
+      ],
+      "score": 8.7,
+      "lessons": [
+        "Varredura AST das ferramentas antes de instalar: sem rede, subprocesso, eval ou escrita.",
+        "Executar ferramentas de terceiros só nos testes, com fixtures locais e python -B, evita __pycache__ que quebraria a identidade byte a byte.",
+        "O snapshot pinado permite conferir cada arquivo instalado por SHA-256.",
+        "Não foi necessário alterar opencode.json: skills.paths já cobre .opencode/skills."
+      ],
+      "timestamp": 1797743017.3430142,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1469",
+      "objective": "Adotar de forma curada o drama-skills (bancos de estilos, avatares e enredos) excluindo produção paga e edição duplicada",
+      "changes": [
+        "specs/SPEC-935-R1469-drama-skills-curado.md",
+        "tests/test_r1469_drama_skills.py (RED confirmado antes da instalação)",
+        "integrations/drama_skills_r1469.py",
+        "federation/drama-skills-install-r1469.json",
+        ".opencode/skills/short-drama* (9 skills curadas)",
+        "external/video-studios/drama-skills (snapshot pinado 624e9ec8)"
+      ],
+      "score": 8.5,
+      "lessons": [
+        "Contar arquivos do upstream antes de afirmar quantidades: genre-cards tem 15, não 16.",
+        "Excluir skills com rede, chaves de API ou geração paga; registrar o motivo no manifesto.",
+        "Cada diretório de skill do upstream é unidade standalone, o que autoriza subconjunto curado.",
+        "Conteúdo chinês é limitação declarada: a skill é referência, não garantia de qualidade em PT-BR."
+      ],
+      "timestamp": 1797743017.465403,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1470",
+      "objective": "Gerar vídeo explicativo do Core em GIF determinístico e atualizar o README com os pacotes R1468-R1469",
+      "changes": [
+        "specs/SPEC-935-R1470-readme-video-explicativo.md",
+        "tests/test_r1470_readme_core_intro.py",
+        "integrations/core_intro_gif_r1470.py",
+        "docs/core-intro.gif (960x540, 144 quadros, loop)",
+        "docs/core-intro.mp4 (H.264, vídeo-fonte)",
+        "README.md (GIF na visão geral, pacotes YouTube e drama, subseção R1468-R1469)"
+      ],
+      "score": 8.6,
+      "lessons": [
+        "O ffmpeg local não tem libx264; libopenh264 gera o MP4 H.264 sem dependência nova.",
+        "Metadados do GIF não bastam: quadros reais foram extraídos e inspecionados antes de declarar a animação legível.",
+        "Os blocos gerados do README estavam dessincronizados antes desta tarefa (MCP 28->29, checks 22->23); gravar estado não commitado nos 7 documentos exigiria decisão do operador."
+      ],
+      "timestamp": 1797743753.5225806,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
     }
   ],
   "legacy_migrations": [

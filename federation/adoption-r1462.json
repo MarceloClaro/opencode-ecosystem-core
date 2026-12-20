@@ -1,0 +1,97 @@
+{
+  "schema": "opencode-core/adoption-search/v1",
+  "spec": "SPEC-935-R1462",
+  "date": "2026-12-19",
+  "environments": [
+    {
+      "environment": "claude_code",
+      "evidence": "/home/marceloclaro/.claude/plugins/plugin-directory-cache-v2.json",
+      "cache_listings": 5404,
+      "plugins_installed_in_store": 0,
+      "findings": [
+        "firecrawl v1.0.9; commit ed0161455938240010539e2cefb7b785352b3746; review done/by partner",
+        "agentic-council v1.4.0; commit 36cf1d3338993408d5de9b86dcbd61432ca23db8; review none"
+      ]
+    },
+    {
+      "environment": "antigravity_cli",
+      "evidence": "agy --version; agy mcp list; agy plugin list",
+      "version": "1.5.25",
+      "mcp_servers": 0,
+      "plugins_installed": 0
+    },
+    {
+      "environment": "claude_cli",
+      "evidence": "claude plugin list; claude mcp list; claude plugin marketplace list",
+      "builtin_plugins_enabled": 5,
+      "target_groups_installed": 0,
+      "note": "conectores hospedados claude.ai explicam os 933 MCPs adiados do R1461"
+    },
+    {
+      "environment": "github",
+      "evidence": "api.github.com/repos/{owner}/{repo} e raw.githubusercontent.com",
+      "auth": "token gh inválido; API pública utilizada",
+      "repositories": [
+        "firecrawl/firecrawl-claude-plugin",
+        "dtsong/agentic-council",
+        "anthropics/claude-for-financial-advisors"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "group": "firecrawl",
+      "repository": "firecrawl/firecrawl-claude-plugin",
+      "version": "1.0.9",
+      "reviewed_commit": "ed0161455938240010539e2cefb7b785352b3746",
+      "declared_license": "MIT",
+      "readme_license": "AGPL-3.0",
+      "license_conflict": true,
+      "reviewed_commit_has_license": false,
+      "cli_repository": "firecrawl/cli",
+      "cli_license_spdx": null,
+      "requires_api_key": "FIRECRAWL_API_KEY",
+      "requires_network": true,
+      "license_authorization_date": "2026-12-20",
+      "cli_package_license": "ISC",
+      "licenses_authorized_by_operator": true,
+      "disposition": "blocked",
+      "reason": "Licenças AGPL/MIT e ISC autorizadas pelo operador em 2026-12-20; permanece a exigência de FIRECRAWL_API_KEY e rede paga"
+    },
+    {
+      "group": "agentic_council",
+      "repository": "dtsong/agentic-council",
+      "version": "1.4.0",
+      "reviewed_commit": "36cf1d3338993408d5de9b86dcbd61432ca23db8",
+      "declared_license": "Apache-2.0",
+      "directory_review": "none",
+      "declared_platform": "Claude Code only",
+      "third_party_agents_in_repo": 38,
+      "third_party_skills_in_repo": 66,
+      "imported_third_party_agents": 0,
+      "imported_third_party_skills": 0,
+      "third_party_scripts_executed": 0,
+      "external_runtime_required": false,
+      "disposition": "native_pattern",
+      "reason": "adotar apenas o padrão de deliberação sobre A2A; artefatos do harness não são portáveis"
+    },
+    {
+      "group": "financial_advisors",
+      "repository": "anthropics/claude-for-financial-advisors",
+      "version": "2.2.1",
+      "declared_license": "Apache-2.0",
+      "third_party_connectors": 30,
+      "connector_with_empty_url": "snowflake",
+      "maintained": false,
+      "target_platform": "Claude Cowork",
+      "handles_client_data": true,
+      "disposition": "out_of_scope",
+      "reason": "30 conectores SaaS regulados, manutenção encerrada e foco em Cowork"
+    }
+  ],
+  "licenses_are_unambiguous": false,
+  "installed_artifacts": [],
+  "activated_artifacts": [],
+  "side_effects": [],
+  "sha256": "67e9fb9bc0b06a98827bf1a7dc6b0a04663f63b1e4576901b9e8842b11190852"
+}
