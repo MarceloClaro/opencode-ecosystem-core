@@ -30257,6 +30257,35 @@
       "origin_commit": "",
       "state_merkle_root": "",
       "prev_state_merkle_root": ""
+    },
+    {
+      "round_id": "R1471",
+      "objective": "Ampliar o vídeo explicativo do Core para 46 s com 8 cenas, efeitos dinâmicos e câmera, mantendo o GIF do README abaixo de 8 MB",
+      "changes": [
+        "integrations/core_intro_gif_r1470.py (8 cenas, câmera zoom/pan/parallax, partículas, pulsos, typewriter, varredura)",
+        "docs/core-intro.gif (800x450, 8 fps, 368 quadros, 7,46 MB)",
+        "docs/core-intro.mp4 (960x540, 12 fps, 552 quadros)",
+        "specs/SPEC-935-R1470-readme-video-explicativo.md",
+        "tests/test_r1470_readme_core_intro.py"
+      ],
+      "score": 8.6,
+      "lessons": [
+        "46 s em 960x540/12 fps gerou GIF de 19,25 MB; 800x450 a 8 fps com 48 cores e dither none ficou em 7,46 MB.",
+        "Arte flat comprime melhor com stats_mode=diff, paleta de 48 cores e sem dithering.",
+        "Quadros reais do GIF final devem ser extraídos e inspecionados: metadados não provam legibilidade.",
+        "O MP4-fonte permanece em 960x540/12 fps; só o GIF do README é reduzido."
+      ],
+      "timestamp": 1797744882.1222517,
+      "artifact_hashes": {},
+      "external_verdict": null,
+      "verifier_identity": "",
+      "evidence_trail": [],
+      "audited": false,
+      "legacy": true,
+      "merkle_root": "",
+      "origin_commit": "",
+      "state_merkle_root": "",
+      "prev_state_merkle_root": ""
     }
   ],
   "legacy_migrations": [

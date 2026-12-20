@@ -63,9 +63,9 @@ com orçamento, prazo, cancelamento e estado persistido. A pergunta central do
 projeto não é “quantos agentes existem?”, mas **“o que foi executado, com qual
 fonte, qual hash e qual limite?”**.
 
-<img src="docs/core-intro.gif" alt="Animação explicativa do OpenCode Ecosystem Core: ciclo Perceber, Especificar, Delegar, Executar, Verificar e Refletir, seguido de SDD, TDD e evidência por hash" width="100%">
+<img src="docs/core-intro.gif" alt="Animação de ~46 segundos explicando o OpenCode Ecosystem Core: ciclo operacional de seis estágios, coordenação por Blackboard, MetaBus e Trust Engine, disciplina SDD/TDD/gates/evidência, aplicações e limites honestos" width="100%">
 
-<sub>Vídeo explicativo gerado por código ([R1470](specs/SPEC-935-R1470-readme-video-explicativo.md)); o vídeo-fonte H.264 está em `docs/core-intro.mp4`.</sub>
+<sub>Animação de ~46 s gerada por código ([spec R1470](specs/SPEC-935-R1470-readme-video-explicativo.md), revisada em R1471). O vídeo-fonte H.264 em 960×540 está em `docs/core-intro.mp4`; o GIF do README usa 800×450 a 8 fps para permanecer abaixo de 8 MB.</sub>
 
 ### O que este core faz
 

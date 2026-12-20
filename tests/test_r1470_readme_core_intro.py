@@ -11,6 +11,8 @@ import pytest
 from PIL import Image
 
 from integrations.core_intro_gif_r1470 import (
+    GIF_HEIGHT,
+    GIF_WIDTH,
     HEIGHT,
     TOTAL_FRAMES,
     WIDTH,
@@ -32,11 +34,11 @@ def sha256(path: Path) -> str:
 
 def test_gif_animado_valido() -> None:
     assert GIF.is_file()
-    assert GIF.stat().st_size <= 2_000_000
+    assert GIF.stat().st_size <= 8_000_000
     with Image.open(GIF) as image:
         assert image.format == "GIF"
-        assert image.size == (WIDTH, HEIGHT)
-        assert image.n_frames == TOTAL_FRAMES == 144
+        assert image.size == (GIF_WIDTH, GIF_HEIGHT) == (800, 450)
+        assert image.n_frames == 368
         assert image.info.get("loop") == 0
 
 
@@ -52,7 +54,7 @@ def test_mp4_video_valido() -> None:
     stream = json.loads(output)["streams"][0]
     assert stream["codec_name"] == "h264"
     assert (stream["width"], stream["height"]) == (WIDTH, HEIGHT)
-    assert stream["nb_frames"] == "144"
+    assert stream["nb_frames"] == "552"
     assert stream["r_frame_rate"] == "12/1"
 
 
