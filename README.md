@@ -22,6 +22,16 @@
 |---|---|---|---|---|---|---|
 | **v4.0.0** | v2.x (`48` slash commands, schema V2) | **456** | **28 / 39** saudáveis | **Lean 4.33.1** (`lean4_verified`) | `rate-limit-fallback@2.1.0` | **95 / 95 passed** (+1062 core) |
 
+<div align="center">
+
+### Demonstração Visual — O que é o OpenCode Ecosystem Core (v4.0.0)
+
+![OpenCode Ecosystem Core v4.0.0 — Visão Geral Animada](docs/media/opencode_ecosystem_core_v4.gif)
+
+**[Assistir ao Vídeo Explicativo em HD (MP4 · 1280×720)](docs/media/opencode_ecosystem_core_v4.mp4)** · *Gerado de forma reprodutível por [`scripts/generate_core_explainer_media.py`](scripts/generate_core_explainer_media.py)*
+
+</div>
+
 ---
 
 ##  O que é o OpenCode Ecosystem?
@@ -1166,6 +1176,7 @@ opencode-ecosystem-core/
 │   ├── audit_and_integrate_opencode_cli_wsl.py # Integrador não destrutivo e diagnóstico JSON
 │   ├── fix_opencode_v2_schema_wsl.py           # Higienizador schema OpenCode v2 (remove tools/permission V1)
 │   ├── install_rate_limit_fallback_wsl.py      # Instalador do plugin rate-limit-fallback v2.1.0
+│   ├── generate_core_explainer_media.py        # Gerador do vídeo HD (MP4) + GIF otimizado do README
 │   ├── commit_and_push_wsl.sh                  # Commit auditado e push para origin/main
 │   ├── quality_report.py            # Score 0-10, cobertura, lint, recomendações
 │   ├── check_coverage.py            # Quality gate com threshold 80%
