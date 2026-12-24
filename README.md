@@ -6,12 +6,12 @@
 [![Licença](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10+-yellow.svg)](https://www.python.org/)
 [![Status](https://img.shields.io/badge/Status-Production_Ready-success.svg)]()
-[![Versão](https://img.shields.io/badge/Versão-3.0.0_Agentic_Pipeline-blue.svg)](CHANGELOG.md)
-[![Testes](https://img.shields.io/badge/Testes-1062_passed-success.svg)](tests/)
+[![Versão](https://img.shields.io/badge/Versão-4.0.0_Universal_Research_Core-blue.svg)](CHANGELOG.md)
+[![Testes](https://img.shields.io/badge/Testes-95_TDD_v4.0_%2B_1062_core-success.svg)](tests/)
 [![Universidade Sintética](https://img.shields.io/badge/Ciclos-65_evolutivos-blueviolet.svg)](evolution/cycles.json)
-[![MCP](https://img.shields.io/badge/MCP-14_ferramentas-8A2BE2.svg)](synthetic_university/mcp_server.py)
+[![MCP](https://img.shields.io/badge/MCP-28_ativos_8_dominios-8A2BE2.svg)](synthetic_university/mcp_server.py)
 [![API](https://img.shields.io/badge/API-FastAPI_REST-00BFFF.svg)](synthetic_university/api_gateway.py)
-[![Agentes](https://img.shields.io/badge/Agentes-160+-orange.svg)](agents/catalog/)
+[![Agentes](https://img.shields.io/badge/Agentes-456_roteaveis-orange.svg)](agents/catalog/)
 [![CI/CD](https://img.shields.io/badge/CI/CD-GitHub_Actions-green.svg)](.github/workflows/ci.yml)
 
 *Uma arquitetura cognitiva completa (**v4.0.0**) que integra **456 agentes roteáveis**, **28 servidores MCP ativos em 8 perfis de domínio**, **48 comandos slash** no OpenCode CLI v2.2.7, **orquestração econômica de modelos com failover automático**, **Pesquisador Universal de Mitigação de Gaps com verificação formal em Lean 4.33.1**, Pipeline Científico Agentivo (EvoSci + Deep Research + Peer Review + Revision + Paper Composer), Scientific RAG adaptativo, Evolutionary Memory, MCP Security, CI/CD e a Universidade Sintética Transversal.*
@@ -20,7 +20,7 @@
 
 | Release | OpenCode CLI | Agentes Roteáveis | MCPs Ativos (8 Domínios) | Verificação Formal | Failover TUI | Bateria TDD v4.0 |
 |---|---|---|---|---|---|---|
-| **v4.0.0** | v2.2.7 (`48` slash commands) | **456** | **28 / 39** saudáveis | **Lean 4.33.1** (`lean4_verified`) | `rate-limit-fallback@2.1.0` | **94 / 94 passed** (+1062 core) |
+| **v4.0.0** | v2.x (`48` slash commands, schema V2) | **456** | **28 / 39** saudáveis | **Lean 4.33.1** (`lean4_verified`) | `rate-limit-fallback@2.1.0` | **95 / 95 passed** (+1062 core) |
 
 ---
 
@@ -1164,6 +1164,7 @@ opencode-ecosystem-core/
 ├── scripts/
 │   ├── sync_and_audit_opencode_cli_wsl.sh      # Sync Windows→WSL2 + auditoria completa + TDD
 │   ├── audit_and_integrate_opencode_cli_wsl.py # Integrador não destrutivo e diagnóstico JSON
+│   ├── fix_opencode_v2_schema_wsl.py           # Higienizador schema OpenCode v2 (remove tools/permission V1)
 │   ├── install_rate_limit_fallback_wsl.py      # Instalador do plugin rate-limit-fallback v2.1.0
 │   ├── commit_and_push_wsl.sh                  # Commit auditado e push para origin/main
 │   ├── quality_report.py            # Score 0-10, cobertura, lint, recomendações
@@ -1182,7 +1183,7 @@ opencode-ecosystem-core/
 │   └── opencode-peer-review/
 ├── specs/                           # Especificações SDD (R97-R107+)
 ├── evolution/                       # Cycles registry (65 ciclos)
-├── tests/                           # 1062+ testes core + 94 testes TDD de integração v4.0
+├── tests/                           # 1062+ testes core + 95 testes TDD de integração v4.0
 ├── mci/                             # Metacognitive Interconnect (MetaBus, Blackboard A2A, MCP Server)
 ├── agents/catalog/                  # 456 agent cards roteáveis
 ├── sdd/                             # SpecRegistry, SpecVerifier, TDDRunner
@@ -1200,7 +1201,7 @@ opencode-ecosystem-core/
 ##  Executar os Testes e Auditorias
 
 ```bash
-# 1. Bateria TDD da v4.0 (Integração OpenCode CLI + Roteador Econômico + Pesquisador Universal Lean 4: 94/94 passed)
+# 1. Bateria TDD da v4.0 (Integração OpenCode CLI v2 + Roteador Econômico + Pesquisador Universal Lean 4: 95/95 passed)
 .venv/bin/python -m pytest tests/test_opencode_cli_integration.py tests/test_model_cost_orchestration.py tests/test_universal_gap_solver.py -v
 
 # 2. Verificação formal real no kernel Lean 4.33.1 (deve retornar status: lean4_verified, exit_code: 0)
@@ -1246,7 +1247,7 @@ O ecossistema possui compatibilidade documentada com o fork `timpara/opencode-ac
 ---
 
 <div align="center">
-  <i>65 ciclos evolutivos · 456 agentes · 28 MCPs ativos · 48 comandos slash · Lean 4.33.1 verificado · 94/94 TDD v4.0 + 1062+ testes core</i><br>
+  <i>65 ciclos evolutivos · 456 agentes · 28 MCPs ativos · 48 comandos slash · Lean 4.33.1 verificado · 95/95 TDD v4.0 + 1062+ testes core</i><br>
   <b>v4.0.0 — OpenCode CLI v2.2.7 | Roteador Econômico + Failover | Pesquisador Universal Lean 4.33.1</b><br>
   <a href="https://buymeacoffee.com/geomaker">Apoie o projeto</a>
 </div>
