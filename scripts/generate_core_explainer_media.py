@@ -12,6 +12,8 @@ Versão com layout auto-ajustável (zero overflow de texto em qualquer quadro):
 
 from __future__ import annotations
 
+import argparse
+import asyncio
 import math
 import os
 import random
@@ -22,14 +24,26 @@ import sys
 import tempfile
 import wave
 from pathlib import Path
-from typing import Callable, List, Tuple
+from typing import Callable, List, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 
 WIDTH, HEIGHT = 1280, 720
 FPS = 24
-SCENE_SEC = 4.0      # 7 cenas x 4.0s = 28.0s
+SCENE_SEC = 4.0      # Duração mínima por cena (expande automaticamente conforme a narração)
 FADE_FRAMES = 10
+DEFAULT_VOICE = "pt-BR-AntonioNeural"
+DEFAULT_RATE = "+6%"
+
+SCENE_NARRATIONS: List[str] = [
+    "Conheça o OpenCode Ecosystem Core versão 4 ponto 0: uma arquitetura cognitiva multiagente com 456 agentes roteáveis e 28 servidores MCP ativos em produção.",
+    "Em vez de prompts soltos que travam ou perdem contexto, o núcleo entrega governança formal, memória persistente e zero alucinação.",
+    "O orquestrador MarceloClaro conduz cada tarefa em seis etapas: perceber, especificar em SDD, delegar, executar, verificar com testes e refletir.",
+    "O roteador semântico ativa automaticamente oito domínios especializados: ciência, quântica, engenharia reversa, geoprocessamento, educação, vídeo e dados.",
+    "O roteador econômico combina múltiplos provedores com failover automático contra limites de cota, reduzindo custos sem interromper a execução.",
+    "No Pesquisador Universal de Gaps, cada hipótese passa por verificação formal real no kernel do Lean 4, gerando recibo auditável de prova.",
+    "Do ciclo SDD e TDD ao código verificado com 95 testes verdes. OpenCode Ecosystem Core: ciência, engenharia e rigor formal em código aberto.",
+]
 
 BG_TOP = (9, 13, 20)
 BG_BOT = (16, 22, 34)
@@ -673,9 +687,111 @@ SCENES: List[Callable[[float, float, float], Image.Image]] = [
 ]
 
 
-def synthesize_ambient_audio(wav_path: Path, total_sec: float, scene_sec: float) -> None:
+def find_ffmpeg() -> str:
+    candidates = ["/usr/bin/ffmpeg", shutil.which("ffmpeg") or ""]
+    ffmpeg_bin = next((c for c in candidates if c and os.path.isfile(c)), None)
+    if not ffmpeg_bin:
+        raise RuntimeError("ffmpeg não encontrado no PATH. Instale com: sudo apt-get install -y ffmpeg")
+    return ffmpeg_bin
+
+
+def probe_duration_sec(ffmpeg_bin: str, media_path: Path) -> float:
+    ffprobe_bin = shutil.which("ffprobe") or "/usr/bin/ffprobe"
+    if os.path.isfile(ffprobe_bin):
+        proc = subprocess.run(
+            [ffprobe_bin, "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(media_path)],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            try:
+                return float(proc.stdout.strip())
+            except ValueError:
+                pass
+    return SCENE_SEC
+
+
+def synthesize_scene_narration(
+    tmp_dir: Path,
+    ffmpeg_bin: str,
+    voice: str,
+    rate: str,
+) -> Tuple[Optional[Path], List[float]]:
+    """Gera narração pt-BR cena a cena via edge-tts (ou gTTS fallback) e devolve (wav_completo, duracoes)."""
+    clips: List[Tuple[Path, float]] = []
+    use_edge = False
+    try:
+        import edge_tts  # type: ignore
+        use_edge = True
+    except ImportError:
+        edge_tts = None
+
+    async def _gen_edge(text: str, out_mp3: Path) -> None:
+        comm = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+        await comm.save(str(out_mp3))
+
+    for idx, line in enumerate(SCENE_NARRATIONS):
+        raw_mp3 = tmp_dir / f"vox_{idx + 1}.mp3"
+        wav_clip = tmp_dir / f"vox_{idx + 1}.wav"
+        ok = False
+        if use_edge:
+            try:
+                asyncio.run(_gen_edge(line, raw_mp3))
+                ok = raw_mp3.is_file() and raw_mp3.stat().st_size > 0
+            except Exception as exc:
+                print(f"[WARN] edge-tts falhou na cena {idx + 1}: {exc}", file=sys.stderr)
+        if not ok:
+            try:
+                from gtts import gTTS  # type: ignore
+                gTTS(text=line, lang="pt", tld="com.br").save(str(raw_mp3))
+                ok = raw_mp3.is_file() and raw_mp3.stat().st_size > 0
+            except Exception:
+                return None, [SCENE_SEC] * len(SCENES)
+
+        dur = probe_duration_sec(ffmpeg_bin, raw_mp3)
+        scene_dur = max(SCENE_SEC, math.ceil((dur + 0.55) * FPS) / FPS)
+        subprocess.run(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-i",
+                str(raw_mp3),
+                "-af",
+                f"adelay=180|180,apad=whole_dur={scene_dur:.3f}",
+                "-ar",
+                "44100",
+                "-ac",
+                "1",
+                str(wav_clip),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
+        clips.append((wav_clip, scene_dur))
+
+    concat_list = tmp_dir / "vox_concat.txt"
+    concat_list.write_text("\n".join(f"file '{p.as_posix()}'" for p, _ in clips) + "\n", encoding="utf-8")
+    full_vox = tmp_dir / "narration_full.wav"
+    subprocess.run(
+        [ffmpeg_bin, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c", "copy", str(full_vox)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=True,
+    )
+    return full_vox, [d for _, d in clips]
+
+
+def synthesize_ambient_audio(wav_path: Path, scene_durations: List[float]) -> None:
     sample_rate = 22050
+    total_sec = sum(scene_durations)
     total_samples = int(total_sec * sample_rate)
+    boundaries: List[float] = []
+    acc = 0.0
+    for d in scene_durations:
+        boundaries.append(acc)
+        acc += d
+
     chords = [
         (146.83, 220.00, 293.66, 349.23),
         (174.61, 261.63, 349.23, 440.00),
@@ -683,15 +799,17 @@ def synthesize_ambient_audio(wav_path: Path, total_sec: float, scene_sec: float)
         (164.81, 246.94, 329.63, 392.00),
     ]
     buf = bytearray()
+    scene_i = 0
     for i in range(total_samples):
         t = i / sample_rate
-        scene_i = int(t / scene_sec)
+        while scene_i + 1 < len(boundaries) and t >= boundaries[scene_i + 1]:
+            scene_i += 1
         chord = chords[scene_i % len(chords)]
         pad = sum(math.sin(2.0 * math.pi * f * t) for f in chord) / len(chord)
         lfo = 0.72 + 0.28 * math.sin(2.0 * math.pi * 0.45 * t)
         val = 0.14 * pad * lfo
 
-        local_t = t - scene_i * scene_sec
+        local_t = t - boundaries[scene_i]
         if local_t < 0.45:
             env = math.exp(-local_t * 9.0) * math.sin(math.pi * min(1.0, local_t / 0.04))
             val += 0.16 * env * math.sin(2.0 * math.pi * (chord[-1] * 2.0) * local_t)
@@ -711,26 +829,69 @@ def synthesize_ambient_audio(wav_path: Path, total_sec: float, scene_sec: float)
         wf.writeframes(bytes(buf))
 
 
-def build_media(output_dir: Path) -> Tuple[Path, Path]:
+def build_media(
+    output_dir: Path,
+    narrate: bool = True,
+    voice: str = DEFAULT_VOICE,
+    rate: str = DEFAULT_RATE,
+    external_narration: Optional[Path] = None,
+) -> Tuple[Path, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
     mp4_path = output_dir / "opencode_ecosystem_core_v4.mp4"
     gif_path = output_dir / "opencode_ecosystem_core_v4.gif"
-
-    fps_scene = int(FPS * SCENE_SEC)
-    total_frames = fps_scene * len(SCENES)
-    total_sec = total_frames / FPS
+    ffmpeg_bin = find_ffmpeg()
 
     with tempfile.TemporaryDirectory(prefix="opencode_cinema_") as tmp:
         tmp_dir = Path(tmp)
-        wav_path = tmp_dir / "soundtrack.wav"
-        synthesize_ambient_audio(wav_path, total_sec, SCENE_SEC)
+        narration_path: Optional[Path] = None
+        scene_durations: List[float] = [SCENE_SEC] * len(SCENES)
+
+        if external_narration and external_narration.is_file():
+            narration_path = external_narration
+            ext_dur = probe_duration_sec(ffmpeg_bin, external_narration)
+            per_scene = max(SCENE_SEC, ext_dur / len(SCENES))
+            scene_durations = [per_scene] * len(SCENES)
+        elif narrate:
+            narration_path, scene_durations = synthesize_scene_narration(tmp_dir, ffmpeg_bin, voice, rate)
+            if narration_path is None:
+                print("[INFO] edge-tts/gTTS não instalados; gerando apenas trilha ambiente. (Instale: pip install edge-tts)")
+
+        scene_frame_counts = [max(FPS * 2, int(round(d * FPS))) for d in scene_durations]
+        total_frames = sum(scene_frame_counts)
+
+        ambient_wav = tmp_dir / "soundtrack.wav"
+        synthesize_ambient_audio(ambient_wav, [c / FPS for c in scene_frame_counts])
+
+        final_audio = ambient_wav
+        if narration_path is not None:
+            mixed_wav = tmp_dir / "mixed_audio.wav"
+            mix_cmd = [
+                ffmpeg_bin,
+                "-y",
+                "-i",
+                str(ambient_wav),
+                "-i",
+                str(narration_path),
+                "-filter_complex",
+                "[0:a]volume=0.25[bg];[1:a]volume=1.30[vox];[bg][vox]amix=inputs=2:duration=first:dropout_transition=2,dynaudnorm[aout]",
+                "-map",
+                "[aout]",
+                "-ar",
+                "44100",
+                "-ac",
+                "1",
+                str(mixed_wav),
+            ]
+            mix_proc = subprocess.run(mix_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            if mix_proc.returncode == 0 and mixed_wav.is_file():
+                final_audio = mixed_wav
 
         frame_idx = 0
         prev_scene_end: Image.Image | None = None
-        for render_fn in SCENES:
+        for render_fn, f_count in zip(SCENES, scene_frame_counts):
             last_img: Image.Image | None = None
-            for f_i in range(fps_scene):
-                t = f_i / max(1, fps_scene - 1)
+            for f_i in range(f_count):
+                t = f_i / max(1, f_count - 1)
                 pg = (frame_idx + 1) / total_frames
                 g_sec = frame_idx / FPS
                 img = render_fn(t, pg, g_sec)
@@ -742,15 +903,10 @@ def build_media(output_dir: Path) -> Tuple[Path, Path]:
                 frame_idx += 1
             prev_scene_end = last_img
 
-        ffmpeg_candidates = ["/usr/bin/ffmpeg", shutil.which("ffmpeg") or ""]
-        ffmpeg_bin = next((c for c in ffmpeg_candidates if c and os.path.isfile(c)), None)
-        if not ffmpeg_bin:
-            raise RuntimeError("ffmpeg não encontrado no PATH. Instale com: sudo apt-get install -y ffmpeg")
-
         codec_attempts = [
-            ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart"],
-            ["-c:v", "libopenh264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart"],
-            ["-c:v", "mpeg4", "-q:v", "3", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart"],
+            ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart"],
+            ["-c:v", "libopenh264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart"],
+            ["-c:v", "mpeg4", "-q:v", "3", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart"],
         ]
         last_err = ""
         mp4_ok = False
@@ -763,7 +919,7 @@ def build_media(output_dir: Path) -> Tuple[Path, Path]:
                 "-i",
                 str(tmp_dir / "frame_%04d.png"),
                 "-i",
-                str(wav_path),
+                str(final_audio),
                 *codec_args,
                 str(mp4_path),
             ]
@@ -776,9 +932,9 @@ def build_media(output_dir: Path) -> Tuple[Path, Path]:
         if not mp4_ok:
             raise RuntimeError(f"Falha ao gerar MP4 com {ffmpeg_bin}: {last_err}")
 
-        # GIF otimizado (640x360, 10 fps, 128 cores — leve e rápido para autoplay no GitHub)
+        # GIF otimizado (640x360, 8 fps, 128 cores — leve e rápido para autoplay no GitHub)
         palette_path = tmp_dir / "palette.png"
-        vf_base = "fps=10,scale=640:-1:flags=lanczos"
+        vf_base = "fps=8,scale=640:-1:flags=lanczos"
         p1 = subprocess.run(
             [ffmpeg_bin, "-y", "-i", str(mp4_path), "-vf", f"{vf_base},palettegen=max_colors=128:stats_mode=diff", str(palette_path)],
             stdout=subprocess.DEVNULL,
@@ -824,8 +980,21 @@ def build_media(output_dir: Path) -> Tuple[Path, Path]:
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parent.parent
-    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else (repo_root / "docs" / "media")
-    mp4_path, gif_path = build_media(out_dir)
+    parser = argparse.ArgumentParser(description="Gera vídeo HD narrado (MP4) e GIF do OpenCode Ecosystem Core v4.0.0")
+    parser.add_argument("out_dir", nargs="?", default=str(repo_root / "docs" / "media"), help="Diretório de saída")
+    parser.add_argument("--voice", default=DEFAULT_VOICE, help="Voz neural edge-tts (ex: pt-BR-AntonioNeural, pt-BR-FranciscaNeural)")
+    parser.add_argument("--rate", default=DEFAULT_RATE, help="Velocidade da narração (ex: +6%%, +0%%)")
+    parser.add_argument("--narration", default=None, help="Arquivo WAV/MP3 de narração externa opcional")
+    parser.add_argument("--no-narration", action="store_true", help="Desativa narração (apenas trilha ambiente)")
+    args = parser.parse_args()
+
+    mp4_path, gif_path = build_media(
+        Path(args.out_dir),
+        narrate=not args.no_narration,
+        voice=args.voice,
+        rate=args.rate,
+        external_narration=Path(args.narration) if args.narration else None,
+    )
     print(f"[OK] Vídeo HD com áudio gerado: {mp4_path} ({mp4_path.stat().st_size / 1024:.1f} KB)")
     print(f"[OK] GIF otimizado gerado:      {gif_path} ({gif_path.stat().st_size / 1024:.1f} KB)")
 

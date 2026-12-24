@@ -1,0 +1,21 @@
+{
+  "name": "opencode-core-explainer-remotion",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Vídeo explicativo cinematográfico em Remotion 4 + Narração Neural pt-BR para o OpenCode Ecosystem Core v4.0.0",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts CoreExplainer ../docs/media/opencode_ecosystem_core_v4.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p",
+    "render:gif": "ffmpeg -y -i ../docs/media/opencode_ecosystem_core_v4.mp4 -vf \"fps=8,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3\" ../docs/media/opencode_ecosystem_core_v4.gif"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.240",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.240"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.6.3"
+  }
+}
