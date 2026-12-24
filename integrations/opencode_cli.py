@@ -267,6 +267,8 @@ def build_config(
     }
 
     base: Dict[str, Any] = copy.deepcopy(existing_config) if (existing_config and preserve_existing) else {}
+    # OpenCode v2 removeu a chave raiz legada "tools" em favor de "permission"
+    base.pop("tools", None)
 
     base.setdefault("$schema", "https://opencode.ai/config.json")
     base.setdefault("theme", "opencode")
@@ -360,6 +362,13 @@ def audit_config(path: str = CONFIG_PATH, root: Optional[str] = None) -> Dict[st
         report["ok"] = False
         report["errors"].append(f"JSON inválido em opencode.json: {exc}")
         return report
+
+    # 0. Verificar chaves raiz legadas removidas no OpenCode v2
+    if "tools" in config:
+        report["ok"] = False
+        report["errors"].append(
+            "Chave legada raiz 'tools' removida no OpenCode v2 presente em opencode.json"
+        )
 
     # 1. Verificar instruções (AGENTS.md etc.)
     instructions = config.get("instructions", [])
