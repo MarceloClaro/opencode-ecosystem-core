@@ -170,3 +170,40 @@ def test_marceloclaro_cli_subcommands(capsys):
     assert rc_metabus == 0
     out_metabus = json.loads(capsys.readouterr().out)
     assert isinstance(out_metabus, dict)
+
+
+def test_opencode_v2_strips_legacy_agent_tools_and_audits(tmp_path):
+    """OpenCode v2.2.7 rejeita agent.*.tools; build_config deve omitir/limpar e audit_config deve falhar se existir."""
+    legacy = {
+        "agent": {
+            "custom_legacy_agent": {
+                "description": "Agente legado com chave tools",
+                "mode": "subagent",
+                "tools": {"write": True, "edit": True, "bash": True},
+            }
+        }
+    }
+    merged = opencode_cli.build_config(existing_config=legacy, preserve_existing=True)
+    for aid, acfg in merged["agent"].items():
+        assert "tools" not in acfg, f"Agente {aid} não pode conter chave legada 'tools' no OpenCode v2"
+
+    bad_cfg = tmp_path / "opencode.json"
+    bad_cfg.write_text(
+        json.dumps(
+            {
+                "instructions": [],
+                "agent": {
+                    "marceloclaro": {
+                        "mode": "primary",
+                        "tools": {"bash": True},
+                    }
+                },
+                "mcp": {"metacognitive-interconnect": {"enabled": True}},
+                "command": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    report = opencode_cli.audit_config(str(bad_cfg), root=str(tmp_path))
+    assert report["ok"] is False
+    assert any("tools" in err for err in report["errors"])

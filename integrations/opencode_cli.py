@@ -70,7 +70,6 @@ def _catalog_agents() -> Dict[str, Any]:
             "description": d["description"][:200],
             "mode": "subagent",
             "prompt": "{file:./agents/catalog/" + os.path.basename(d["source_file"]) + "}",
-            "tools": {"write": True, "edit": True, "bash": True},
         }
     return agents
 
@@ -90,7 +89,6 @@ def _essential_agents() -> Dict[str, Any]:
                 "description": f"Agente essencial do Core com protocolo SDD/TDD: {agent_id}",
                 "mode": "subagent",
                 "prompt": "{file:./agents/" + name + "}",
-                "tools": {"write": True, "edit": True, "bash": True},
             }
     return agents
 
@@ -251,7 +249,6 @@ def build_config(
         ),
         "mode": "primary",
         "prompt": "{file:./marceloclaro/PROMPT.md}",
-        "tools": {"write": True, "edit": True, "bash": True},
     }
 
     default_providers = {
@@ -298,6 +295,9 @@ def build_config(
         merged_agents[aid] = acfg
     for aid, acfg in existing_agents.items():
         if aid not in merged_agents:
+            if isinstance(acfg, dict) and "tools" in acfg:
+                # OpenCode v2 removeu agent.*.tools em favor de permission rules
+                acfg = {k: v for k, v in acfg.items() if k != "tools"}
             merged_agents[aid] = acfg
     base["agent"] = merged_agents
 
@@ -385,8 +385,11 @@ def audit_config(path: str = CONFIG_PATH, root: Optional[str] = None) -> Dict[st
             report["warnings"].append(f"Arquivo utilitário não roteável registrado como agente: {bad_id}")
 
     missing_prompts: List[str] = []
+    legacy_tools_agents: List[str] = []
     for aid, acfg in agents.items():
-        prompt = acfg.get("prompt", "")
+        if isinstance(acfg, dict) and "tools" in acfg:
+            legacy_tools_agents.append(aid)
+        prompt = acfg.get("prompt", "") if isinstance(acfg, dict) else ""
         if isinstance(prompt, str):
             m = _FILE_REF_RE.match(prompt.strip())
             if m:
@@ -394,6 +397,12 @@ def audit_config(path: str = CONFIG_PATH, root: Optional[str] = None) -> Dict[st
                 target = os.path.normpath(os.path.join(base_dir, rel))
                 if not os.path.exists(target):
                     missing_prompts.append(f"{aid} -> {rel}")
+    if legacy_tools_agents:
+        report["ok"] = False
+        report["errors"].append(
+            f"Chave legada 'tools' removida no OpenCode v2 presente em {len(legacy_tools_agents)} agente(s): "
+            + ", ".join(legacy_tools_agents[:10])
+        )
     if missing_prompts:
         report["ok"] = False
         report["errors"].append(
