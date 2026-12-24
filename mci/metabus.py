@@ -1,3 +1,4 @@
+import unicodedata
 # -*- coding: utf-8 -*-
 """
 Metacognitive Bus (MetaBus) & Shared Memory
@@ -107,6 +108,11 @@ def memory_entry_text(entry: Dict[str, Any]) -> str:
         body = ""
     return " ".join(str(entry.get(key, "")) for key in ("agent_id", "context", "reflection")) + " " + body
 
+
+
+def _norm_text(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", text or "")
+    return "".join(ch for ch in nfkd if not unicodedata.combining(ch)).lower().strip()
 
 class MetacognitiveMemory:
     """Memória episódica e semântica compartilhada entre agentes."""
@@ -227,13 +233,13 @@ class MetacognitiveMemory:
         limit = _validate_memory_limit(limit)
         if limit == 0:
             return []
-        q = (query or "").lower().strip()
+        q = _norm_text(query)
         if not q:
             return []
         tokens = [t for t in q.split() if len(t) > 2]
 
         def _matches(hay: str) -> bool:
-            hay_l = hay.lower()
+            hay_l = _norm_text(hay)
             if q in hay_l:
                 return True
             if tokens and all(t in hay_l for t in tokens):
@@ -403,6 +409,16 @@ class MetaBus:
     def search_memory(self, query: str, limit: int = 10) -> List[Dict[str, Any]]:
         """Atalho para busca metacognitiva na memória compartilhada."""
         return self.memory.search_memory(query, limit=limit)
+
+
+    def get_stats(self):
+        """Retorna telemetria de saúde do MetaBus e da memória compartilhada."""
+        return {
+            "topics_subscribed": {k: len(v) for k, v in self.subscribers.items()},
+            "episodic_count": len(self.memory.episodic),
+            "semantic_topics": sorted(self.memory.semantic.keys()),
+            "confidence_agents": len(self.memory.confidence_ledger),
+        }
 
 # Instância global Singleton
 metabus = MetaBus()

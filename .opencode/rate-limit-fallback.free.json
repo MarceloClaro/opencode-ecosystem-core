@@ -1,0 +1,48 @@
+{
+  "enabled": true,
+  "cooldownMs": 60000,
+  "fallbackMode": "cycle",
+  "otherModels": "wait",
+  "maxSubagentDepth": 10,
+  "enableSubagentFallback": true,
+  "fallbackModels": [
+    { "providerID": "opencode", "modelID": "deepseek-v4.1-flash-free" },
+    { "providerID": "opencode", "modelID": "glm-5.3-flash-free" },
+    { "providerID": "ollama-cloud", "modelID": "nemotron-3-super" },
+    { "providerID": "ollama-cloud", "modelID": "gemma4:31b" },
+    { "providerID": "google", "modelID": "gemini-2.5-flash" }
+  ],
+  "retryPolicy": {
+    "maxRetries": 3,
+    "strategy": "exponential",
+    "baseDelayMs": 1000,
+    "maxDelayMs": 30000,
+    "jitterEnabled": true,
+    "jitterFactor": 0.1,
+    "timeoutMs": 60000
+  },
+  "circuitBreaker": {
+    "enabled": true,
+    "failureThreshold": 5,
+    "recoveryTimeoutMs": 60000,
+    "halfOpenMaxCalls": 1,
+    "successThreshold": 2
+  },
+  "dynamicPrioritization": {
+    "enabled": false
+  },
+  "metrics": {
+    "enabled": true,
+    "output": {
+      "console": true,
+      "format": "pretty"
+    },
+    "resetInterval": "daily"
+  },
+  "configReload": {
+    "enabled": true,
+    "watchFile": true,
+    "debounceMs": 1000,
+    "notifyOnReload": true
+  }
+}

@@ -86,6 +86,8 @@ class AgentCard:
         self.capabilities = capabilities
         self.input_schema = schema
         self.status = "available"
+        self.metadata = {}
+        self.recommended_mcps = []
         self.confidence_score = metabus.memory.confidence_ledger.get(agent_id, 0.5)
 
     def to_dict(self):
@@ -98,6 +100,7 @@ class AgentCard:
             "description": self.description,
             "capabilities": self.capabilities,
             "status": self.status,
+            "recommended_mcps": getattr(self, "recommended_mcps", []),
             "confidence_score": self.confidence_score,
             "load": _live_load(self.agent_id),
         }
@@ -146,6 +149,15 @@ class Blackboard:
         metabus.subscribe("task.volunteer", self._handle_volunteer)
         metabus.subscribe("task.complete", self._handle_completion)
 
+
+    def release_agent(self, agent_id: str) -> bool:
+        """Libera um agente preso em status busy de volta para available."""
+        card = self.registry.get(agent_id)
+        if card:
+            card.status = "available"
+            return True
+        return False
+
     def _handle_registration(self, event: Dict[str, Any]):
         payload = event.get("payload", {})
         card = AgentCard(
@@ -155,6 +167,9 @@ class Blackboard:
             capabilities=payload.get("capabilities", []),
             schema=payload.get("schema", {})
         )
+        meta = payload.get('metadata') or {}
+        card.metadata = dict(meta)
+        card.recommended_mcps = list(meta.get('recommended_mcps') or [])
         self.registry[card.agent_id] = card
         logger.info(f"Agente registrado no Blackboard: {card.name} ({card.agent_id})")
 

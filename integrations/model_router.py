@@ -1,20 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-Model Router — Roteamento Inteligente de Modelos
-================================================
-Roteia tarefas para o modelo mais adequado entre OpenCode Go,
-OpenCode Zen, e outros providers do ecossistema, com base em:
+Model Router — Orquestração Inteligente de Modelos, Custos e Fallbacks (Free & Pago)
+====================================================================================
+Orquestra modelos entre provedores gratuitos e pagos (OpenCode Zen, OpenCode Go,
+Google/Gemini, OpenAI, OpenRouter Free e modelos locais) otimizando:
 
-  - Tipo de tarefa (coding, reasoning, academic, writing, fast, math)
-  - Provider preferido (opencode-go, opencode-zen, anthropic, google, openai)
-  - Tier de qualidade (frontier, premium, standard, fast)
-  - Disponibilidade de chave de API
-  - Histórico de performance via MetaBus
+  1. Custo de tokens por processo e nível de aprofundamento (`shallow`, `medium`, `deep`, `frontier`)
+  2. Qualidade mínima exigida por tipo de saída e domínio (quântica, vídeo, SIG, MASWOS, código, jurídico)
+  3. Cadeias explícitas de fallback **cross-provider** (pago → pago alternativo → free)
+  4. Política estrita de orçamento (`free_only`, `free_first`, `balanced`, `quality_first`, `paid_only`)
+     com proteção fail-closed contra escalada silenciosa free → pago (GitHub anomalyco/opencode#63958)
+  5. Rastreamento de saúde e cooldown exponencial por modelo e por provedor em caso de
+     HTTP 429 / `usage limit reached` / 503 / 529 (padrão azumag/opencode-rate-limit-fallback
+     e oh-my-openagent PR #1777)
 
-Integração completa com SDD/TDD:
-  - Toda decisão de roteamento cria um evento no MetaBus
-  - ModelProfiles mapeiam task_type → modelo ideal
-  - TrustEngine pode bloquear modelos com score baixo
+Integração completa com SDD/TDD e MetaBus:
+  - Toda decisão de roteamento e fallback publica evento no MetaBus
+  - Compatível retroativamente com `model_router.route(task_type)` e `route_and_complete()`
 
 SAÍDA OBRIGATÓRIA: PORTUGUÊS BRASILEIRO FORMAL
 """
@@ -22,31 +24,18 @@ SAÍDA OBRIGATÓRIA: PORTUGUÊS BRASILEIRO FORMAL
 from __future__ import annotations
 
 import logging
+import time
+import unicodedata
 from dataclasses import dataclass, field
-from typing import Dict, List, Mapping, Optional, Any, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("model-router")
 
-# A configuração OpenCode possui uma única fonte de IDs LiteRT canônicos. O
-# router reexporta a normalização para que agentes não precisem conhecer qual
-# fachada (legada ou atual) atende a requisição.
-try:
-    from integrations.litert_lm_provider import (
-        CANONICAL_MODEL_IDS as CANONICAL_LITERT_MODEL_IDS,
-        MODEL_ALIASES,
-        canonical_model_id as _canonical_litert_model_id,
-    )
-except ImportError:  # pragma: no cover - compatibilidade de instalação parcial
-    CANONICAL_LITERT_MODEL_IDS = frozenset()
-    MODEL_ALIASES = {}
 
-    def _canonical_litert_model_id(model_id: str) -> str:
-        return model_id
+def _norm(text: str) -> str:
+    nfkd = unicodedata.normalize("NFKD", text or "")
+    return "".join(ch for ch in nfkd if not unicodedata.combining(ch)).lower()
 
-
-def canonical_model_id(model_id: str) -> str:
-    """Normaliza IDs LiteRT legados para os IDs publicados pelo provider."""
-    return _canonical_litert_model_id(model_id)
 
 # ── Imports opcionais de providers ────────────────────────────────────────────
 
@@ -66,153 +55,162 @@ def _get_opencode_zen():
         return None, {}
 
 
-def _get_litert_lm():
-    try:
-        from integrations.litert_lm import litert_lm, MODELS as LT_MODELS
-        return litert_lm, LT_MODELS
-    except ImportError:
-        return None, {}
+# ── Catálogo unificado de custo, qualidade e capacidade por modelo ───────────
+# Preços de referência em USD por 1 milhão de tokens (input / output).
+# Modelos gratuitos/locais têm custo 0.0 e `free: True`.
 
-
-def _get_openai():
-    try:
-        from integrations.openai_provider import openai_provider, MODELS as OA_MODELS
-        return openai_provider, OA_MODELS
-    except ImportError:
-        return None, {}
-
-
-def _get_runai():
-    try:
-        from integrations.runai import runai_provisioner, MODELS as RUNAI_MODELS
-        return runai_provisioner, RUNAI_MODELS
-    except ImportError:
-        return None, {}
-
-
-def _get_colibri():
-    try:
-        from integrations.colibri_provider import colibri_provider, MODELS as COLI_MODELS
-        return colibri_provider, COLI_MODELS
-    except ImportError:
-        return None, {}
-
-
-# ── R622: contrato canônico de metadados do catálogo ─────────────────────────
-#
-# Cada fachada de provider anuncia o schema que lhe basta, e ``list_all_models``
-# concatenava esses dicionários cru. O consumidor acabava convivendo com
-# ``id``/``model_id``, ``context``/``context_window`` conflitantes, ``family``
-# herdada do alias errado e ``free`` ausente. As duas funções abaixo reconciliam
-# a fronteira; a política de gratuidade é DECLARADA, nunca inferida de preço.
-
-FREE_DEFAULTS: Dict[str, bool] = {
-    # On-device, CPU, sem billing: roda na máquina do operador.
-    "litert-lm": True,
-    # Binário/daemon local provisionado pelo próprio operador.
-    "runai": True,
-    # BYO-key: o consumo de token é metered pela OpenAI.
-    "openai": False,
-    # Plano/assinatura OpenCode Go.
-    "opencode-go": False,
-    # Catálogo curado R499 é gratuito, mas o provedor tem plano — default pessimista.
-    "opencode": False,
-    # Curadoria mista (R499): o default é pessimista, modelos free declaram
-    # ``free: True`` explicitamente na origem e não dependem daqui.
-    "opencode-zen": False,
+TIER_RANK: Dict[str, int] = {
+    "free": 0,
+    "fast": 1,
+    "standard": 2,
+    "premium": 3,
+    "frontier": 4,
 }
 
-# Política de contexto para providers que não publicam janela. É um PISO
-# declarado, não uma medição: por isso o valor injetado sempre carrega
-# ``context_unknown`` em ``contract_errors``, para que o consumidor distinga
-# "o provider disse 4096" de "a política do Core supre 4096 porque o provider
-# calou". O piso é deliberadamente conservador — um chamador que confie nele
-# nunca estoura o limite real do modelo.
-CONTEXT_DEFAULTS: Dict[str, int] = {
-    # Catálogo local curado de 2B-4B, servido por daemon próprio. O runai não
-    # publica limite e não está instalado no ambiente, portanto não há como
-    # medir: adota-se o menor piso que ainda serve a uma instrução longa, e o
-    # valor real deve ser lido do modelo servido antes de qualquer afirmação
-    # sobre a capacidade do modelo.
-    "runai": 4_096,
+DEPTH_TO_TARGET_TIERS: Dict[str, List[str]] = {
+    "shallow": ["free", "fast", "standard"],
+    "medium": ["fast", "standard", "free", "premium"],
+    "deep": ["premium", "frontier", "standard", "free"],
+    "frontier": ["frontier", "premium", "free"],
 }
 
-# Campo de contexto contradictado por R211: o catálogo canônico LiteRT publica
-# ``context`` e o contrato de testes exige 20_480 nesse campo. Portanto, num
-# conflito entre os dois nomes, ``context`` prevalece.
-_CONTEXT_CANONICAL_KEY = "context_window"
-_CONTEXT_CONTRACTED_KEY = "context"
+BUDGET_MODES = ("free_only", "free_first", "balanced", "quality_first", "paid_only")
+
+MODEL_ECONOMICS: Dict[Tuple[str, str], Dict[str, Any]] = {
+    # ── Gratuitos / Free Tier (custo $0.00) ──────────────────────────────────
+    ("opencode-zen", "deepseek-r2"): {
+        "cost_in": 0.0, "cost_out": 0.0, "free": True, "tier": "free",
+        "quality": 0.90, "thinking": True, "context": 128_000, "family": "deepseek",
+    },
+    ("opencode-zen", "deepseek-v3"): {
+        "cost_in": 0.0, "cost_out": 0.0, "free": True, "tier": "free",
+        "quality": 0.82, "thinking": False, "context": 64_000, "family": "deepseek",
+    },
+    ("openrouter", "openrouter/free"): {
+        "cost_in": 0.0, "cost_out": 0.0, "free": True, "tier": "free",
+        "quality": 0.78, "thinking": False, "context": 128_000, "family": "openrouter",
+    },
+    ("google", "gemini-2.5-flash-free"): {
+        "cost_in": 0.0, "cost_out": 0.0, "free": True, "tier": "free",
+        "quality": 0.84, "thinking": True, "context": 1_000_000, "family": "google",
+    },
+    ("local", "litert-lm"): {
+        "cost_in": 0.0, "cost_out": 0.0, "free": True, "tier": "free",
+        "quality": 0.70, "thinking": False, "context": 32_000, "family": "local",
+    },
+    # ── Fast / Econômicos Pagos ──────────────────────────────────────────────
+    ("opencode-go", "deepseek-v4-flash"): {
+        "cost_in": 0.15, "cost_out": 0.60, "free": False, "tier": "fast",
+        "quality": 0.81, "thinking": False, "context": 64_000, "family": "deepseek",
+    },
+    ("opencode-zen", "gemini-2.5-flash"): {
+        "cost_in": 0.15, "cost_out": 0.60, "free": False, "tier": "fast",
+        "quality": 0.85, "thinking": True, "context": 1_000_000, "family": "google",
+    },
+    ("opencode-zen", "claude-haiku-4"): {
+        "cost_in": 0.80, "cost_out": 4.00, "free": False, "tier": "fast",
+        "quality": 0.83, "thinking": False, "context": 200_000, "family": "anthropic",
+    },
+    ("opencode-go", "kimi-k2.5"): {
+        "cost_in": 0.30, "cost_out": 1.20, "free": False, "tier": "standard",
+        "quality": 0.82, "thinking": False, "context": 64_000, "family": "moonshot",
+    },
+    ("opencode-go", "kimi-k2.6"): {
+        "cost_in": 0.45, "cost_out": 1.80, "free": False, "tier": "standard",
+        "quality": 0.86, "thinking": True, "context": 128_000, "family": "moonshot",
+    },
+    ("opencode-go", "qwen3.7-plus"): {
+        "cost_in": 0.40, "cost_out": 1.60, "free": False, "tier": "standard",
+        "quality": 0.85, "thinking": True, "context": 64_000, "family": "alibaba",
+    },
+    ("opencode-zen", "gpt-4.5"): {
+        "cost_in": 1.50, "cost_out": 6.00, "free": False, "tier": "standard",
+        "quality": 0.86, "thinking": False, "context": 128_000, "family": "openai",
+    },
+    # ── Premium (alto custo-benefício para engenharia e ciência) ─────────────
+    ("opencode-go", "kimi-k2.7-code"): {
+        "cost_in": 0.60, "cost_out": 2.40, "free": False, "tier": "premium",
+        "quality": 0.91, "thinking": True, "context": 200_000, "family": "moonshot",
+    },
+    ("opencode-go", "deepseek-v4-pro"): {
+        "cost_in": 0.55, "cost_out": 2.20, "free": False, "tier": "premium",
+        "quality": 0.92, "thinking": True, "context": 128_000, "family": "deepseek",
+    },
+    ("opencode-go", "glm-5.2"): {
+        "cost_in": 0.50, "cost_out": 2.00, "free": False, "tier": "premium",
+        "quality": 0.88, "thinking": True, "context": 128_000, "family": "zhipu",
+    },
+    ("opencode-go", "qwen3.7-max"): {
+        "cost_in": 0.80, "cost_out": 3.20, "free": False, "tier": "premium",
+        "quality": 0.90, "thinking": True, "context": 128_000, "family": "alibaba",
+    },
+    ("opencode-go", "mimo-v2.5-pro"): {
+        "cost_in": 0.70, "cost_out": 2.80, "free": False, "tier": "premium",
+        "quality": 0.89, "thinking": True, "context": 128_000, "family": "minimax",
+    },
+    ("opencode-go", "minimax-m3"): {
+        "cost_in": 0.60, "cost_out": 2.40, "free": False, "tier": "premium",
+        "quality": 0.87, "thinking": False, "context": 128_000, "family": "minimax",
+    },
+    ("opencode-zen", "claude-sonnet-4.6"): {
+        "cost_in": 3.00, "cost_out": 15.00, "free": False, "tier": "premium",
+        "quality": 0.94, "thinking": True, "context": 200_000, "family": "anthropic",
+    },
+    ("opencode-zen", "gpt-5"): {
+        "cost_in": 2.50, "cost_out": 10.00, "free": False, "tier": "premium",
+        "quality": 0.93, "thinking": True, "context": 128_000, "family": "openai",
+    },
+    ("opencode-zen", "minimax-m3-ultra"): {
+        "cost_in": 1.20, "cost_out": 4.80, "free": False, "tier": "premium",
+        "quality": 0.90, "thinking": True, "context": 256_000, "family": "minimax",
+    },
+    ("opencode-zen", "mistral-large-3"): {
+        "cost_in": 2.00, "cost_out": 6.00, "free": False, "tier": "premium",
+        "quality": 0.89, "thinking": False, "context": 128_000, "family": "mistral",
+    },
+    # ── Frontier (máxima profundidade científica, formal e multi-etapa) ──────
+    ("opencode-zen", "gemini-2.5-pro"): {
+        "cost_in": 1.25, "cost_out": 10.00, "free": False, "tier": "frontier",
+        "quality": 0.96, "thinking": True, "context": 2_000_000, "family": "google",
+    },
+    ("opencode-zen", "claude-opus-4"): {
+        "cost_in": 15.00, "cost_out": 75.00, "free": False, "tier": "frontier",
+        "quality": 0.98, "thinking": True, "context": 200_000, "family": "anthropic",
+    },
+    ("opencode-zen", "gpt-5.5"): {
+        "cost_in": 10.00, "cost_out": 40.00, "free": False, "tier": "frontier",
+        "quality": 0.97, "thinking": True, "context": 256_000, "family": "openai",
+    },
+    ("opencode-zen", "grok-4"): {
+        "cost_in": 5.00, "cost_out": 20.00, "free": False, "tier": "frontier",
+        "quality": 0.93, "thinking": True, "context": 128_000, "family": "xai",
+    },
+}
+
+# Cadeia global de segurança gratuita (cross-provider)
+DEFAULT_FREE_CHAIN: List[Tuple[str, str]] = [
+    ("opencode-zen", "deepseek-r2"),
+    ("google", "gemini-2.5-flash-free"),
+    ("opencode-zen", "deepseek-v3"),
+    ("openrouter", "openrouter/free"),
+    ("local", "litert-lm"),
+]
 
 
-def normalize_model_entry(entry: Mapping[str, Any]) -> Dict[str, Any]:
-    """Reconcilia uma entrada de catálogo para o contrato canônico (R622).
-
-    A função é pura: devolve um dicionário novo e não toca em ``entry``.
-
-    Contrato de saída garantido:
-      * ``model_id`` — identidade canônica, nunca vazia quando a entrada a traz
-        (ou a traz sob ``id``);
-      * ``context_window`` — inteiro único e positivo, sem ``context`` residual;
-        quando a origem cala, o valor vem de ``CONTEXT_DEFAULTS`` e a entrada
-        é marcada ``context_unknown``;
-      * ``free`` — booleano, sempre presente;
-      * ``contract_errors`` — lista de violações *reconciliadas*, para que o
-        consumidor possa auditar o que foi corrigido em vez de herdá-lo calado.
-
-    Metadados específicos de provider (``size_gb``, ``backend``, ``score``,
-    ``source``, ``accessible``, ``task_types``…) atravessam intactos: a
-    reconciliação é aditiva, nunca destrutiva.
-    """
-    normalized: Dict[str, Any] = dict(entry)
-    contract_errors: List[str] = list(normalized.pop("contract_errors", []) or [])
-
-    # 1. Identidade — `model_id` é a chave canônica; `id` sobrevive apenas
-    #    quando concorda, porque é o nome histórico de `runai`.
-    model_id = normalized.get("model_id")
-    legacy_id = normalized.get("id")
-    if not model_id:
-        model_id = legacy_id
-    if model_id:
-        normalized["model_id"] = model_id
-    if legacy_id and model_id and legacy_id != model_id:
-        contract_errors.append("identity_mismatch")
-
-    # 2. Contexto — uma única fonte de verdade, sem renomear o campo que R211
-    #    contratou. Em conflito, o campo contratado prevalece.
-    context = normalized.get(_CONTEXT_CONTRACTED_KEY)
-    context_window = normalized.get(_CONTEXT_CANONICAL_KEY)
-    if context is not None and context_window is not None and context != context_window:
-        contract_errors.append("context_conflict")
-        resolved = context
-    elif context_window is not None:
-        resolved = context_window
-    else:
-        resolved = context
-    normalized.pop(_CONTEXT_CONTRACTED_KEY, None)
-    if resolved is None:
-        # A origem não publica janela. Supre-se o piso declarado e marca-se a
-        # entrada, em vez de deixar a chave ausente (que quebrava o consumidor)
-        # ou inventar um número em silêncio (que mentiria sobre o modelo).
-        resolved = CONTEXT_DEFAULTS.get(normalized.get("provider"))
-        if resolved is not None:
-            contract_errors.append("context_unknown")
-    if resolved is not None:
-        normalized[_CONTEXT_CANONICAL_KEY] = resolved
-
-    # 3. `family` é atributo de identidade do modelo físico. Se a origem não a
-    #    declara, ela permanece ausente — esta função não a inventa.
-    #
-    # 4. Gratuidade — política explícita, com default pessimista e sinalizado.
-    if not isinstance(normalized.get("free"), bool):
-        provider = normalized.get("provider")
-        if provider in FREE_DEFAULTS:
-            normalized["free"] = FREE_DEFAULTS[provider]
-        else:
-            normalized["free"] = False
-            contract_errors.append("free_unknown")
-
-    normalized["contract_errors"] = contract_errors
-    return normalized
+def estimate_call_cost_usd(
+    provider_id: str,
+    model_id: str,
+    input_tokens: int = 8_000,
+    output_tokens: int = 2_000,
+) -> float:
+    """Estima custo em USD para uma chamada com base na tabela MODEL_ECONOMICS."""
+    econ = MODEL_ECONOMICS.get((provider_id, model_id))
+    if not econ:
+        return 0.0
+    cost = (input_tokens / 1_000_000.0) * econ["cost_in"] + (
+        output_tokens / 1_000_000.0
+    ) * econ["cost_out"]
+    return round(cost, 6)
 
 
 # ── Perfis de modelo por tipo de tarefa ──────────────────────────────────────
@@ -224,177 +222,397 @@ class ModelProfile:
     description: str
     # Lista ordenada de (provider_id, model_id) em ordem de preferência
     preferred: List[Tuple[str, str]] = field(default_factory=list)
-    # Modelo fallback se todos os preferidos falharem (free-only)
-    fallback: Tuple[str, str] = (
-        "litert-lm",
-        "litert-community/gemma-4-E2B-it-litert-lm",
-    )
+    # Modelo fallback se todos os preferidos falharem
+    fallback: Tuple[str, str] = ("opencode-go", "kimi-k2.7-code")
+    # Cadeia gratuita dedicada para este domínio
+    free_fallbacks: List[Tuple[str, str]] = field(default_factory=lambda: list(DEFAULT_FREE_CHAIN))
 
 
 # Perfis padrão do ecossistema
 DEFAULT_PROFILES: Dict[str, ModelProfile] = {
-    # ── CODING ───────────────────────────────────────────────────────────────
-    # Token-optimized: gemma-4-E2B-it (2.5GB, standard) é o melhor custo-benefício
-    # para código. Fallbacks: qwen-3-4B-it (2.5GB), gemma-4-E4B-it (4.8GB com thinking).
     "coding": ModelProfile(
         task_type="coding",
-        description="Geração, revisão e depuração de código [FREE only]",
+        description="Geração, revisão e depuração de código",
         preferred=[
-            ("colibri", "olmoe-1b-7b"),               # Local MoE ultra-rápido
-            ("litert-lm", "gemma-4-E2B-it"),        # 2.5GB, standard, eficiente
-            ("litert-lm", "gemma-3-4B-it"),          # 2.5GB, coding+fast
-            ("litert-lm", "qwen-3-4B-it"),           # 2.5GB, standard
-            ("litert-lm", "gemma-4-E4B-it"),         # 4.8GB, premium c/ thinking
-            ("litert-lm", "gemma-4-9B-it"),          # 9GB, premium c/ thinking
-            ("litert-lm", "llama-3-8B-it"),          # 4.5GB, standard
-            ("litert-lm", "gemma-2-9B-it"),          # 5.5GB, standard
-            ("opencode-zen", "deepseek-v3"),          # FREE Zen, API-based
+            ("opencode-go", "kimi-k2.7-code"),
+            ("opencode-go", "deepseek-v4-pro"),
+            ("opencode-zen", "claude-sonnet-4.6"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-go", "glm-5.2"),
+            ("opencode-go", "qwen3.7-max"),
+            ("opencode-zen", "deepseek-r2"),
+            ("opencode-zen", "deepseek-v3"),
         ],
-        fallback=("colibri", "olmoe-1b-7b"),
+        fallback=("opencode-go", "kimi-k2.7-code"),
+        free_fallbacks=[
+            ("opencode-zen", "deepseek-r2"),
+            ("opencode-zen", "deepseek-v3"),
+            ("google", "gemini-2.5-flash-free"),
+            ("openrouter", "openrouter/free"),
+        ],
     ),
-    # ── REASONING ────────────────────────────────────────────────────────────
-    # phi-4 (9GB, premium, thinking) tem a melhor relação qualidade/tokens
-    # para raciocínio. Alternativas maiores só se precisar de mais potência.
     "reasoning": ModelProfile(
         task_type="reasoning",
-        description="Raciocínio complexo, chain-of-thought [FREE only]",
+        description="Raciocínio complexo, chain-of-thought, matemática",
         preferred=[
-            ("litert-lm", "phi-4-14B-it"),           # 9GB, premium, thinking, math+reasoning
-            ("litert-lm", "gemma-4-E4B-it"),         # 4.8GB, premium c/ thinking
-            ("litert-lm", "gemma-3-27B-it"),         # 16GB, frontier c/ thinking
-            ("litert-lm", "gemma-4-12B-it"),         # 12GB, frontier c/ thinking
-            ("litert-lm", "qwen-3-30B-it"),          # 18GB, frontier
-            ("opencode-zen", "deepseek-r2"),          # FREE Zen, reasoning premium
+            ("opencode-zen", "claude-opus-4"),
+            ("opencode-zen", "gpt-5.5"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "deepseek-r2"),
+            ("opencode-go", "deepseek-v4-pro"),
         ],
-        fallback=("litert-lm", "phi-4-14B-it"),
+        fallback=("opencode-zen", "claude-sonnet-4.6"),
     ),
-    # ── ACADEMIC ─────────────────────────────────────────────────────────────
-    # Escrita acadêmica exige contexto longo e precisão. gemma-4-12B-it
-    # (frontier, thinking) é o ponto ótimo. deepseek-r2 como fallback cloud.
     "academic": ModelProfile(
         task_type="academic",
-        description="Escrita acadêmica, revisão por pares, MASWOS [FREE only]",
+        description="Escrita acadêmica, revisão por pares, MASWOS",
         preferred=[
-            ("litert-lm", "gemma-4-12B-it"),         # 12GB, frontier, thinking
-            ("litert-lm", "qwen-3-30B-it"),          # 18GB, frontier
-            ("litert-lm", "gemma-3-27B-it"),         # 16GB, frontier, thinking
-            ("litert-lm", "gemma-4-E4B-it"),         # 4.8GB, premium, thinking
-            ("litert-lm", "phi-4-14B-it"),           # 9GB, premium, thinking
-            ("opencode-zen", "deepseek-r2"),          # FREE Zen
+            ("opencode-zen", "claude-opus-4"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "gpt-5.5"),
+            ("opencode-go", "qwen3.7-max"),
+            ("opencode-zen", "deepseek-r2"),
         ],
-        fallback=("litert-lm", "gemma-4-12B-it"),
+        fallback=("opencode-zen", "claude-opus-4"),
     ),
-    # ── WRITING ──────────────────────────────────────────────────────────────
-    # Escrita criativa: modelos pequenos e rápidos são suficientes.
-    # Gemma 4 E2B (2.5GB) como padrão token-efficient.
     "writing": ModelProfile(
         task_type="writing",
-        description="Escrita criativa, edição e revisão textual [FREE only]",
+        description="Escrita criativa, edição e revisão textual",
         preferred=[
-            ("litert-lm", "gemma-4-E2B-it"),        # 2.5GB, standard
-            ("litert-lm", "qwen-3-4B-it"),           # 2.5GB, standard
-            ("litert-lm", "gemma-3-4B-it"),          # 2.5GB, standard
-            ("litert-lm", "gemma-4-E4B-it"),         # 4.8GB, premium (se precisar)
-            ("opencode-zen", "deepseek-v3"),          # FREE Zen
+            ("opencode-zen", "claude-opus-4"),
+            ("opencode-zen", "claude-sonnet-4.6"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "gpt-5"),
+            ("opencode-zen", "deepseek-v3"),
         ],
-        fallback=("litert-lm", "gemma-4-E2B-it"),
+        fallback=("opencode-zen", "claude-sonnet-4.6"),
     ),
-    # ── FAST ─────────────────────────────────────────────────────────────────
-    # Ultra-eficiente: gemma-3-1B-it (0.5GB, 8K ctx) para respostas instantâneas.
-    # gemma-2-2B-it (1.5GB) como alternativa. deepseek-v3 via cloud.
     "fast": ModelProfile(
         task_type="fast",
-        description="Respostas rápidas, tarefas simples, alta frequência [FREE only]",
+        description="Respostas rápidas, triagem, resumos, títulos e alta frequência",
         preferred=[
-            ("litert-lm", "gemma-3-1B-it"),          # 0.5GB, ultra-rápido
-            ("litert-lm", "gemma-2-2B-it"),          # 1.5GB, rápido
-            ("litert-lm", "gemma-3-4B-it"),          # 2.5GB, standard
-            ("litert-lm", "qwen-3-4B-it"),           # 2.5GB, standard
-            ("litert-lm", "gemma-4-E2B-it"),         # 2.5GB (fallback local)
-            ("opencode-zen", "deepseek-v3"),          # FREE Zen, API-based
+            ("opencode-go", "deepseek-v4-flash"),
+            ("opencode-zen", "gemini-2.5-flash"),
+            ("opencode-zen", "deepseek-v3"),
+            ("opencode-zen", "claude-haiku-4"),
+            ("opencode-go", "kimi-k2.5"),
+            ("google", "gemini-2.5-flash-free"),
         ],
-        fallback=("litert-lm", "gemma-3-1B-it"),
+        fallback=("opencode-go", "deepseek-v4-flash"),
     ),
-    # ── LOCAL ────────────────────────────────────────────────────────────────
-    # Inferência 100% on-device. Prioridade: modelos que cabem em qualquer hardware.
-    "local": ModelProfile(
-        task_type="local",
-        description="Inferência on-device via LiteRT-LM [FREE only, sem rede]",
-        preferred=[
-            ("litert-lm", "gemma-4-E2B-it"),         # 2.5GB, standard, universal
-            ("litert-lm", "gemma-4-E4B-it"),         # 4.8GB, premium, multimodal
-            ("litert-lm", "gemma-4-12B-it"),         # 12GB, frontier
-            ("litert-lm", "gemma-3-1B-it"),          # 0.5GB, ultra-leve
-        ],
-        fallback=("litert-lm", "gemma-4-E2B-it"),
-    ),
-    # ── MATH ─────────────────────────────────────────────────────────────────
-    # phi-4 (14B) é especializado em math+reasoning, melhor escolha gratuita.
-    # deepseek-r2 (FREE Zen) como alternativa cloud de alto nível.
     "math": ModelProfile(
         task_type="math",
-        description="Computação matemática, estatística, modelagem formal [FREE only]",
+        description="Computação matemática, estatística, modelagem formal",
         preferred=[
-            ("litert-lm", "phi-4-14B-it"),           # 9GB, premium, thinking, math
-            ("litert-lm", "gemma-4-E4B-it"),         # 4.8GB, premium, thinking
-            ("litert-lm", "qwen-3-30B-it"),          # 18GB, frontier
-            ("opencode-zen", "deepseek-r2"),          # FREE Zen, math+reasoning
-            ("litert-lm", "gemma-3-27B-it"),         # 16GB, frontier, thinking
+            ("opencode-zen", "deepseek-r2"),
+            ("opencode-go", "deepseek-v4-pro"),
+            ("opencode-zen", "gpt-5.5"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-go", "qwen3.7-max"),
         ],
-        fallback=("litert-lm", "phi-4-14B-it"),
+        fallback=("opencode-go", "deepseek-v4-pro"),
     ),
-    # ── MULTIMODAL ───────────────────────────────────────────────────────────
-    # gemma-4-E4B-it (4.8GB, multimodal c/ thinking) é o mais eficiente.
-    # Alternativas maiores para visão mais complexa.
     "multimodal": ModelProfile(
         task_type="multimodal",
-        description="Análise de imagens, gráficos e conteúdo visual [FREE only]",
+        description="Análise de imagens, gráficos e conteúdo visual",
         preferred=[
-            ("litert-lm", "gemma-4-E4B-it"),         # 4.8GB, premium, multimodal, thinking
-            ("litert-lm", "gemma-4-9B-it"),          # 9GB, premium, multimodal, thinking
-            ("litert-lm", "llama-4-17B-it"),         # 10GB, premium, multimodal, thinking
-            ("litert-lm", "gemma-4-12B-it"),         # 12GB, frontier, multimodal, thinking
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "gemini-2.5-flash"),
+            ("opencode-zen", "gpt-5.5"),
+            ("opencode-go", "minimax-m3"),
+            ("google", "gemini-2.5-flash-free"),
         ],
-        fallback=("litert-lm", "gemma-4-E4B-it"),
+        fallback=("opencode-zen", "gemini-2.5-pro"),
     ),
-    # ── LEGAL ────────────────────────────────────────────────────────────────
-    # Raciocínio jurídico exige contexto + precisão. deepseek-r2 é forte aqui.
     "legal": ModelProfile(
         task_type="legal",
-        description="Raciocínio jurídico, subsunção, SPEC-921/928 [FREE only]",
+        description="Raciocínio jurídico, subsunção, SPEC-921/928",
         preferred=[
-            ("litert-lm", "gemma-4-12B-it"),         # 12GB, frontier, thinking
-            ("litert-lm", "phi-4-14B-it"),           # 9GB, premium, thinking
-            ("litert-lm", "gemma-4-E4B-it"),         # 4.8GB, premium, thinking
-            ("litert-lm", "qwen-3-30B-it"),          # 18GB, frontier
-            ("opencode-zen", "deepseek-r2"),          # FREE Zen
+            ("opencode-zen", "claude-opus-4"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "gpt-5"),
+            ("opencode-zen", "deepseek-r2"),
         ],
-        fallback=("litert-lm", "gemma-4-12B-it"),
+        fallback=("opencode-zen", "claude-opus-4"),
     ),
-    # ── AGENTIC ──────────────────────────────────────────────────────────────
-    # Orquestração multi-agente: planejamento longo, contexto grande.
-    # deepseek-r2 como alternativa cloud gratuita de frontieir.
     "agentic": ModelProfile(
         task_type="agentic",
-        description="Orquestração multi-agente, planejamento longo [FREE only]",
+        description="Orquestração multi-agente, planejamento longo",
         preferred=[
-            ("litert-lm", "qwen-3-30B-it"),          # 18GB, frontier
-            ("litert-lm", "gemma-4-12B-it"),         # 12GB, frontier, thinking
-            ("litert-lm", "gemma-3-27B-it"),         # 16GB, frontier, thinking
-            ("litert-lm", "phi-4-14B-it"),           # 9GB, premium, thinking
-            ("litert-lm", "gemma-4-E4B-it"),         # 4.8GB, premium, thinking
-            ("opencode-zen", "deepseek-r2"),          # FREE Zen
+            ("opencode-zen", "claude-opus-4"),
+            ("opencode-go", "mimo-v2.5-pro"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "gpt-5.5"),
+            ("opencode-zen", "deepseek-r2"),
         ],
-        fallback=("litert-lm", "qwen-3-30B-it"),
+        fallback=("opencode-zen", "claude-opus-4"),
+    ),
+    "quantum": ModelProfile(
+        task_type="quantum",
+        description="Pesquisa quântica, circuitos, VQE/QAOA e modelagem molecular",
+        preferred=[
+            ("opencode-zen", "deepseek-r2"),
+            ("opencode-zen", "claude-opus-4"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-go", "deepseek-v4-pro"),
+            ("opencode-zen", "gpt-5.5"),
+        ],
+        fallback=("opencode-go", "deepseek-v4-pro"),
+    ),
+    "video": ModelProfile(
+        task_type="video",
+        description="Edição de vídeos, direção audiovisual, Remotion, HDR e dublagem",
+        preferred=[
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "gemini-2.5-flash"),
+            ("opencode-zen", "claude-sonnet-4.6"),
+            ("opencode-go", "kimi-k2.7-code"),
+            ("google", "gemini-2.5-flash-free"),
+        ],
+        fallback=("opencode-zen", "gemini-2.5-pro"),
+    ),
+    "geoprocessing": ModelProfile(
+        task_type="geoprocessing",
+        description="Geoprocessamento, SIG, sensoriamento remoto, IBGE e DuckDB espacial",
+        preferred=[
+            ("opencode-go", "kimi-k2.7-code"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-go", "deepseek-v4-pro"),
+            ("opencode-zen", "claude-sonnet-4.6"),
+            ("opencode-zen", "deepseek-r2"),
+        ],
+        fallback=("opencode-go", "kimi-k2.7-code"),
+    ),
+    "notebooklm_colab": ModelProfile(
+        task_type="notebooklm_colab",
+        description="NotebookLM, Google Colab, síntese documental e notebooks executáveis",
+        preferred=[
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "gemini-2.5-flash"),
+            ("opencode-zen", "claude-sonnet-4.6"),
+            ("opencode-go", "kimi-k2.7-code"),
+            ("google", "gemini-2.5-flash-free"),
+        ],
+        fallback=("opencode-zen", "gemini-2.5-pro"),
+    ),
+    "science_maswos": ModelProfile(
+        task_type="science_maswos",
+        description="Pesquisa científica, PRISMA, meta-análise, LaTeX e pipeline MASWOS",
+        preferred=[
+            ("opencode-zen", "claude-opus-4"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "gpt-5.5"),
+            ("opencode-go", "qwen3.7-max"),
+            ("opencode-zen", "deepseek-r2"),
+        ],
+        fallback=("opencode-zen", "gemini-2.5-pro"),
+    ),
+    "education_br": ModelProfile(
+        task_type="education_br",
+        description="Educação brasileira, BNCC, SPAECE, CAEd e legislação educacional",
+        preferred=[
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "gemini-2.5-flash"),
+            ("opencode-zen", "claude-sonnet-4.6"),
+            ("opencode-go", "qwen3.7-max"),
+            ("google", "gemini-2.5-flash-free"),
+        ],
+        fallback=("opencode-zen", "gemini-2.5-pro"),
+    ),
+    "engineering_rea": ModelProfile(
+        task_type="engineering_rea",
+        description="Engenharia de software, REA, scanners diagnósticos e deploy",
+        preferred=[
+            ("opencode-go", "kimi-k2.7-code"),
+            ("opencode-go", "deepseek-v4-pro"),
+            ("opencode-zen", "claude-sonnet-4.6"),
+            ("opencode-zen", "gemini-2.5-pro"),
+            ("opencode-zen", "deepseek-r2"),
+        ],
+        fallback=("opencode-go", "kimi-k2.7-code"),
     ),
 }
+
+
+# ── Rastreador de Saúde e Cooldown Exponencial (Rate-Limit / Quota Failover) ─
+
+@dataclass
+class HealthRecord:
+    failures: int = 0
+    successes: int = 0
+    cooldown_until: float = 0.0
+    last_error: str = ""
+    avg_latency_ms: float = 0.0
+
+
+class ModelHealthTracker:
+    """
+    Controla cooldown exponencial por modelo e por provedor (quando ocorre
+    bloqueio de cota no nível do provedor, ex.: 'ChatGPT usage limit reached').
+    """
+
+    def __init__(self, base_cooldown_s: float = 60.0, max_cooldown_s: float = 900.0):
+        self.base_cooldown_s = base_cooldown_s
+        self.max_cooldown_s = max_cooldown_s
+        self._model_health: Dict[Tuple[str, str], HealthRecord] = {}
+        self._provider_cooldown: Dict[str, float] = {}
+
+    def record_failure(
+        self,
+        provider_id: str,
+        model_id: str,
+        error_kind: str = "rate_limit",
+        now: Optional[float] = None,
+    ) -> float:
+        ts = time.time() if now is None else now
+        rec = self._model_health.setdefault((provider_id, model_id), HealthRecord())
+        rec.failures += 1
+        rec.last_error = error_kind
+        delay = min(self.max_cooldown_s, self.base_cooldown_s * (2 ** (rec.failures - 1)))
+        rec.cooldown_until = ts + delay
+
+        # Bloqueio em nível de provedor quando há esgotamento de cota/assinatura
+        if error_kind in ("usage_limit", "quota_exhausted", "auth_error"):
+            self._provider_cooldown[provider_id] = max(
+                self._provider_cooldown.get(provider_id, 0.0), ts + delay
+            )
+        return delay
+
+    def record_success(
+        self,
+        provider_id: str,
+        model_id: str,
+        latency_ms: float = 0.0,
+    ) -> None:
+        rec = self._model_health.setdefault((provider_id, model_id), HealthRecord())
+        rec.successes += 1
+        rec.failures = 0
+        rec.cooldown_until = 0.0
+        rec.last_error = ""
+        if latency_ms > 0:
+            rec.avg_latency_ms = (
+                latency_ms if rec.avg_latency_ms == 0 else (0.7 * rec.avg_latency_ms + 0.3 * latency_ms)
+            )
+        self._provider_cooldown.pop(provider_id, None)
+
+    def is_available(
+        self,
+        provider_id: str,
+        model_id: str,
+        now: Optional[float] = None,
+    ) -> bool:
+        ts = time.time() if now is None else now
+        if self._provider_cooldown.get(provider_id, 0.0) > ts:
+            return False
+        rec = self._model_health.get((provider_id, model_id))
+        if rec and rec.cooldown_until > ts:
+            return False
+        return True
+
+    def snapshot(self, now: Optional[float] = None) -> Dict[str, Any]:
+        ts = time.time() if now is None else now
+        active_provider_cooldowns = {
+            p: round(until - ts, 1)
+            for p, until in self._provider_cooldown.items()
+            if until > ts
+        }
+        active_model_cooldowns = {
+            f"{p}/{m}": {
+                "remaining_s": round(rec.cooldown_until - ts, 1),
+                "failures": rec.failures,
+                "last_error": rec.last_error,
+            }
+            for (p, m), rec in self._model_health.items()
+            if rec.cooldown_until > ts
+        }
+        return {
+            "provider_cooldowns_s": active_provider_cooldowns,
+            "model_cooldowns": active_model_cooldowns,
+            "tracked_models": len(self._model_health),
+        }
+
+
+# ── Classificador de demanda / profundidade ──────────────────────────────────
+
+_FRONTIER_CUES = (
+    "prova formal", "demonstracao", "teorema", "prisma", "meta-analise",
+    "meta-analysis", "qualis a1", "revisao por pares", "peer review",
+    "hamiltoniano", "hamiltonian", "vqe", "qaoa", "arquitetura critica",
+    "auditoria juridica", "parecer juridico", "dissertacao", "tese",
+    "aprofundamento maximo", "frontier",
+)
+_DEEP_CUES = (
+    "arquitetura", "refatoracao", "refatorar", "otimizar", "debugar",
+    "diagnostico", "implementar", "integracao", "pipeline", "simulacao",
+    "geoprocessamento", "video", "remotion", "colab", "notebooklm",
+    "artigo cientifico", "sdd", "tdd", "seguranca", "engenharia reversa",
+)
+_SHALLOW_CUES = (
+    "resumo rapido", "titulo", "renomear", "formatar", "traduzir frase",
+    "corrigir ortografia", "listar", "checar status", "triagem", "ping",
+    "classificar", "extrair json", "simples", "rapido",
+)
+
+
+def classify_demand(
+    task_text: str,
+    explicit_depth: Optional[str] = None,
+    explicit_task_type: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Classifica domínio (`task_type`) e profundidade (`shallow|medium|deep|frontier`)."""
+    norm = _norm(task_text)
+
+    # 1. Profundidade
+    if explicit_depth in DEPTH_TO_TARGET_TIERS:
+        depth = explicit_depth
+    elif any(k in norm for k in _FRONTIER_CUES):
+        depth = "frontier"
+    elif any(k in norm for k in _SHALLOW_CUES) and len(norm) < 160:
+        depth = "shallow"
+    elif any(k in norm for k in _DEEP_CUES) or len(norm) >= 240:
+        depth = "deep"
+    else:
+        depth = "medium"
+
+    # 2. Tipo de tarefa / domínio
+    if explicit_task_type and explicit_task_type in DEFAULT_PROFILES:
+        task_type = explicit_task_type
+    else:
+        task_type = "fast" if depth == "shallow" else "coding"
+        try:
+            from marceloclaro.mcp_domain_router import detect_domains
+            domains = detect_domains(task_text)
+            for d in domains:
+                if d in DEFAULT_PROFILES:
+                    task_type = d
+                    break
+        except Exception:
+            pass
+        if task_type == "coding":
+            if any(w in norm for w in ("juridico", "contrato", "lei", "stf", "cnj")):
+                task_type = "legal"
+            elif any(w in norm for w in ("artigo", "revisao sistematica", "prisma", "abnt")):
+                task_type = "academic"
+            elif any(w in norm for w in ("matematica", "equacao", "estatistica", "prova")):
+                task_type = "math"
+            elif any(w in norm for w in ("imagem", "screenshot", "grafico", "visual")):
+                task_type = "multimodal"
+            elif depth == "shallow":
+                task_type = "fast"
+
+    return {
+        "task_type": task_type,
+        "depth": depth,
+        "require_thinking": depth in ("deep", "frontier"),
+        "min_quality": {"shallow": 0.72, "medium": 0.80, "deep": 0.87, "frontier": 0.92}[depth],
+    }
 
 
 # ── Resultado de roteamento ───────────────────────────────────────────────────
 
 @dataclass
 class RouteResult:
-    """Resultado de uma decisão de roteamento."""
+    """Resultado de uma decisão de roteamento consciente de custo e fallback."""
     task_type: str
     provider_id: str
     model_id: str
@@ -403,46 +621,42 @@ class RouteResult:
     alternatives: List[Tuple[str, str]] = field(default_factory=list)
     authenticated: bool = False
     mock_mode: bool = False
+    # Novos metadados de otimização de custo e resiliência
+    depth: str = "medium"
+    budget_mode: str = "balanced"
+    tier: str = "standard"
+    is_free: bool = False
+    estimated_cost_usd: float = 0.0
+    frontier_baseline_cost_usd: float = 0.0
+    estimated_savings_pct: float = 0.0
+    paid_fallbacks: List[Tuple[str, str]] = field(default_factory=list)
+    free_fallbacks: List[Tuple[str, str]] = field(default_factory=list)
 
 
 # ── Router ────────────────────────────────────────────────────────────────────
 
 class ModelRouter:
     """
-    Roteador central de modelos do OpenCode Ecosystem.
-
-    Seleciona o modelo mais adequado para cada tipo de tarefa,
-    considerando disponibilidade de API keys e perfis configurados.
-
-    Integração com o ecossistema:
-      - Publica eventos de roteamento no MetaBus
-      - Pode ser chamado pelo orquestrador marceloclaro
-      - Suporte a override de perfil por agente
+    Roteador central de modelos do OpenCode Ecosystem com orquestração de custos,
+    profundidade de raciocínio e fallbacks cross-provider (free e pagos).
     """
-
-    # API de classe para consumidores que já possuem uma instância do router.
-    MODEL_ALIASES = MODEL_ALIASES
 
     def __init__(
         self,
         profiles: Optional[Dict[str, ModelProfile]] = None,
         prefer_authenticated: bool = True,
+        health_tracker: Optional[ModelHealthTracker] = None,
     ):
         self.profiles = profiles or DEFAULT_PROFILES.copy()
         self.prefer_authenticated = prefer_authenticated
+        self.health = health_tracker or ModelHealthTracker()
         self._go_provider, self._go_models = _get_opencode_go()
         self._zen_provider, self._zen_models = _get_opencode_zen()
-        self._lt_provider, self._lt_models = _get_litert_lm()
-        self._oa_provider, self._oa_models = _get_openai()
-        self._runai_provider, self._runai_models = _get_runai()
         logger.info(
-            "ModelRouter inicializado — %d perfis, Go=%s, Zen=%s, LiteRT=%s, OpenAI=%s, runai=%s",
+            "ModelRouter inicializado — %d perfis, Go=%s, Zen=%s",
             len(self.profiles),
             "OK" if self._go_provider else "indisponível",
             "OK" if self._zen_provider else "indisponível",
-            "OK" if self._lt_provider else "indisponível",
-            "OK" if self._oa_provider else "indisponível",
-            "OK" if self._runai_provider else "indisponível",
         )
 
     def route(
@@ -452,23 +666,30 @@ class ModelRouter:
         force_model: Optional[str] = None,
         require_thinking: bool = False,
         prefer_free: bool = False,
+        depth: Optional[str] = None,
+        budget_mode: str = "balanced",
+        min_quality: Optional[float] = None,
+        allow_paid_fallback: bool = True,
+        estimated_input_tokens: int = 8_000,
+        estimated_output_tokens: int = 2_000,
     ) -> RouteResult:
         """
-        Seleciona o melhor provider + modelo para a tarefa.
-
-        Args:
-            task_type: Tipo da tarefa (ver DEFAULT_PROFILES)
-            force_provider: Se fornecido, força o provider (ignora preferências)
-            force_model: Se fornecido, força o modelo (ignora perfil)
-            require_thinking: Se True, filtra apenas modelos com thinking habilitado
-            prefer_free: Se True, prefere modelos gratuitos no Zen
-
-        Returns:
-            RouteResult com provider_id, model_id e metadados de decisão
+        Seleciona o melhor provider + modelo equilibrando custo, profundidade e qualidade,
+        construindo cadeias de fallback cross-provider (pagas e gratuitas).
         """
+        if prefer_free and budget_mode == "balanced":
+            budget_mode = "free_first"
+        if budget_mode not in BUDGET_MODES:
+            budget_mode = "balanced"
+
+        effective_depth = depth or (
+            "shallow" if task_type == "fast" else
+            "frontier" if task_type in ("reasoning", "academic", "legal", "quantum", "science_maswos") else
+            "medium"
+        )
+
         profile = self.profiles.get(task_type)
         if profile is None:
-            # Task type desconhecido → usa perfil "coding" como default
             logger.warning(
                 "Task type '%s' sem perfil configurado — usando 'coding' como fallback",
                 task_type,
@@ -476,144 +697,158 @@ class ModelRouter:
             profile = self.profiles.get("coding", ModelProfile(
                 task_type="coding",
                 description="Fallback",
-                preferred=[(
-                    "litert-lm",
-                    "litert-community/gemma-4-E2B-it-litert-lm",
-                )],
+                preferred=[("opencode-go", "kimi-k2.7-code")],
             ))
+
+        baseline_cost = estimate_call_cost_usd(
+            "opencode-zen", "claude-opus-4", estimated_input_tokens, estimated_output_tokens
+        )
 
         # Override forçado
         if force_provider and force_model:
-            if force_provider == "runai":
-                runai_serving = bool(
-                    self._runai_provider
-                    and self._runai_provider.is_available()
-                    and self._runai_provider.is_serving()
-                )
-                if not runai_serving:
-                    raise ValueError(
-                        "'runai' está em modo provisionamento (daemon HTTP inativo). "
-                        "Para rota de completude real, inicie o daemon primeiro: "
-                        "orchestrator.runai_serve(model=...) ou 'runai serve --detach'. "
-                        "Enquanto isso, use orchestrator.runai_pull_model() ou "
-                        "orchestrator.runai_launch_model() para provisionamento."
-                    )
-                # Daemon ativo → rota real permitida. O force_model deve ser um
-                # modelo conhecido do catálogo curado ou o alias "auto".
-                selected_model = self._normalize_model_for_provider(
-                    force_provider,
-                    force_model,
-                    strict=force_provider == "litert-lm",
-                )
-                return RouteResult(
-                    task_type=task_type,
-                    provider_id=force_provider,
-                    model_id=selected_model,
-                    profile=profile,
-                    reason=f"Override forçado: {force_provider}/{selected_model} (daemon local ativo)",
-                    alternatives=[],
-                    authenticated=True,
-                    mock_mode=False,
-                )
-            selected_model = self._normalize_model_for_provider(
-                force_provider,
-                force_model,
-                strict=force_provider == "litert-lm",
+            econ = self._get_economics(force_provider, force_model)
+            est_cost = estimate_call_cost_usd(
+                force_provider, force_model, estimated_input_tokens, estimated_output_tokens
             )
             return RouteResult(
                 task_type=task_type,
                 provider_id=force_provider,
-                model_id=selected_model,
+                model_id=force_model,
                 profile=profile,
-                reason=f"Override forçado: {force_provider}/{selected_model}",
+                reason=f"Override forçado: {force_provider}/{force_model}",
                 alternatives=[],
                 authenticated=self._is_authenticated(force_provider),
                 mock_mode=not self._is_authenticated(force_provider),
+                depth=effective_depth,
+                budget_mode=budget_mode,
+                tier=econ.get("tier", "standard"),
+                is_free=bool(econ.get("free", False)),
+                estimated_cost_usd=est_cost,
+                frontier_baseline_cost_usd=baseline_cost,
+                estimated_savings_pct=self._calc_savings_pct(est_cost, baseline_cost),
             )
 
-        # Seleciona da lista de preferidos
-        candidates = self._filter_candidates(
-            profile.preferred,
+        # Combina candidatos do perfil + cadeia gratuita dedicada (sem duplicatas)
+        pool: List[Tuple[str, str]] = []
+        for pair in list(profile.preferred) + list(profile.free_fallbacks) + list(DEFAULT_FREE_CHAIN):
+            if pair not in pool:
+                pool.append(pair)
+
+        candidates = self._rank_candidates(
+            pool=pool,
             force_provider=force_provider,
             require_thinking=require_thinking,
-            prefer_free=prefer_free,
+            depth=effective_depth,
+            budget_mode=budget_mode,
+            min_quality=min_quality,
+            allow_paid_fallback=allow_paid_fallback,
         )
 
-        # R500: prefer_free + tarefa acadêmica/científica → curadoria R499
-        if prefer_free and task_type in ("academic", "math", "reasoning", "writing"):
-            return self.route_free(task_type)
+        # Diversidade cross-provider: evita 2 modelos consecutivos do mesmo provedor no topo
+        candidates = self._diversify_chain(candidates)
 
         if candidates:
             provider_id, model_id = candidates[0]
-            alternatives = candidates[1:]
+            rest = candidates[1:]
         else:
-            # Fallback
-            if force_provider == "litert-lm":
-                provider_id = "litert-lm"
-                model_id = self._default_litert_model_id()
+            # Fail-closed para free_only: nunca escalar silenciosamente para pago (#63958)
+            if budget_mode == "free_only" or (budget_mode == "free_first" and not allow_paid_fallback):
+                provider_id, model_id = profile.free_fallbacks[0] if profile.free_fallbacks else DEFAULT_FREE_CHAIN[0]
             else:
                 provider_id, model_id = profile.fallback
-                model_id = self._normalize_model_for_provider(
-                    provider_id, model_id, strict=provider_id == "litert-lm"
-                )
-            alternatives = []
+            rest = []
 
+        paid_fallbacks = [
+            pair for pair in rest if not self._get_economics(pair[0], pair[1]).get("free", False)
+        ]
+        free_fallbacks = [
+            pair for pair in rest if self._get_economics(pair[0], pair[1]).get("free", False)
+        ]
+
+        # Garante proteção fail-closed: free_only nunca lista paid_fallbacks
+        if budget_mode == "free_only" or (budget_mode == "free_first" and not allow_paid_fallback):
+            paid_fallbacks = []
+            rest = list(free_fallbacks)
+        elif budget_mode == "paid_only":
+            free_fallbacks = []
+            rest = list(paid_fallbacks)
+
+        econ = self._get_economics(provider_id, model_id)
+        est_cost = estimate_call_cost_usd(
+            provider_id, model_id, estimated_input_tokens, estimated_output_tokens
+        )
         authenticated = self._is_authenticated(provider_id)
+
         result = RouteResult(
             task_type=task_type,
             provider_id=provider_id,
-            model_id=self._normalize_model_for_provider(
-                provider_id, model_id, strict=provider_id == "litert-lm"
-            ),
+            model_id=model_id,
             profile=profile,
             reason=self._build_reason(
-                task_type, provider_id, model_id, require_thinking, authenticated
+                task_type,
+                provider_id,
+                model_id,
+                require_thinking,
+                authenticated,
+                effective_depth,
+                budget_mode,
+                bool(econ.get("free", False)),
             ),
-            alternatives=[
-                (
-                    alternative_provider,
-                    self._normalize_model_for_provider(
-                        alternative_provider,
-                        alternative_model,
-                        strict=alternative_provider == "litert-lm",
-                    ),
-                )
-                for alternative_provider, alternative_model in alternatives[:3]
-            ],
+            alternatives=rest[:5],
             authenticated=authenticated,
             mock_mode=not authenticated,
+            depth=effective_depth,
+            budget_mode=budget_mode,
+            tier=econ.get("tier", "standard"),
+            is_free=bool(econ.get("free", False)),
+            estimated_cost_usd=est_cost,
+            frontier_baseline_cost_usd=baseline_cost,
+            estimated_savings_pct=self._calc_savings_pct(est_cost, baseline_cost),
+            paid_fallbacks=paid_fallbacks[:4],
+            free_fallbacks=free_fallbacks[:4],
         )
 
         self._publish_route_event(result)
         return result
 
-    # ── R500: roteamento free automático (curadoria R499) ───────────────
-    def route_free(
+    def route_for_demand(
         self,
-        task_type: str,
-    ) -> RouteResult:
-        """Roteia automaticamente para o melhor modelo free por task_type
-        usando a curadoria empírica do benchmark R499."""
-        from integrations.free_model_catalog import best_free_model, FREE_BENCHMARK, list_free_models
-        model_id = best_free_model(task_type)
-        entry = next((m for m in FREE_BENCHMARK if m["model_id"] == model_id), None)
-        provider = entry["provider"] if entry else "opencode"
-        alternatives = [
-            (m["model_id"], m["provider"])
-            for m in FREE_BENCHMARK
-            if m["model_id"] != model_id and m.get("accessible", True)
-        ][:3]
-        return RouteResult(
-            task_type=task_type,
-            provider_id=provider,
-            model_id=model_id,
-            profile=self.profiles.get(task_type, ModelProfile(task_type=task_type, description="free fallback")),
-            reason=f"Curadoria R499: melhor modelo free para '{task_type}' "
-                   f"(score {entry['score'] if entry else '?'})",
-            alternatives=[(p, mid) for mid, p in alternatives],
-            authenticated=True,
-            mock_mode=False,
+        task_text: str,
+        budget_mode: str = "balanced",
+        depth: Optional[str] = None,
+        allow_paid_fallback: bool = True,
+        estimated_input_tokens: int = 8_000,
+        estimated_output_tokens: int = 2_000,
+    ) -> Dict[str, Any]:
+        """Classifica a tarefa em linguagem natural e devolve plano completo de modelo + custo + fallbacks."""
+        demand = classify_demand(task_text, explicit_depth=depth)
+        res = self.route(
+            task_type=demand["task_type"],
+            require_thinking=demand["require_thinking"],
+            depth=demand["depth"],
+            budget_mode=budget_mode,
+            min_quality=demand["min_quality"] if budget_mode != "free_only" else None,
+            allow_paid_fallback=allow_paid_fallback,
+            estimated_input_tokens=estimated_input_tokens,
+            estimated_output_tokens=estimated_output_tokens,
         )
+        return {
+            "task": task_text,
+            "classification": demand,
+            "selected": f"{res.provider_id}/{res.model_id}",
+            "provider": res.provider_id,
+            "model": res.model_id,
+            "tier": res.tier,
+            "is_free": res.is_free,
+            "budget_mode": res.budget_mode,
+            "estimated_cost_usd": res.estimated_cost_usd,
+            "frontier_baseline_cost_usd": res.frontier_baseline_cost_usd,
+            "estimated_savings_pct": res.estimated_savings_pct,
+            "reason": res.reason,
+            "paid_fallbacks": [f"{p}/{m}" for p, m in res.paid_fallbacks],
+            "free_fallbacks": [f"{p}/{m}" for p, m in res.free_fallbacks],
+            "health": self.health.snapshot(),
+        }
 
     def route_and_complete(
         self,
@@ -624,55 +859,91 @@ class ModelRouter:
         spec_id: Optional[str] = None,
         **route_kwargs,
     ) -> Any:
-        """
-        Roteia e executa a completion em uma única chamada.
+        """Roteia e executa a completion com failover automático em cascata."""
+        return self.route_and_complete_with_fallback(
+            prompt=prompt,
+            task_type=task_type,
+            system=system,
+            thinking=thinking,
+            spec_id=spec_id,
+            **route_kwargs,
+        )
 
-        Returns:
-            CompletionResponse do provider selecionado.
+    def route_and_complete_with_fallback(
+        self,
+        prompt: str,
+        task_type: str = "coding",
+        system: str = "",
+        thinking: bool = False,
+        spec_id: Optional[str] = None,
+        executor: Optional[Callable[[str, str, str, str, bool, Optional[str]], Any]] = None,
+        **route_kwargs,
+    ) -> Any:
+        """
+        Executa a completion percorrendo a cadeia selecionada (primário + fallbacks).
+        Ao detectar erro de cota/rate-limit/5xx, registra cooldown no HealthTracker,
+        publica evento no MetaBus e tenta automaticamente o próximo modelo saudável.
         """
         route = self.route(task_type, require_thinking=thinking, **route_kwargs)
-        provider = self._get_provider(route.provider_id)
+        chain: List[Tuple[str, str]] = [(route.provider_id, route.model_id)] + list(route.alternatives)
+        errors: List[str] = []
 
-        if provider is None:
-            raise RuntimeError(
-                f"Provider '{route.provider_id}' indisponível. "
-                "Verifique as importações em integrations/."
-            )
+        for idx, (pid, mid) in enumerate(chain):
+            if not self.health.is_available(pid, mid):
+                continue
+            t0 = time.time()
+            try:
+                if executor is not None:
+                    resp = executor(pid, mid, prompt, system, thinking, spec_id)
+                else:
+                    provider = self._get_provider(pid)
+                    if provider is None:
+                        raise RuntimeError(f"Provider '{pid}' indisponível localmente")
+                    resp = provider.complete(
+                        prompt=prompt,
+                        model=mid,
+                        system=system,
+                        thinking=thinking,
+                        spec_id=spec_id,
+                    )
+                self.health.record_success(pid, mid, latency_ms=(time.time() - t0) * 1000.0)
+                if idx > 0:
+                    self._publish_fallback_event(
+                        task_type, chain[0], (pid, mid), "recovered_via_fallback"
+                    )
+                return resp
+            except Exception as exc:
+                err_txt = str(exc).lower()
+                if "usage limit" in err_txt or "quota" in err_txt:
+                    kind = "usage_limit"
+                elif "429" in err_txt or "rate limit" in err_txt:
+                    kind = "rate_limit"
+                elif "503" in err_txt or "529" in err_txt or "timeout" in err_txt:
+                    kind = "server_5xx"
+                else:
+                    kind = "runtime_error"
+                self.health.record_failure(pid, mid, error_kind=kind)
+                errors.append(f"{pid}/{mid}: {exc}")
+                self._publish_fallback_event(task_type, (pid, mid), None, kind)
 
-        completion_kwargs = {
-            "prompt": prompt,
-            "model": route.model_id,
-            "system": system,
-            "spec_id": spec_id,
-        }
-        if route.provider_id != "litert-lm":
-            completion_kwargs["thinking"] = thinking
-        return provider.complete(
-            **completion_kwargs,
+        raise RuntimeError(
+            f"Todos os modelos da cadeia falharam para '{task_type}': " + " | ".join(errors)
         )
 
     def list_all_models(self) -> List[Dict[str, Any]]:
-        """Lista todos os modelos de todos os providers (inclui catálogo free R500).
-
-        R622: as fontes são agregadas na ordem de dependência e reconciliadas
-        para o contrato canônico antes de voltarem ao consumidor. Nenhum
-        chamador precisa conhecer o schema da fachada de origem.
-        """
+        """Lista todos os modelos de todos os providers com metadados de custo."""
         models = []
         if self._go_provider:
             models.extend(self._go_provider.list_models())
         if self._zen_provider:
             models.extend(self._zen_provider.list_models())
-        if self._lt_provider:
-            models.extend(self._lt_provider.list_models(local_only=True))
-        if self._oa_provider:
-            models.extend(self._oa_provider.list_models())
-        if self._runai_provider:
-            models.extend(self._runai_provider.list_models())
-        # R500: catálogo free curado (benchmark R499) — inclui big-pickle
-        from integrations.free_model_catalog import list_free_models
-        models.extend(list_free_models())
-        return [normalize_model_entry(entry) for entry in models]
+        for m in models:
+            econ = self._get_economics(m.get("provider", ""), m.get("id", m.get("model", "")))
+            if econ:
+                m.setdefault("cost_in_per_1m", econ["cost_in"])
+                m.setdefault("cost_out_per_1m", econ["cost_out"])
+                m.setdefault("free", econ["free"])
+        return models
 
     def list_profiles(self) -> List[Dict[str, Any]]:
         """Lista os perfis de roteamento configurados."""
@@ -681,15 +952,17 @@ class ModelRouter:
                 "task_type": p.task_type,
                 "description": p.description,
                 "preferred_count": len(p.preferred),
-                "top_model": self._profile_top_model(p),
+                "top_model": f"{p.preferred[0][0]}/{p.preferred[0][1]}" if p.preferred else None,
+                "free_fallback": f"{p.free_fallbacks[0][0]}/{p.free_fallbacks[0][1]}" if p.free_fallbacks else None,
             }
             for p in self.profiles.values()
         ]
 
     def status(self) -> Dict[str, Any]:
-        """Retorna o status completo do router."""
+        """Retorna o status completo do router, providers e saúde/cooldowns."""
         return {
             "profiles": len(self.profiles),
+            "budget_modes": list(BUDGET_MODES),
             "providers": {
                 "opencode-go": {
                     "available": self._go_provider is not None,
@@ -701,168 +974,151 @@ class ModelRouter:
                     "authenticated": self._is_authenticated("opencode-zen"),
                     "models": len(self._zen_models),
                 },
-                "litert-lm": {
-                    "available": self._lt_provider is not None,
-                    "authenticated": self._is_authenticated("litert-lm"),
-                    "models": (
-                        len(CANONICAL_LITERT_MODEL_IDS)
-                        if self._lt_provider
-                        else 0
-                    ),
-                },
-                "openai": {
-                    "available": self._oa_provider is not None,
-                    "authenticated": self._is_authenticated("openai"),
-                    "models": len(self._oa_models),
-                },
-                "runai": {
-                    "loaded": self._runai_provider is not None,
-                    "available": bool(self._runai_provider and self._runai_provider.is_available()),
-                    "authenticated": self._is_authenticated("runai"),
-                    "serving": bool(self._runai_provider and self._runai_provider.is_serving()),
-                    "models": len(self._runai_models),
-                    "scope": "provisionador local + API OpenAI-compatível quando daemon ativo",
-                    "provisioning_only": not bool(
-                        self._runai_provider and self._runai_provider.is_serving()
-                    ),
-                },
             },
-            "total_models": (
-                len(self._go_models)
-                + len(self._zen_models)
-                + (len(CANONICAL_LITERT_MODEL_IDS) if self._lt_provider else 0)
-                + len(self._oa_models)
-                + len(self._runai_models)
-            ),
+            "total_models": len(self._go_models) + len(self._zen_models),
+            "health": self.health.snapshot(),
         }
 
     # ── Privados ─────────────────────────────────────────────────────────────
 
-    def _profile_top_model(self, profile: ModelProfile) -> Optional[str]:
-        """Formata o primeiro modelo do perfil sem expor alias LiteRT."""
-        if not profile.preferred:
-            return None
-        provider_id, model_id = profile.preferred[0]
-        normalized_model_id = self._normalize_model_for_provider(
-            provider_id,
-            model_id,
-            strict=provider_id == "litert-lm",
-        )
-        return f"{provider_id}/{normalized_model_id}"
-
-    @staticmethod
-    def _default_litert_model_id() -> str:
-        """Retorna o default LiteRT já convertido para o catálogo publicado."""
-        return canonical_model_id("gemma-4-E2B-it")
-
-    @staticmethod
-    def _normalize_model_for_provider(
-        provider_id: str,
-        model_id: str,
-        strict: bool = False,
-    ) -> str:
-        """Normaliza somente LiteRT e rejeita IDs locais órfãos quando pedido."""
-        if provider_id != "litert-lm":
-            return model_id
-
-        normalized = canonical_model_id(model_id)
-        if strict and normalized not in CANONICAL_LITERT_MODEL_IDS:
-            raise ValueError(
-                f"Modelo LiteRT não anunciado: {model_id!r}. "
-                f"Use um dos IDs canônicos: {sorted(CANONICAL_LITERT_MODEL_IDS)}"
-            )
-        return normalized
-
-    def _filter_candidates(
+    def _rank_candidates(
         self,
-        preferred: List[Tuple[str, str]],
+        pool: List[Tuple[str, str]],
         force_provider: Optional[str],
         require_thinking: bool,
-        prefer_free: bool,
+        depth: str,
+        budget_mode: str,
+        min_quality: Optional[float],
+        allow_paid_fallback: bool,
     ) -> List[Tuple[str, str]]:
-        """Filtra e ordena candidatos com base nas restrições."""
-        result = []
-        seen = set()
-        for provider_id, model_id in preferred:
-            if force_provider and provider_id != force_provider:
+        target_tiers = DEPTH_TO_TARGET_TIERS.get(depth, DEPTH_TO_TARGET_TIERS["medium"])
+        scored: List[Tuple[Tuple[Any, ...], int, str, str]] = []
+
+        for idx, (pid, mid) in enumerate(pool):
+            if force_provider and pid != force_provider:
                 continue
-            normalized_model_id = self._normalize_model_for_provider(
-                provider_id, model_id
-            )
-            if (
-                provider_id == "litert-lm"
-                and normalized_model_id not in CANONICAL_LITERT_MODEL_IDS
-            ):
-                # Perfis antigos podem sobreviver a uma atualização parcial;
-                # um ID local desconhecido não pode virar uma rota órfã.
+            if not self.health.is_available(pid, mid):
                 continue
-            candidate_key = (provider_id, normalized_model_id)
-            if candidate_key in seen:
+
+            meta = self._get_model_meta(pid, mid)
+            econ = self._get_economics(pid, mid)
+            is_free = bool(econ.get("free", meta.get("free", False)))
+            tier = econ.get("tier", meta.get("tier", "free" if is_free else "standard"))
+            quality = float(econ.get("quality", 0.80))
+            thinking = bool(meta.get("thinking", econ.get("thinking", False)))
+            cost_blended = float(econ.get("cost_in", 1.0)) + 0.25 * float(econ.get("cost_out", 4.0))
+
+            # Guardrails de orçamento (fail-closed contra escalada silenciosa free -> pago)
+            if budget_mode == "free_only" and not is_free:
                 continue
-            seen.add(candidate_key)
-            model_meta = self._get_model_meta(provider_id, normalized_model_id)
-            if require_thinking and not model_meta.get("thinking", False):
+            if budget_mode == "free_first" and not allow_paid_fallback and not is_free:
                 continue
-            authenticated = self._is_authenticated(provider_id)
-            # Ordena: autenticados primeiro (se prefer_authenticated), depois gratuitos
-            priority = (
-                int(self.prefer_authenticated and authenticated),
-                int(prefer_free and model_meta.get("free", False)),
-            )
-            result.append((priority, provider_id, normalized_model_id))
-        result.sort(key=lambda x: x[0], reverse=True)
-        return [(pid, mid) for _, pid, mid in result]
+            if budget_mode == "paid_only" and is_free:
+                continue
+
+            if require_thinking and not thinking and budget_mode not in ("free_only",):
+                continue
+            if min_quality is not None and quality < min_quality and budget_mode not in ("free_only", "free_first"):
+                continue
+
+            authenticated = self._is_authenticated(pid)
+            auth_score = int(self.prefer_authenticated and authenticated)
+
+            if budget_mode in ("free_only", "free_first"):
+                key = (
+                    int(is_free),
+                    auth_score,
+                    round(quality, 3),
+                    -cost_blended,
+                    -idx,
+                )
+            elif budget_mode == "quality_first":
+                key = (
+                    auth_score,
+                    round(quality, 3),
+                    TIER_RANK.get(tier, 2),
+                    -cost_blended,
+                    -idx,
+                )
+            else:
+                # balanced / paid_only: casa o tier ideal da profundidade minimizando custo
+                tier_match = (
+                    len(target_tiers) - target_tiers.index(tier)
+                    if tier in target_tiers
+                    else 0
+                )
+                key = (
+                    auth_score,
+                    tier_match,
+                    -round(cost_blended, 3),
+                    round(quality, 3),
+                    -idx,
+                )
+
+            scored.append((key, idx, pid, mid))
+
+        scored.sort(key=lambda item: item[0], reverse=True)
+        return [(pid, mid) for _, _, pid, mid in scored]
+
+    def _diversify_chain(self, candidates: List[Tuple[str, str]]) -> List[Tuple[str, str]]:
+        """Mantém o 1º candidato intacto e promove diversidade cross-provider nos fallbacks."""
+        if len(candidates) <= 2:
+            return candidates
+        result = [candidates[0]]
+        remaining = list(candidates[1:])
+        while remaining:
+            last_provider = result[-1][0]
+            picked_idx = 0
+            for i, (pid, _) in enumerate(remaining):
+                if pid != last_provider:
+                    picked_idx = i
+                    break
+            result.append(remaining.pop(picked_idx))
+        return result
+
+    def _get_economics(self, provider_id: str, model_id: str) -> Dict[str, Any]:
+        econ = MODEL_ECONOMICS.get((provider_id, model_id))
+        if econ:
+            return econ
+        meta = self._get_model_meta(provider_id, model_id)
+        is_free = bool(meta.get("free", False))
+        return {
+            "cost_in": 0.0 if is_free else 1.0,
+            "cost_out": 0.0 if is_free else 4.0,
+            "free": is_free,
+            "tier": "free" if is_free else meta.get("tier", "standard"),
+            "quality": 0.85,
+            "thinking": bool(meta.get("thinking", False)),
+            "context": int(meta.get("context_window", 128_000)),
+            "family": meta.get("family", provider_id),
+        }
 
     def _get_model_meta(self, provider_id: str, model_id: str) -> Dict[str, Any]:
-        """Busca metadados do modelo no provider correto."""
         if provider_id == "opencode-go":
             return self._go_models.get(model_id, {})
         if provider_id == "opencode-zen":
             return self._zen_models.get(model_id, {})
-        if provider_id == "litert-lm":
-            normalized_model_id = canonical_model_id(model_id)
-            return (
-                self._lt_models.get(normalized_model_id)
-                or self._lt_models.get(model_id)
-                or {}
-            )
-        if provider_id == "openai":
-            return self._oa_models.get(model_id, {})
-        if provider_id == "runai":
-            return self._runai_models.get(model_id, {})
         return {}
 
     def _is_authenticated(self, provider_id: str) -> bool:
-        """Verifica se o provider tem chave de API disponível."""
         if provider_id == "opencode-go" and self._go_provider:
             return bool(self._go_provider._api_key)
         if provider_id == "opencode-zen" and self._zen_provider:
             return bool(self._zen_provider._api_key)
-        if provider_id == "litert-lm" and self._lt_provider:
-            return True  # servidor local, sempre autenticado
-        if provider_id == "openai" and self._oa_provider:
-            return bool(self._oa_provider._api_key)
-        if provider_id == "runai" and self._runai_provider:
-            # Para rota de completude real, o daemon HTTP precisa estar ativo.
-            return bool(
-                self._runai_provider.is_available()
-                and self._runai_provider.is_serving()
-            )
         return False
 
     def _get_provider(self, provider_id: str):
-        """Retorna a instância do provider."""
         if provider_id == "opencode-go":
             return self._go_provider
         if provider_id == "opencode-zen":
             return self._zen_provider
-        if provider_id == "litert-lm":
-            return self._lt_provider
-        if provider_id == "openai":
-            return self._oa_provider
-        if provider_id == "runai":
-            return self._runai_provider
         return None
+
+    @staticmethod
+    def _calc_savings_pct(est_cost: float, baseline_cost: float) -> float:
+        if baseline_cost <= 0:
+            return 0.0
+        return round(max(0.0, (1.0 - (est_cost / baseline_cost)) * 100.0), 1)
 
     def _build_reason(
         self,
@@ -871,19 +1127,23 @@ class ModelRouter:
         model_id: str,
         require_thinking: bool,
         authenticated: bool,
+        depth: str,
+        budget_mode: str,
+        is_free: bool,
     ) -> str:
         parts = [
             f"task_type='{task_type}'",
-            f"modelo selecionado: {provider_id}/{model_id}",
+            f"depth='{depth}'",
+            f"budget='{budget_mode}'",
+            f"modelo={'FREE:' if is_free else ''}{provider_id}/{model_id}",
         ]
         if require_thinking:
-            parts.append("thinking habilitado")
+            parts.append("thinking=on")
         if not authenticated:
             parts.append("modo mock (sem chave de API)")
         return " | ".join(parts)
 
     def _publish_route_event(self, result: RouteResult) -> None:
-        """Publica evento de roteamento no MetaBus."""
         try:
             from mci.metabus import metabus
             metabus.publish_subsystem_event(
@@ -891,11 +1151,38 @@ class ModelRouter:
                 "route.selected",
                 {
                     "task_type": result.task_type,
+                    "depth": result.depth,
+                    "budget_mode": result.budget_mode,
                     "provider": result.provider_id,
                     "model": result.model_id,
+                    "is_free": result.is_free,
+                    "estimated_cost_usd": result.estimated_cost_usd,
+                    "savings_pct": result.estimated_savings_pct,
                     "authenticated": result.authenticated,
-                    "mock_mode": result.mock_mode,
                     "reason": result.reason,
+                },
+                source_agent="model_router",
+            )
+        except Exception:
+            pass
+
+    def _publish_fallback_event(
+        self,
+        task_type: str,
+        failed_pair: Tuple[str, str],
+        recovered_pair: Optional[Tuple[str, str]],
+        kind: str,
+    ) -> None:
+        try:
+            from mci.metabus import metabus
+            metabus.publish_subsystem_event(
+                "model-router",
+                "route.fallback",
+                {
+                    "task_type": task_type,
+                    "failed": f"{failed_pair[0]}/{failed_pair[1]}",
+                    "recovered": f"{recovered_pair[0]}/{recovered_pair[1]}" if recovered_pair else None,
+                    "kind": kind,
                 },
                 source_agent="model_router",
             )
