@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts CoreExplainer ../docs/media/opencode_ecosystem_core_v4.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p",
-    "render:gif": "ffmpeg -y -i ../docs/media/opencode_ecosystem_core_v4.mp4 -vf \"fps=8,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3\" ../docs/media/opencode_ecosystem_core_v4.gif"
+    "render:gif": "ffmpeg -y -i ../docs/media/opencode_ecosystem_core_v4.mp4 -vf \"fps=5,scale=560:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3\" ../docs/media/opencode_ecosystem_core_v4.gif"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.240",
