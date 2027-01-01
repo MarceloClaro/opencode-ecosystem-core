@@ -56,7 +56,7 @@ skills/tooling/data_knowledge_hub/
 | IBGE/SIDRA | `servicodados.ibge.gov.br/api/v3` | Gratuita | PNAD, PINTEC, censo, IPCA, séries históricas |
 | IPEA/Ipeadata | `ipeadata.gov.br/api` | Gratuita | Séries macroeconômicas, sociais, regionais |
 | dados.gov.br | `dados.gov.br/api/3/action` (CKAN) | Gratuita | Catálogo de dados abertos do governo federal |
-| Datajud (já existe) | `api-publica.datajud.cnj.us.br` | Chave | Dados processuais TJs estaduais |
+| Datajud (já existe) | `api-publica.datajud.cnj.jus.br` | Chave | Dados processuais TJs estaduais |
 
 ### Conhecimento (knowledge.py)
 | Fonte | API | Autenticação | Dados |

@@ -21,7 +21,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, date
 from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import quote
 
 logger = logging.getLogger("datajud")
 
@@ -56,6 +55,11 @@ TRIBUNAIS: Dict[str, str] = {
     "tjsp": "São Paulo",
     "tjto": "Tocantins",
 }
+
+# A sigla interna do DF difere do alias usado nos endpoints do CNJ.
+ENDPOINT_ALIASES: Dict[str, str] = {"tjdf": "tjdft"}
+
+ROTULO_SIMULADO = "[DADO SIMULADO]"
 
 # ── Dados mockados para modo offline ────────────────────────────────────
 
@@ -122,6 +126,7 @@ class DatajudProcess:
     orgao_julgador: Optional[Dict[str, Any]] = None
     movimentos: List[Dict[str, Any]] = field(default_factory=list)
     data_ultima_atualizacao: Optional[datetime] = None
+    simulado: bool = False
 
     @classmethod
     def from_api(cls, data: Dict[str, Any]) -> "DatajudProcess":
@@ -146,6 +151,7 @@ class DatajudProcess:
             orgao_julgador=data.get("orgaoJulgador"),
             movimentos=data.get("movimentos", []),
             data_ultima_atualizacao=_parse_dt(data.get("dataHoraUltimaAtualizacao")),
+            simulado=bool(data.get("simulado", False)),
         )
 
     @property
@@ -188,7 +194,8 @@ class DatajudProcess:
             partes.append(f"Assunto: {self.assunto_principal}")
         if self.resultado:
             partes.append(f"Resultado: {self.resultado}")
-        return " — ".join(partes)
+        ementa = " — ".join(partes)
+        return f"{ROTULO_SIMULADO} {ementa}" if self.simulado else ementa
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -200,15 +207,26 @@ class DatajudProcess:
             "assuntos": self.assuntos,
             "resultado": self.resultado,
             "ementa": self.ementa_texto,
+            "simulado": self.simulado,
         }
+
+
+class DatajudUnavailableError(RuntimeError):
+    """A API Datajud não pôde ser consultada; não há dados reais a devolver."""
+
+
+def _so_digitos(texto: str) -> str:
+    return "".join(c for c in texto if c.isdigit())
 
 
 class DatajudClient:
     """Cliente para API pública Datajud do CNJ.
 
     Modos de operação:
-      - online: faz requisições HTTP reais à API Datajud
-      - offline (mock): usa dados mockados internos (útil para testes e demo)
+      - online: faz requisições HTTP reais à API Datajud. Sem chave ou sem
+        conexão, levanta DatajudUnavailableError; nunca troca por dados simulados.
+      - offline (mock): usa dados simulados internos, marcados com ``simulado=True``
+        (útil para testes e demo)
 
     Args:
         api_key: Chave de autenticação (Authorization header).
@@ -217,7 +235,7 @@ class DatajudClient:
         cache_size: Tamanho máximo do cache LRU.
     """
 
-    BASE_URL = "https://api-publica.datajud.cnj.us.br"
+    BASE_URL = "https://api-publica.datajud.cnj.jus.br"
 
     def __init__(
         self,
@@ -232,6 +250,7 @@ class DatajudClient:
         self._cache: Dict[str, Tuple[float, List[DatajudProcess]]] = {}
         self._cache_max = cache_size
         self._session = None
+        self.last_errors: Dict[str, str] = {}
 
     # ── Cache ────────────────────────────────────────────────────────────
 
@@ -255,30 +274,42 @@ class DatajudClient:
     # ── Requisição HTTP ──────────────────────────────────────────────────
 
     def _request(self, tribunal: str, query: str) -> List[Dict[str, Any]]:
-        """Faz requisição à API Datajud (ou retorna mock)."""
+        """Faz requisição à API Datajud; só usa dados simulados se ``offline=True``.
+
+        Protocolo: https://datajud-wiki.cnj.jus.br/api-publica/
+        """
         if self.offline:
             return self._mock_search(tribunal, query)
 
         if not self.api_key:
-            logger.warning("DATAJUD_API_KEY não configurada — usando modo offline")
-            return self._mock_search(tribunal, query)
+            raise DatajudUnavailableError(
+                "DATAJUD_API_KEY não configurada. Informe a chave pública do CNJ "
+                "ou use offline=True para dados simulados."
+            )
 
         import urllib.request
         import urllib.error
 
-        endpoint = f"/api_publica_{tribunal}/_search"
-        url = f"{self.base_url}{endpoint}?query={quote(query)}"
-
+        alias = ENDPOINT_ALIASES.get(tribunal, tribunal)
         req = urllib.request.Request(
-            url,
-            headers={"Authorization": self.api_key, "Accept": "application/json"},
-            method="GET",
+            f"{self.base_url}/api_publica_{alias}/_search",
+            data=json.dumps(self._build_query(query)).encode("utf-8"),
+            headers={
+                "Authorization": f"APIKey {self.api_key.removeprefix('APIKey ')}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method="POST",
         )
 
         try:
             with urllib.request.urlopen(req, timeout=15) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                return data.get("data", data.get("hits", data.get("results", [])))
+                hits = json.loads(resp.read().decode("utf-8"))["hits"]["hits"]
+            return [
+                {"id": hit.get("_id", ""), **hit["_source"],
+                 "tribunal": tribunal, "simulado": False}
+                for hit in hits
+            ]
         except urllib.error.HTTPError as e:
             if e.code == 401:
                 logger.error("Datajud: credencial inválida (401)")
@@ -286,21 +317,34 @@ class DatajudClient:
             elif e.code == 429:
                 logger.warning("Datajud: rate limit excedido (429)")
                 raise RuntimeError("Rate limit excedido — aguarde antes de novas requisições")
-            elif e.code == 404:
-                logger.warning(f"Datajud: tribunal {tribunal} não encontrado (404)")
-                return []
-            else:
-                logger.error(f"Datajud: erro HTTP {e.code} — {e.reason}")
-                raise
-        except urllib.error.URLError as e:
-            logger.warning(f"Datajud: falha de conexão — {e.reason}. Usando fallback offline")
-            return self._mock_search(tribunal, query)
+            raise DatajudUnavailableError(
+                f"Datajud respondeu HTTP {e.code} para {tribunal}: {e.reason}"
+            ) from e
+        except OSError as e:
+            raise DatajudUnavailableError(f"Falha de conexão com o Datajud: {e}") from e
+        except (KeyError, TypeError, ValueError) as e:
+            raise DatajudUnavailableError(f"Resposta inesperada do Datajud: {e!r}") from e
+
+    @staticmethod
+    def _build_query(query: str) -> Dict[str, Any]:
+        """Monta a Query DSL: número CNJ (20 dígitos), texto livre ou tudo."""
+        numero = _so_digitos(query)
+        if len(numero) == 20:
+            clausula: Dict[str, Any] = {"match": {"numeroProcesso": numero}}
+        elif query:
+            clausula = {"multi_match": {
+                "query": query,
+                "fields": ["classe.nome", "assuntos.nome", "orgaoJulgador.nome"],
+            }}
+        else:
+            clausula = {"match_all": {}}
+        return {"size": 100, "query": clausula}
 
     # ── Dados Mockados ───────────────────────────────────────────────────
 
     def _mock_search(self, tribunal: str, query: str) -> List[Dict[str, Any]]:
         """Retorna dados mockados simulando resposta da API."""
-        processos = MOCK_PROCESSOS.get(tribunal, [])
+        processos = [{**p, "simulado": True} for p in MOCK_PROCESSOS.get(tribunal, [])]
         if not query:
             return processos
         # Filtro textual simples
@@ -349,19 +393,26 @@ class DatajudClient:
             tribunais: Lista de tribunais a consultar (None = todos).
 
         Returns:
-            Dict {tribunal: [DatajudProcess, ...]}.
+            Dict {tribunal: [DatajudProcess, ...]}. Tribunais que falharam ficam
+            com lista vazia e o motivo em ``last_errors``.
+
+        Raises:
+            DatajudUnavailableError: se todos os tribunais falharem.
         """
         tribunais = tribunais or list(TRIBUNAIS.keys())
         resultados: Dict[str, List[DatajudProcess]] = {}
+        self.last_errors = {}
         for sigla in tribunais:
             try:
                 resultados[sigla] = self.search(sigla, query)
-            except (PermissionError, RuntimeError) as e:
+            except Exception as e:
                 logger.error(f"Erro ao consultar {sigla}: {e}")
                 resultados[sigla] = []
-            except Exception as e:
-                logger.warning(f"Falha inesperada ao consultar {sigla}: {e}")
-                resultados[sigla] = []
+                self.last_errors[sigla] = str(e)
+        if len(self.last_errors) == len(resultados):
+            raise DatajudUnavailableError(
+                f"Nenhum tribunal respondeu: {next(iter(self.last_errors.values()))}"
+            )
         return resultados
 
     def get_process(self, numero_processo: str, tribunal: str) -> Optional[DatajudProcess]:
@@ -376,7 +427,7 @@ class DatajudClient:
         """
         results = self.search(tribunal, numero_processo)
         for proc in results:
-            if proc.numero_processo == numero_processo:
+            if _so_digitos(proc.numero_processo) == _so_digitos(numero_processo):
                 return proc
         return None
 
