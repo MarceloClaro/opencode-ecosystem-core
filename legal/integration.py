@@ -16,7 +16,7 @@ import logging
 from datetime import date as date_type, datetime
 from typing import Any, Dict, List, Optional, Set
 
-from legal.datajud_client import DatajudClient, DatajudProcess
+from legal.datajud_client import ROTULO_SIMULADO, DatajudClient, DatajudProcess
 from legal.syllogism import (
     LegalSyllogism, LegalNorm, LegalFact, NormHierarchy, NormType, Competence,
 )
@@ -112,7 +112,8 @@ def process_to_legal_fact(proc: DatajudProcess) -> LegalFact:
     A descrição do fato é construída a partir da classe e assuntos.
     A competência é inferida do tribunal.
     """
-    descricao = f"Processo {proc.numero_processo}"
+    rotulo = f"{ROTULO_SIMULADO} " if proc.simulado else ""
+    descricao = f"{rotulo}Processo {proc.numero_processo}"
     if proc.classe_nome:
         descricao += f" — {proc.classe_nome}"
     if proc.assunto_principal:
@@ -268,6 +269,7 @@ class LegalDatajudIntegration:
         resultado: Dict[str, Any] = {
             "processo": processo.numero_processo,
             "tribunal": processo.tribunal_nome,
+            "simulado": processo.simulado,
         }
 
         # 1. Subsunção

@@ -56,6 +56,7 @@ from legal.argumentation import (
 from legal.datajud_client import (
     DatajudClient,
     DatajudProcess,
+    DatajudUnavailableError,
     TRIBUNAIS,
 )
 from legal.integration import (
@@ -120,7 +121,7 @@ __all__ = [
     # Argumentation
     "LegalArgumentScorer", "LegalArgument", "ArgumentScoreResult", "ScoreDetail",
     # Datajud
-    "DatajudClient", "DatajudProcess", "TRIBUNAIS",
+    "DatajudClient", "DatajudProcess", "DatajudUnavailableError", "TRIBUNAIS",
     # Integration
     "LegalDatajudIntegration",
     "process_to_precedent", "process_to_legal_fact", "process_to_legal_argument",

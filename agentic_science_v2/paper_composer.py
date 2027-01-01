@@ -119,79 +119,83 @@ class StructurePlanner:
         return estimates.get(section_type, 500)
 
 
+DRAFT_NOTICE = (
+    "> **DRAFT TEMPLATE, NOT A RESEARCH RESULT.** This text was assembled from the "
+    "inputs supplied to the composer. The composer runs no experiment and checks no "
+    "source. Every item marked [TO COMPLETE: ...] needs real work and human review."
+)
+
+_PENDING_RE = re.compile(r"\[TO COMPLETE: [^\]]+\]")
+
+
+def _todo(text: str) -> str:
+    """Marca uma lacuna que so o autor pode preencher com trabalho real."""
+    return f"[TO COMPLETE: {text}]"
+
+
+def _entity_list(evidence_graph: Optional[Dict]) -> List[Dict]:
+    """Entidades do grafo como lista (aceita lista ou dict por id)."""
+    entities = (evidence_graph or {}).get("entities") or []
+    return list(entities.values()) if isinstance(entities, dict) else list(entities)
+
+
 # ── SectionWriter ──────────────────────────────────────────────────
 
 class SectionWriter:
-    """Escreve cada secao do manuscrito."""
+    """Monta um rascunho por secao (SPEC-935-R1517).
+
+    So afirma o que esta nos inputs. O que depende de experimento, analise ou
+    fonte vira uma pendencia explicita, nunca uma alegacao pronta.
+    """
 
     def write_abstract(self, title: str, discoveries: List[Dict],
                        evidence_graph: Dict) -> str:
         """Escreve o abstract."""
-        parts = ["This paper presents"]
         if discoveries:
             best = max(discoveries, key=lambda d: d.get("fitness", 0))
-            parts.append(f"a novel approach based on: {best.get('hypothesis', title)}")
+            parts = [f"This draft examines the hypothesis: {best.get('hypothesis', title)}."]
         else:
-            parts.append(f"a study on {title}")
+            parts = [f"This draft outlines a study on {title}."]
 
-        if evidence_graph and evidence_graph.get("entities"):
-            parts.append(f", supported by evidence from {len(evidence_graph['entities'])} sources")
-
-        parts.append(".")
-        parts.append("Our results demonstrate significant improvements")
-        parts.append("over existing approaches.")
-        parts.append("Contributions include a novel framework")
-        parts.append("and comprehensive experimental validation.")
-
+        entities = _entity_list(evidence_graph)
+        if entities:
+            parts.append(f"The evidence graph supplied has {len(entities)} entries, "
+                         "not verified by the composer.")
+        parts.append(_todo("main results, with effect sizes and uncertainty"))
         return " ".join(parts)
 
     def write_introduction(self, title: str, discoveries: List[Dict],
                            evidence_graph: Dict) -> str:
         """Escreve a introducao."""
         lines = [
-            f"## Introduction\n",
-            f"The field of {title.lower()} has seen significant advances in recent years.",
-            "However, several key challenges remain open.",
+            "## Introduction\n",
+            f"Topic: {title}.",
+            _todo("problem statement and research gap, with citations"),
             "",
             "### Related Work",
         ]
-
-        if evidence_graph and evidence_graph.get("entities"):
-            entities = evidence_graph["entities"]
-            entity_list = list(entities.values()) if isinstance(entities, dict) else entities
-            for ent in entity_list[:3]:
-                if ent.get("type") == "paper":
-                    lines.append(f"- {ent.get('title', 'Prior work')}")
-            lines.append("")
+        papers = [e for e in _entity_list(evidence_graph) if e.get("type") == "paper"]
+        lines.extend(f"- {p.get('title', 'Untitled source')}" for p in papers[:3])
+        lines.append(_todo("critical review of prior work"))
 
         if discoveries:
-            lines.append("\n### Contributions\n")
-            for d in discoveries[:3]:
-                lines.append(f"- {d.get('hypothesis', 'Contribution')} "
-                             f"(fitness: {d.get('fitness', 0):.2f})")
-
-        lines.append("\nThis paper addresses these gaps by proposing a novel approach.")
+            lines.append("\n### Hypotheses Under Study\n")
+            lines.extend(f"- {d.get('hypothesis', 'Unnamed hypothesis')}"
+                         for d in discoveries[:3])
         return "\n".join(lines)
 
     def write_methods(self, discoveries: List[Dict]) -> str:
         """Escreve a secao de metodos."""
-        lines = [
-            "## Methods\n",
-            "### Experimental Setup",
-            "We evaluate our approach using standard benchmarks and metrics.",
-            "",
-            "### Implementation Details",
-        ]
-        if discoveries:
-            for d in discoveries[:2]:
-                lines.append(f"- {d.get('hypothesis', 'Approach')}: "
-                             f"implemented and validated")
-
+        lines = ["## Methods\n", "### Hypotheses to Test"]
+        lines.extend(f"- {d.get('hypothesis', 'Unnamed hypothesis')}"
+                     for d in discoveries[:2])
         lines.extend([
             "",
+            "### Experimental Setup",
+            _todo("data, sample, instruments and procedure actually used"),
+            "",
             "### Evaluation Protocol",
-            "We follow established evaluation protocols with 5-fold cross-validation.",
-            "Statistical significance is assessed using paired t-tests (p < 0.05).",
+            _todo("validation scheme and statistical tests actually applied"),
         ])
         return "\n".join(lines)
 
@@ -201,17 +205,17 @@ class SectionWriter:
         lines = [
             "## Results\n",
             "### Main Results",
+            _todo("measured results, with source data"),
         ]
         if discoveries:
-            for d in discoveries:
-                lines.append(f"- {d.get('hypothesis', 'Approach')}: "
-                             f"achieved fitness score of {d.get('fitness', 0):.2f}")
-        lines.append("")
-        lines.append("### Ablation Studies")
-        lines.append("We conduct comprehensive ablation studies to validate design choices.")
-        lines.append("")
-        lines.append("### Comparative Analysis")
-        lines.append("Our approach is compared against state-of-the-art baselines.")
+            lines.extend(["", "### Internal Hypothesis Ranking",
+                          "The scores below are internal search heuristics, "
+                          "not experimental measurements."])
+            lines.extend(f"- {d.get('hypothesis', 'Unnamed hypothesis')}: "
+                         f"heuristic score {d.get('fitness', 0):.2f}"
+                         for d in discoveries)
+        lines.extend(["", "### Comparative Analysis",
+                      _todo("comparison with baselines, if it was performed")])
         return "\n".join(lines)
 
     def write_discussion(self, discoveries: List[Dict],
@@ -220,47 +224,37 @@ class SectionWriter:
         lines = [
             "## Discussion\n",
             "### Interpretation of Results",
-            "Our findings demonstrate the effectiveness of the proposed approach.",
+            _todo("interpretation grounded in the measured results"),
         ]
         if review:
             score = review.get("overall_score", 0)
-            lines.append(f"\nPeer review feedback (score: {score}/100) "
-                         f"validates the methodological soundness.")
+            lines.append(f"\nAn automated internal review scored this draft {score}/100. "
+                         "It does not replace external peer review.")
         if revisions:
-            lines.append(f"\nWe addressed {len(revisions)} reviewer concerns "
-                         f"in the revision process.")
+            applied = sum(1 for r in revisions if r.get("status") == "applied")
+            lines.append(f"\nAutomated revision items: {len(revisions)} "
+                         f"({applied} marked as applied).")
         lines.extend([
             "",
             "### Limitations",
-            "While promising, our approach has several limitations:",
-            "- Computational cost may limit scalability",
-            "- Generalization to other domains requires further validation",
+            _todo("limitations specific to this study"),
             "",
             "### Future Work",
-            "Future research directions include extending the framework "
-            "to additional domains and optimizing computational efficiency.",
+            _todo("next steps that follow from the findings"),
         ])
         return "\n".join(lines)
 
     def write_conclusion(self, discoveries: List[Dict]) -> str:
         """Escreve a conclusao."""
-        lines = [
-            "## Conclusion\n",
-            "In this paper, we presented a novel approach",
-        ]
+        lines = ["## Conclusion\n"]
         if discoveries:
-            best = max(discoveries, key=lambda d: d.get("fitness", 0))
-            lines.append(f"based on {best.get('hypothesis', 'our research')}.")
+            lines.append("Hypotheses considered in this draft:")
+            lines.extend(f"{i}. {d.get('hypothesis', 'Unnamed hypothesis')}"
+                         for i, d in enumerate(discoveries[:3], 1))
+            lines.append("")
         lines.extend([
-            "Our contributions include:",
-        ])
-        if discoveries:
-            for i, d in enumerate(discoveries[:3], 1):
-                lines.append(f"{i}. {d.get('hypothesis', 'Novel contribution')}")
-        lines.extend([
-            "",
-            "Experimental results validate the effectiveness of our approach.",
-            "Code and data are available for reproducibility.",
+            _todo("conclusions supported by the results"),
+            _todo("data and code availability statement"),
         ])
         return "\n".join(lines)
 
@@ -400,19 +394,31 @@ class CrossConsistencyVerifier:
 
     def verify_claims_evidence(self, discoveries: List[Dict],
                                 evidence_graph: Dict) -> Dict[str, Any]:
-        """Verifica claims vs evidence."""
+        """Separa hipoteses ligadas a apoio no grafo das demais.
+
+        "Verified" significa so que o grafo liga a mesma afirmacao a uma fonte por
+        uma relacao de apoio. O fitness nao conta: e uma heuristica de busca.
+        """
+        def norm(text: Any) -> str:
+            return " ".join(str(text or "").lower().split())
+
+        relations = (evidence_graph or {}).get("relations") or []
+        if isinstance(relations, dict):
+            relations = list(relations.values())
+        supported_ids = {
+            r.get("source") for r in relations
+            if norm(r.get("type")).replace("_", "-") == "supported-by"
+        }
+        supported = {
+            norm(e.get("text")) for e in _entity_list(evidence_graph)
+            if e.get("type") == "claim" and e.get("id") in supported_ids
+        } - {""}
+
         verified = []
         unverified = []
         for d in discoveries:
             hypothesis = d.get("hypothesis", "")
-            if evidence_graph and evidence_graph.get("entities"):
-                # Simula verificacao: fitness > 0.8 = verified
-                if d.get("fitness", 0) > 0.8:
-                    verified.append(hypothesis)
-                else:
-                    unverified.append(hypothesis)
-            else:
-                unverified.append(hypothesis)
+            (verified if norm(hypothesis) in supported else unverified).append(hypothesis)
 
         return {
             "verified_claims": verified,
@@ -561,8 +567,13 @@ class OrchestratorComposer:
             formatted_refs.append(formatted)
 
         sections["references"] = "\n".join(formatted_refs) if formatted_refs else (
-            "References will be generated from the evidence graph sources."
+            _todo("references actually consulted")
         )
+        pending_items = [
+            {"section": name, "text": item}
+            for name, text in sections.items()
+            for item in _PENDING_RE.findall(text)
+        ]
 
         # 4. Verify
         consistency_report = self.verifier.full_report(
@@ -572,6 +583,8 @@ class OrchestratorComposer:
         # 5. Export
         manuscript_parts = [
             f"# {title}",
+            "",
+            DRAFT_NOTICE,
             "",
             "## Abstract",
             sections.get("abstract", ""),
@@ -599,6 +612,10 @@ class OrchestratorComposer:
 
         return {
             "status": "completed",
+            "evidence_kind": "template_draft",
+            "evidence_eligible": False,
+            "human_completion_required": True,
+            "pending_items": pending_items,
             "manuscript": manuscript,
             "sections": sections,
             "outline": outline,

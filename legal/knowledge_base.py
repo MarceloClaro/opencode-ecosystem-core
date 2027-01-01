@@ -410,7 +410,9 @@ class LegalKnowledgeBase:
             tribunal_nome = getattr(proc, 'tribunal_nome', tribunal.upper())
 
             # Construir conteúdo a partir dos dados do processo
-            partes = [f"Processo: {getattr(proc, 'numero_processo', '')}"]
+            simulado = getattr(proc, 'simulado', False)
+            rotulo = "[DADO SIMULADO] " if simulado else ""
+            partes = [f"{rotulo}Processo: {getattr(proc, 'numero_processo', '')}"]
             if proc.classe_nome:
                 partes.append(f"Classe: {proc.classe_nome}")
             for assunto in getattr(proc, 'assuntos', []):
@@ -428,11 +430,11 @@ class LegalKnowledgeBase:
 
             doc = LegalDocument(
                 id=f"datajud_{proc.tribunal}_{proc.id}",
-                title=f"Processo {proc.numero_processo} — {tribunal_nome}",
+                title=f"{rotulo}Processo {proc.numero_processo} — {tribunal_nome}",
                 content=conteudo,
                 keywords=keywords,
                 category="jurisprudencia",
-                source="datajud",
+                source="datajud-simulado" if simulado else "datajud",
                 tribunal=tribunal,
             )
             self.add_document(doc)

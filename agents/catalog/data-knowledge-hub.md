@@ -62,7 +62,7 @@ consulta e fallback offline com dados mockados.
 | IBGE/SIDRA | PNAD, PINTEC, censo, IPCA, séries históricas | `servicodados.ibge.gov.br` |
 | IPEA/Ipeadata | Séries macroeconômicas, sociais, regionais | `ipeadata.gov.br/api` |
 | dados.gov.br | Catálogo de dados abertos do governo federal | CKAN API |
-| Datajud CNJ | Dados processuais dos 27 TJs estaduais | `api-publica.datajud.cnj.us.br` |
+| Datajud CNJ | Dados processuais dos 27 TJs estaduais | `api-publica.datajud.cnj.jus.br` |
 
 ### Domínio Conhecimento
 | Fonte | Dados | API |

@@ -877,8 +877,9 @@ server.register_tool(
     description=(
         "[R105] Composicao agentiva de manuscritos academicos. "
         "Integra outputs de R101 (descoberta), R102 (evidencias), "
-        "R103 (revisao) e R104 (revisao de manuscrito) para gerar "
-        "artigo completo em formatos ABNT, APA ou IEEE. "
+        "R103 (revisao) e R104 (revisao de manuscrito) para montar um "
+        "rascunho em formatos ABNT, APA ou IEEE, com pendencias "
+        "[TO COMPLETE: ...] para o autor. Nao executa experimentos. "
         "Inclui StructurePlanner, SectionWriter, CitationFormatter, "
         "CrossConsistencyVerifier. Baseado em PaperAgent (arXiv 2026)."
     ),
