@@ -1,0 +1,47 @@
+# SPEC-1072: Laboratório Talvez (cadernos, vídeos e QR code)
+
+- **Data:** 2027-01-01
+- **Pasta:** `laboratorio-talvez/`
+- **Público:** jovens a partir de 12 anos, sem conhecimento anterior
+
+## 1. Por que existe
+
+A série ensina computação quântica com prática. Cada vídeo tem um caderno do
+Google Colab. Quem assiste precisa abrir o caderno certo, entender o que faz e
+chegar ao mesmo resultado que apareceu no vídeo.
+
+## 2. Requisitos e como cada um é verificado
+
+Os testes ficam em `laboratorio-talvez/testes/`.
+
+| ID | Requisito | Teste |
+|---|---|---|
+| R1 | Todo episódio publicado tem caderno válido, sem respostas gravadas antes do palpite | `test_r1_*` |
+| R2 | Cada caderno guiado tem no mínimo 4 imagens didáticas, legíveis e com descrição em texto | `test_r2_*` |
+| R3 | Cada caderno explica o código linha a linha, diz o que deve aparecer e o que fazer se der erro | `test_r3_*` |
+| R4 | As versões das bibliotecas são fixas | `test_r4_*` |
+| R5 | Rodar duas vezes, com 1 ou 4 processadores, dá as mesmas respostas, iguais a `resultados-esperados.json` | `test_r5_*` |
+| R6 | Cada um dos 40 experimentos dá o mesmo resultado sozinho ou depois dos outros | `test_r6_*` |
+| R7 | As mudanças sugeridas em "Mexa e descubra" funcionam | `test_r7_*` |
+| R8 | O palpite aceita do mínimo ao máximo e o quiz aceita qualquer resposta | `test_r8_*` |
+| R9 | O roteiro do vídeo usa o mesmo código e os mesmos números do caderno | `test_r9_*` |
+| R10 | Todo vídeo mostra o QR code do seu caderno, e o QR lido abre o endereço certo | `test_r10_*` |
+| R11 | A máquina real vem desligada e nenhuma chave aparece nos arquivos | `test_r11_*` |
+
+## 3. Regra dos vídeos (pedido do dono em 2027-01-01)
+
+1. O QR code aparece na hora da prática por pelo menos 10 segundos.
+2. Ele volta no cartão final por pelo menos 8 segundos.
+3. Quem assiste pelo celular não consegue ler a própria tela. Por isso o mesmo
+   endereço vai escrito na descrição e no comentário fixado.
+4. Nenhum vídeo sai antes de o caderno estar publicado no ramo `main`.
+
+## 4. Limites conhecidos
+
+- Os testes rodam fora do site do Colab, com as mesmas versões de Python e NumPy.
+- O envio a uma máquina quântica real não é testado aqui. Ele depende de conta
+  e chave próprias.
+- O simulador usa números pseudoaleatórios com semente fixa. É isso que torna o
+  resultado repetível. Em máquina real, os números mudam a cada rodada.
+- Os testes do vídeo conferem o roteiro e os QR codes. O vídeo gravado ainda não
+  existe.
