@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import json
 import logging
-import random
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -417,7 +416,7 @@ class ExecutionSandbox:
             "api": api_name,
             "params": params,
             "results": [
-                {"id": f"result_{i}", "value": random.random()}
+                {"id": f"result_{i}", "value": None}
                 for i in range(3)
             ],
             "status": "simulation",
@@ -446,7 +445,7 @@ class ExecutionSandbox:
             validated.append({
                 "statement": stmt.get("text", ""),
                 "confidence": 0.0,
-                "simulation_score": random.uniform(0.5, 0.95),
+                "simulation_score": None,
                 "supporting_sources": stmt.get("sources", []),
                 "verified": False,
                 "evidence_kind": "simulation",

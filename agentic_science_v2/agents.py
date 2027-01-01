@@ -45,6 +45,7 @@ class ProblemCluster:
     embedding: List[float] = field(default_factory=list)
     feasibility: float = 0.5       # 0.0 a 1.0
     novelty_potential: float = 0.5  # 0.0 a 1.0
+    score_basis: str = "sem_evidencia"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -55,6 +56,7 @@ class ProblemCluster:
             "description": self.description,
             "feasibility": self.feasibility,
             "novelty_potential": self.novelty_potential,
+            "score_basis": self.score_basis,
         }
 
 
@@ -71,6 +73,7 @@ class ResearchIdea:
     scores: Dict[str, float] = field(default_factory=dict)
     rationale: str = ""
     cluster_id: str = ""
+    scores_meta: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -84,6 +87,7 @@ class ResearchIdea:
             "scores": dict(self.scores),
             "rationale": self.rationale,
             "cluster_id": self.cluster_id,
+            "scores_meta": dict(self.scores_meta),
         }
 
 
@@ -131,9 +135,12 @@ class MentorAgent:
         self,
         knowledge_graph: Optional[Dict[str, Any]] = None,
         creativity: float = 0.3,
+        seed: Optional[int] = None,
     ):
         self.knowledge_graph = knowledge_graph or {}
         self.creativity = creativity
+        self.seed = seed
+        self._rng = random.Random(seed)
         self.clusters: List[ProblemCluster] = []
         self.feedback_history: List[Dict[str, Any]] = []
 
@@ -151,7 +158,7 @@ class MentorAgent:
         domains = seed_domains or [d[0] for d in INTERDISCIPLINARY_DOMAINS]
 
         # Embaralhar e selecionar dominios
-        selected = random.sample(
+        selected = self._rng.sample(
             domains,
             min(num_clusters, len(domains)),
         )
@@ -161,18 +168,18 @@ class MentorAgent:
             concepts = []
             for d_name, d_concepts in INTERDISCIPLINARY_DOMAINS:
                 if d_name == domain_name:
-                    concepts = d_concepts
+                    concepts = list(d_concepts)
                     break
 
             # Se temos grafo, enriquecer com conceitos do grafo
             if self.knowledge_graph:
                 graph_concepts = self.knowledge_graph.get("concepts", [])
                 if graph_concepts:
-                    extra = random.sample(
+                    extra = self._rng.sample(
                         graph_concepts,
                         min(2, len(graph_concepts)),
                     )
-                    concepts = list(set(concepts + extra))
+                    concepts = sorted(set(concepts + extra))
 
             cluster = ProblemCluster(
                 title=domain_name,
@@ -180,9 +187,10 @@ class MentorAgent:
                 concepts=concepts,
                 description=f"Cluster interdisciplinar em {domain_name} "
                            f"com conceitos: {', '.join(concepts)}",
-                feasibility=random.uniform(0.3, 0.9),
-                novelty_potential=random.uniform(0.4, 0.95),
-                embedding=[random.random() for _ in range(16)],
+                embedding=[],
+                feasibility=0.5,
+                novelty_potential=0.5,
+                score_basis="sem_evidencia",
             )
             self.clusters.append(cluster)
 
@@ -256,9 +264,12 @@ class PrimeResearcherAgent:
         self,
         ideation_memory: Optional[Any] = None,
         experimentation_memory: Optional[Any] = None,
+        seed: Optional[int] = None,
     ):
         self.ideation_memory = ideation_memory
         self.experimentation_memory = experimentation_memory
+        self.seed = seed
+        self._rng = random.Random(seed)
 
     def decompose_tasks(self, cluster: ProblemCluster) -> TaskDecomposition:
         """Decompoe um cluster em tarefas estruturadas."""
@@ -304,7 +315,7 @@ class PrimeResearcherAgent:
 
         for i in range(num_ideas):
             # Amostrar conceitos do cluster
-            concepts_sample = random.sample(
+            concepts_sample = self._rng.sample(
                 cluster.concepts,
                 min(3, len(cluster.concepts)),
             ) if cluster.concepts else ["general"]
@@ -328,7 +339,7 @@ class PrimeResearcherAgent:
                 expected_impact=f"Impacto esperado: Avanco em "
                                f"{cluster.title}",
                 domains=cluster.domains,
-                concepts=list(set(cluster.concepts + concepts_sample)),
+                concepts=sorted(set(cluster.concepts + concepts_sample)),
                 cluster_id=cluster.id,
             )
             ideas.append(idea)
@@ -367,44 +378,44 @@ class ReviewerAgent:
         self.review_history: List[Dict[str, Any]] = []
 
     def review(self, idea: ResearchIdea) -> ResearchIdea:
-        """Avalia uma ideia e preenche scores."""
+        """Avalia uma ideia com heuristica deterministica e preenche scores."""
 
         # Heuristica baseada em comprimento e diversidade de conceitos
         num_concepts = len(idea.concepts) if idea.concepts else 1
         hypothesis_len = len(idea.hypothesis) if idea.hypothesis else 0
+        s = self.strictness
 
-        novelty = min(1.0, (
+        novelty = max(0.0, min(1.0, (
             0.3 * (num_concepts / 5.0) +
-            0.3 * random.uniform(0.4, 0.9) +
-            0.4 * (1.0 - self.strictness * 0.3)
-        ))
+            0.4 * (1.0 - 0.3 * s)
+        ) / 0.7))
 
-        feasibility = min(1.0, (
-            0.5 * (1.0 - self.strictness * 0.4) +
-            0.3 * min(1.0, hypothesis_len / 200.0) +
-            0.2 * random.uniform(0.3, 0.8)
-        ))
+        feasibility = max(0.0, min(1.0, (
+            0.5 * (1.0 - 0.4 * s) +
+            0.3 * min(1.0, hypothesis_len / 200.0)
+        ) / 0.8))
 
-        excitement = min(1.0, (
+        excitement = max(0.0, min(1.0, (
             0.4 * novelty +
-            0.3 * (num_concepts / 4.0) +
-            0.3 * random.uniform(0.3, 0.9)
-        ))
+            0.3 * (num_concepts / 4.0)
+        ) / 0.7))
 
-        effectiveness = min(1.0, (
+        effectiveness = max(0.0, min(1.0, (
             0.5 * feasibility +
-            0.3 * novelty +
-            0.2 * random.uniform(0.2, 0.8)
-        ))
+            0.3 * novelty
+        ) / 0.8))
 
         overall = round(
-            0.3 * novelty + 0.25 * feasibility +
-            0.25 * excitement + 0.2 * effectiveness,
+            max(0.0, min(1.0, (
+                0.3 * novelty + 0.25 * feasibility +
+                0.25 * excitement + 0.2 * effectiveness
+            ))),
             2,
         )
 
-        # Gerar rationale
+        # Gerar rationale com aviso explicito de heuristica nao validada
         rationale = (
+            f"Heurística não validada (baseada em tamanho do texto e número de conceitos). "
             f"Novelty {novelty:.2f}: {'alta' if novelty > 0.6 else 'moderada' if novelty > 0.3 else 'baixa'}. "
             f"Feasibility {feasibility:.2f}: {'viavel' if feasibility > 0.5 else 'desafiadora'}. "
             f"Excitement {excitement:.2f}: {'empolgante' if excitement > 0.6 else 'moderado'}."
@@ -416,6 +427,10 @@ class ReviewerAgent:
             "excitement": round(excitement, 2),
             "effectiveness": round(effectiveness, 2),
             "overall": overall,
+        }
+        idea.scores_meta = {
+            "score_kind": "heuristic_unvalidated",
+            "evidence_eligible": False,
         }
         idea.rationale = rationale
 
