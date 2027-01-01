@@ -12,5 +12,5 @@ Não fazem parte desta entrega. U3, U4 e U6 mexem em arquivos (guias, `opencode.
 | U7 Cópias antigas | Quatro cópias de `opencode.json` versionadas na raiz | Retirar do controle de versão; o histórico do git as preserva | `git ls-files 'opencode.json.b*'` vazio | 🟢 |
 | U8 Nomes repetidos | `QUICKSTART.md` e `quickstart.md` convivem na raiz. No Windows, um sobrescreve o outro | Unir os dois em um | O clone no Windows fica sem mudanças pendentes | 🟢 |
 
-As correções do Datajud e do gerador de artigos estão no ramo `claude/integridade-saidas-simuladas` (PR 14, fechado
-sem merge em 01/01/2027). Elas não estão no `main`.
+As correções do Datajud e do gerador de artigos estão no ramo `claude/integridade-saidas-simuladas` (PR 14). Elas só chegam
+ao `main` quando esse PR for aceito.
