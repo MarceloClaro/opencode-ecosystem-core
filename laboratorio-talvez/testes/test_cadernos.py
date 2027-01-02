@@ -197,7 +197,7 @@ def test_r15_passo_a_passo_da_chave(n):
     bonus = texto[texto.index("## Bônus: a máquina de verdade"):]
     for frase in ("https://www.tiangongqs.com/application/login", "https://www.tiangongqs.com/cloud/circuit",
                   "https://tiangongqs.com/docs/en/framework/installation.html",
-                  "Register", "Email", "Composer", "API key", "botão azul de copiar", "pessoa adulta", "cobrança", "Reset"):
+                  "Register", "Email", "Composer", "API key", "botão azul de copiar", "pessoa adulta", "não há cobrança", "limite de uso por semana", "Reset"):
         assert frase in bonus, frase
     inteiro = "\n".join(textos(ep(n), "markdown"))
     figuras = IMG.findall(inteiro[inteiro.index("## Bônus: a máquina de verdade"):])

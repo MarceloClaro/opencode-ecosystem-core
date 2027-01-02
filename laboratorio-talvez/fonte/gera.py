@@ -125,7 +125,7 @@ REALTXT='''## Bônus: a máquina de verdade (opcional)
 
 Esta parte é **opcional** e a aula não depende dela. Ela envia o seu experimento para um computador quântico de verdade. Para isso é preciso uma **chave de API**: uma senha comprida que diz ao computador quem está pedindo.
 
-**Antes de começar:** só faça com uma pessoa adulta responsável. É ela quem cria a conta, lê as regras e vê se há **cobrança**. Não achamos no site a idade mínima, o preço nem a quantidade grátis.
+**Antes de começar:** só faça com uma pessoa adulta responsável. É ela quem cria a conta, lê as regras e confere no site se nada mudou. Em janeiro de 2027, segundo quem já usa a conta, **não há cobrança** e existe um **limite de uso por semana**. O manual não diz de quanto é o limite nem a idade mínima.
 
 ### Passo 1. Entre no site
 
