@@ -177,10 +177,11 @@ def test_r10_qr_lido_abre_o_caderno_certo(n, tipo):
 
 
 @pytest.mark.parametrize("n", EPS)
-def test_r11_maquina_real_desligada(n):
-    codigo = "\n".join(textos(ep(n), "code"))
-    assert "QUERO_MAQUINA_REAL = False" in codigo
-    assert 'userdata.get("GJQ_API_KEY")' in codigo
+def test_r11_maquina_real_so_com_pedido(n):
+    """O painel abre com a pergunta. O campo da chave só aparece depois do sim."""
+    celula = next(c for c in textos(ep(n), "code") if "PAINEL" in c)
+    assert "Quer usar a máquina quântica real?" in celula and "Agora não" in celula
+    assert re.search(r'id="parte2"[^>]*display:none', celula)
 
 
 def test_r11_nenhuma_chave_nos_arquivos():
@@ -204,14 +205,20 @@ def test_r15_passo_a_passo_da_chave(n):
 
 
 @pytest.mark.parametrize("n", EPS)
-def test_r15_a_chave_e_digitada_em_campo_escondido(n):
-    celula = [c for c in textos(ep(n), "code") if "QUERO_MAQUINA_REAL" in c]
-    assert len(celula) == 1
-    assert "getpass(" in celula[0]
-    assert not re.search(r"(?i)(chave|api_key)[^\n]*#@param", celula[0]), "campo de formulário grava a chave no caderno"
+def test_r15_local_de_colar_sem_saber_colab(n):
+    celulas = [c for c in ep(n)["cells"] if c["cell_type"] == "code" and "PAINEL" in "".join(c["source"])]
+    assert len(celulas) == 1
+    assert celulas[0]["metadata"].get("cellView") == "form", "o código fica recolhido"
+    codigo = "".join(celulas[0]["source"])
+    assert codigo.startswith("#@title ")
+    assert 'type="password"' in codigo and "Cole aqui a sua chave" in codigo
+    assert "#@param" not in codigo, "campo de formulário do Colab grava a chave no caderno"
+    bonus = sem_imagem(ep(n))
+    bonus = bonus[bonus.index("## Bônus: a máquina de verdade"):]
+    assert "QUERO_MAQUINA_REAL" not in bonus and "Secrets" not in bonus
 
 
-def _bonus(tmp_path, monkeypatch, maquinas, digitada="", segredo=None, erro=None, escolhida=""):
+def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida="", colab=True):
     """Roda a célula de verdade com uma imitação do GJQ e do Colab. Devolve o que o aluno vê e o que foi enviado."""
     import contextlib
     import io
@@ -256,24 +263,17 @@ def _bonus(tmp_path, monkeypatch, maquinas, digitada="", segredo=None, erro=None
         def measure_all(self):
             pass
 
-    def segredos(nome):
-        if segredo is None:
-            raise KeyError(nome)
-        return segredo
-
-    colab = types.ModuleType("google.colab")
-    colab.userdata = types.SimpleNamespace(get=segredos)
+    modulo = types.ModuleType("google.colab")
+    modulo.output = types.SimpleNamespace(eval_js=lambda js: digitada)   # o que o painel devolve
     gjq = types.ModuleType("gjq_client")
     gjq.GJQRuntimeService = Servico
     gjq.generate_preset_pass_manager = lambda backend, optimization_level: types.SimpleNamespace(run=lambda c: c)
     monkeypatch.setitem(sys.modules, "google", types.ModuleType("google"))
-    monkeypatch.setitem(sys.modules, "google.colab", colab)
+    monkeypatch.setitem(sys.modules, "google.colab", modulo if colab else None)
     monkeypatch.setitem(sys.modules, "gjq_client", gjq)
-    monkeypatch.setattr("getpass.getpass", lambda *a, **k: digitada)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    codigo = next(c for c in textos(ep(1), "code") if "QUERO_MAQUINA_REAL" in c)
-    codigo = codigo.replace("QUERO_MAQUINA_REAL = False", "QUERO_MAQUINA_REAL = True")
+    codigo = next(c for c in textos(ep(1), "code") if "PAINEL" in c)
     codigo = codigo.replace('MAQUINA = ""', f'MAQUINA = "{escolhida}"')
     graficos = []
     g = {"missao": Circuito(), "Sampler": Amostrador, "medir": lambda c, v: {"0": 1}, "barras": lambda r, t: graficos.append((r, t))}
@@ -297,14 +297,15 @@ def test_r15_escolhe_maquina_real_com_menor_fila_e_apaga_a_chave(tmp_path, monke
     assert "chave-de-mentira" not in [v for v in g.values() if isinstance(v, str)]
 
 
-def test_r15_usa_os_secrets_e_a_maquina_pedida(tmp_path, monkeypatch):
-    _, feito, _, _, _ = _bonus(tmp_path, monkeypatch, FILA, segredo="chave-do-cofre", escolhida="Guoji08")
-    assert feito["chave"] == "chave-do-cofre" and feito["maquina"] == "Guoji08"
+def test_r15_aceita_a_maquina_pedida(tmp_path, monkeypatch):
+    _, feito, _, _, _ = _bonus(tmp_path, monkeypatch, FILA, digitada="chave-de-mentira", escolhida="Guoji08")
+    assert feito["maquina"] == "Guoji08"
 
 
-def test_r15_sem_chave_avisa_e_nao_envia(tmp_path, monkeypatch):
-    saida, feito, _, _, _ = _bonus(tmp_path, monkeypatch, FILA)
-    assert feito == {} and "Nenhuma chave" in saida
+@pytest.mark.parametrize("colab", [True, False])
+def test_r15_agora_nao_ou_fora_do_colab_nada_e_enviado(tmp_path, monkeypatch, colab):
+    saida, feito, _, _, _ = _bonus(tmp_path, monkeypatch, FILA, colab=colab)
+    assert feito == {} and "Nada foi enviado" in saida
 
 
 def test_r15_so_simulador_no_ar_nao_finge_maquina_real(tmp_path, monkeypatch):

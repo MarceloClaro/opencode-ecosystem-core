@@ -36,18 +36,53 @@ def barras(resultado, titulo):
     ax.bar_label(b, fmt="%.1f%%", padding=2); ax.set_ylim(0, 112)
     ax.set_ylabel("% das medidas"); ax.set_title(titulo, loc="left")
     ax.spines[["top", "right"]].set_visible(False); plt.show()'''
-REAL='''QUERO_MAQUINA_REAL = False  #@param {type:"boolean"}
-MAQUINA = ""  #@param {type:"string"}
-VEZES = 200  #@param {type:"integer"}
+REAL='''#@title 🔑 Máquina quântica real: clique no botão ▶ para abrir o painel
+MAQUINA = ""      # vazio: escolhe a máquina real com a menor fila
+VEZES = 200       # de 1 a 1.000 medidas
+
+# O painel. A chave vai direto do campo para o programa: não fica gravada no caderno.
+PAINEL = r\"\"\"
+new Promise(responde => {
+  const p = document.createElement("div");
+  p.innerHTML = `
+  <style>
+    .lt{font:18px/1.45 sans-serif;color:#211A36;background:#F1EEF8;border:3px solid #3B2A6B;border-radius:16px;padding:20px;max-width:560px;box-sizing:border-box;margin:4px}
+    .lt h3{margin:0 0 10px;font-size:22px;color:#3B2A6B} .lt p{margin:8px 0}
+    .lt button{font-size:18px;font-weight:bold;padding:14px 18px;border-radius:12px;border:2px solid #3B2A6B;margin:8px 8px 0 0;cursor:pointer;background:#fff;color:#3B2A6B}
+    .lt .sim{background:#3B2A6B;color:#fff} .lt a{color:#3B2A6B;font-weight:bold}
+    .lt input{display:block;width:100%;box-sizing:border-box;font-size:18px;padding:16px;border:3px solid #D9571E;border-radius:12px;background:#fff;color:#211A36;margin-top:6px}
+    .lt .aviso{color:#A33A0C;font-weight:bold;min-height:26px}
+  </style>
+  <div class="lt">
+    <div id="parte1"><h3>Quer usar a máquina quântica real?</h3>
+      <p>É opcional. Você precisa de uma chave do GJQ e de uma pessoa adulta com você.</p>
+      <button class="sim" id="sim">Sim, quero</button><button id="nao">Agora não</button></div>
+    <div id="parte2" style="display:none"><h3>Falta só a chave</h3>
+      <p>1. <a href="https://www.tiangongqs.com/cloud/circuit" target="_blank" rel="noopener">Abra o site do GJQ</a> e toque no botão azul de copiar, ao lado de <b>API key</b>.</p>
+      <p>2. Volte aqui, toque no campo laranja, segure e escolha <b>Colar</b>.</p>
+      <label for="chave"><b>Cole aqui a sua chave:</b></label>
+      <input id="chave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="toque aqui e cole">
+      <p class="aviso" id="aviso" role="status"></p>
+      <button class="sim" id="envia">Enviar para a máquina real</button><button id="desiste">Desistir</button></div>
+    <div id="parte3" style="display:none"><h3 id="fim"></h3></div>
+  </div>`;
+  document.body.appendChild(p);
+  const e = n => p.querySelector("#" + n);
+  const mostra = n => { for (const k of ["parte1", "parte2", "parte3"]) e(k).style.display = k === n ? "" : "none"; ajusta(); };
+  const ajusta = () => { try { google.colab.output.setIframeHeight(document.documentElement.scrollHeight, true); } catch (x) {} };
+  const termina = (texto, chave) => { e("chave").value = ""; e("fim").textContent = texto; mostra("parte3"); responde(chave); };
+  e("sim").onclick = () => { mostra("parte2"); e("chave").focus(); };
+  e("nao").onclick = e("desiste").onclick = () => termina("Tudo bem! A aula já está completa.", null);
+  e("chave").oninput = () => { const n = e("chave").value.trim().length; e("aviso").textContent = n ? "Chave colada: " + n + " letras e números." : ""; };
+  e("envia").onclick = () => { const c = e("chave").value.trim(); if (c) termina("Chave recebida. Veja o andamento aqui embaixo.", c); else e("aviso").textContent = "O campo está vazio. Cole a chave primeiro."; };
+  e("chave").onkeydown = k => { if (k.key === "Enter") e("envia").click(); };
+  ajusta();
+})\"\"\"
 
 def pega_chave():
-    from getpass import getpass              # campo escondido: a chave não fica escrita no caderno
-    digitada = getpass("Cole a chave do GJQ e aperte Enter: ").strip()
-    if digitada: return digitada
-    try:                                     # deixou vazio? tenta a chave guardada nos Secrets
-        from google.colab import userdata
-        return userdata.get("GJQ_API_KEY")
-    except Exception: return None
+    try: from google.colab import output
+    except ImportError: return None          # fora do Colab não há painel
+    return (output.eval_js(PAINEL) or "").strip()
 
 def na_maquina_real(chave):
     from gjq_client import GJQRuntimeService, generate_preset_pass_manager
@@ -68,15 +103,13 @@ def na_maquina_real(chave):
     barras(medir(missao, VEZES), "Simulador: mundo perfeito")
     barras(real, "Máquina real " + nome + ": com ruído")
 
-if not QUERO_MAQUINA_REAL:
-    print("Desligado. Você já fez a aula inteira sem precisar disto.")
-elif not 1 <= VEZES <= 1000:
+if not 1 <= VEZES <= 1000:
     print("Use de 1 a 1.000 medidas.")
 else:
     from pathlib import Path
     chave = pega_chave()
     if not chave:
-        print("Nenhuma chave recebida. Nada foi enviado.")
+        print("Nada foi enviado. Você já fez a aula inteira sem precisar disto.")
     else:
         try: na_maquina_real(chave)
         except Exception as erro:
@@ -90,7 +123,7 @@ else:
             chave = None'''
 REALTXT='''## Bônus: a máquina de verdade (opcional)
 
-Esta parte vem **desligada** e a aula não depende dela. Ela envia o seu experimento para um computador quântico de verdade. Para isso é preciso uma **chave de API**: uma senha comprida que diz ao computador quem está pedindo.
+Esta parte é **opcional** e a aula não depende dela. Ela envia o seu experimento para um computador quântico de verdade. Para isso é preciso uma **chave de API**: uma senha comprida que diz ao computador quem está pedindo.
 
 **Antes de começar:** só faça com uma pessoa adulta responsável. É ela quem cria a conta, lê as regras e vê se há **cobrança**. Não achamos no site a idade mínima, o preço nem a quantidade grátis.
 
@@ -112,16 +145,15 @@ Já dentro da conta, abra [a tela Composer](https://www.tiangongqs.com/cloud/cir
 
 {chave}
 
-### Passo 4. Cole aqui e rode
+### Passo 4. Cole no painel
 
-1. No bloco abaixo, marque **QUERO_MAQUINA_REAL** e clique no botão de rodar.
-2. Aparece um campo. Cole a chave nele e aperte **Enter**. Ela fica escondida e não é gravada no caderno.
-3. Espere. O programa escolhe a máquina real com a menor fila. Se quiser outra, escreva o nome dela em **MAQUINA**.
-4. Compare os dois gráficos. O da máquina real costuma sair diferente: isso é o **ruído**.
+1. Rode antes os blocos da aula. Depois toque no botão ▶ do bloco abaixo, o da chave 🔑. Abre um painel com a pergunta **Quer usar a máquina quântica real?**
+2. Toque em **Sim, quero**. Aparece um campo laranja, o lugar de colar a chave.
+3. Toque no campo, segure e escolha **Colar**. No computador, use **Ctrl+V**.
+4. Toque em **Enviar para a máquina real** e espere. O programa escolhe a máquina com a menor fila.
+5. Compare os dois gráficos. O da máquina real costuma sair diferente: isso é o **ruído**.
 
-**Cuide da chave como cuida de uma senha.** Não escreva a chave no código, não mostre em print nem em vídeo e não mande em mensagem. Se ela vazar, clique em **Reset** no site (as setas em círculo): a chave é trocada por uma nova.
-
-*Para quem usa sempre: dá para guardar a chave nos **Secrets** do Colab (a chavinha na barra da esquerda) com o nome `GJQ_API_KEY` e deixar o campo vazio.*
+**Cuide da chave como cuida de uma senha.** Cole só no painel. Não escreva a chave em outro lugar do caderno, não mostre em print nem em vídeo e não mande em mensagem. Se ela vazar, clique em **Reset** no site (as setas em círculo): a chave é trocada por uma nova.
 
 *Aviso honesto: esta célula foi testada com uma imitação do serviço. O envio a uma máquina real ainda não foi testado por nós. Site e manual consultados em 2 de janeiro de 2027; os botões podem mudar.*'''
 EP={
@@ -413,7 +445,7 @@ def episodio(n):
     C(f'minha_resposta = 0  #@param {{type:"integer"}}\nif minha_resposta == 0: print("Troque o 0 pela sua resposta e rode de novo.")\nelif minha_resposta == {cer}: print("Isso! {pq}")\nelse: print("Ainda não. Volte à parte 4 e tente outra vez.")'),
     letra(n),
     M('## 10. Diário de bordo\n\nClique duas vezes aqui e escreva:\n\n- Meu palpite foi:\n- Aconteceu:\n- Agora eu acho que:\n- Ainda não entendi:\n\n'+f'**No próximo episódio:** {m[7]}'),
-    M(ERRO),M(REALTXT.format(entrar=figura(I.tela_entrar()),cadastro=figura(I.tela_cadastro()),chave=figura(I.onde_fica_a_chave()))),C(REAL)]
+    M(ERRO),M(REALTXT.format(entrar=figura(I.tela_entrar()),cadastro=figura(I.tela_cadastro()),chave=figura(I.onde_fica_a_chave()))),C(REAL,metadata={"cellView":"form"})]
 
 def oficina():
     cs=[M('# Laboratório Talvez: oficina com os 40 experimentos\n\nDo nível zero ao doutorado, um experimento por episódio, com a conta conferida no fim. É código curto, para docentes e para quem já tem prática. Quem está começando deve abrir os cadernos guiados, que têm desenhos e explicação passo a passo.\n\nRode os dois blocos de preparo e vá ao episódio que quiser. O 25 usa uma peça do 24: rode o 24 antes.'),C(INST),C(BASE)]
