@@ -81,7 +81,135 @@ def pede_chave(recado=""):
     return (output.eval_js(PAINEL.replace("__RECADO__", json.dumps(recado))) or "").strip()
 
 
-def envia(chave, missao, medir, barras, maquina, vezes):
+def analisa(contagem, ideal, sorteios=20000):
+    """Compara o que a máquina respondeu com a teoria. ideal: {resposta: probabilidade}."""
+    import numpy as np
+    total = sum(contagem.values())
+    ideal = {k: float(p) for k, p in ideal.items() if p > 1e-9}
+    nomes = sorted(set(ideal) | {k for k, v in contagem.items() if v})
+    n = np.array([contagem.get(k, 0) for k in nomes])
+    p = np.array([ideal.get(k, 0.0) for k in nomes])
+    p = p / p.sum()
+    distancia = float(abs(n / total - p).sum() / 2)
+    # O que uma máquina perfeita daria só pela sorte, com o mesmo número de medidas
+    perfeitas = np.random.default_rng(7).multinomial(total, p, size=sorteios)
+    sorte = abs(perfeitas / total - p).sum(axis=1) / 2
+    limite = float(np.quantile(sorte, .95))
+    z = 1.959964
+    linhas = []
+    for k, vezes, chance in zip(nomes, n.tolist(), p.tolist()):
+        f = vezes / total
+        meio = (f + z*z / (2*total)) / (1 + z*z / total)
+        raio = z * (f*(1 - f) / total + z*z / (4*total*total))**.5 / (1 + z*z / total)
+        linhas.append({"resposta": k, "vezes": vezes, "ideal": chance, "ic": (meio - raio, meio + raio)})
+    return {"total": total, "linhas": linhas, "distancia": distancia, "limite": limite,
+            "iguais": round(total * (1 - distancia)), "minimo": round(total * (1 - limite)),
+            "p": float((1 + (sorte >= distancia - 1e-12).sum()) / (sorteios + 1)), "sorteios": sorteios,
+            "fidelidade": float((n / total * p)**.5 @ np.ones(len(p)))**2,
+            "fora": int(n[p == 0].sum()), "longe": distancia > limite + 1e-12,
+            "ruido": distancia > limite + 1e-12 or bool(n[p == 0].sum()),
+            "uniforme": len(ideal) == 2**len(nomes[0]) and max(ideal.values()) - min(ideal.values()) < 1e-6}
+
+
+def tela_do_resultado(contagem, ideal, nome, profundidade=None, duplas=None):
+    """Uma página com duas abas: Para adolescentes e Para doutorado."""
+    from html import escape
+    from uuid import uuid4
+    a, nome, u = analisa(contagem, ideal), escape(nome), "lt" + uuid4().hex[:8]
+    num = lambda x, casas=3: f"{x:.{casas}f}".replace(".", ",")
+    N = a["total"]
+    maior = max(max(l["vezes"], l["ideal"] * N) for l in a["linhas"])
+
+    barras = ""
+    for l in a["linhas"]:
+        esperado = l["ideal"] * N
+        dica = f'Resposta {l["resposta"]}: a máquina deu {l["vezes"]} vezes, a teoria espera {num(esperado, 0)}'
+        barras += (f'<div class="linha" data-resposta="{l["resposta"]}" title="{dica}"><b>{l["resposta"]}</b><div>'
+                   f'<div class="v"><i class="real" style="width:{78 * l["vezes"] / maior:.1f}%"></i>{l["vezes"]}</div>'
+                   f'<div class="v"><i class="teoria" style="width:{78 * esperado / maior:.1f}%"></i>{num(esperado, 0)}</div></div></div>')
+
+    certa = a["minimo"] == N
+    regua = (f"Neste experimento, uma máquina perfeita acertaria todas as {N}." if certa else
+             f'Nem uma máquina perfeita faria {N} sempre, porque as respostas são sorteadas. Só pela sorte, ela costuma ficar entre {a["minimo"]} e {N}.')
+    if a["ruido"]:
+        titulo, classe = "Apareceu ruído" if a["fora"] else "Sinal de ruído", "sim"
+        texto = regua + (" A máquina real ficou abaixo disso. O mais provável é que seja" if a["longe"] else
+                         " A máquina real ficou nessa faixa, mas mesmo assim dá para ver") + (
+                         " <b>ruído</b>: calor, vibração ou um erro na hora de ler o qubit atrapalham a resposta.")
+    elif certa:
+        titulo, classe = "Nenhum erro apareceu", "nao"
+        texto = regua + " E foi o que a máquina real fez desta vez. Com mais medidas, algum erro ainda pode aparecer."
+    else:
+        titulo, classe = "A diferença cabe na sorte", "nao"
+        texto = regua + " A máquina real ficou nessa faixa. Então este teste não mostra ruído."
+    if a["fora"]:
+        texto += (" E tem uma pista clara: <b>1 resposta nunca deveria sair</b>, pela teoria." if a["fora"] == 1 else
+                  f' E tem uma pista clara: <b>{a["fora"]} respostas nunca deveriam sair</b>, pela teoria.')
+    if a["uniforme"] and not a["ruido"]:
+        texto += " Cuidado: aqui todas as respostas têm a mesma chance, e <b>o ruído consegue se esconder</b>, porque ele também espalha as respostas."
+    conte = ("mesmo uma máquina quântica de verdade erra, e dá para medir o erro." if a["ruido"] else
+             "o resultado bateu com a teoria, dentro do que a sorte explica.")
+
+    tabela = "".join(
+        f'<tr><td>{l["resposta"]}</td><td>{l["vezes"]}</td><td>{num(l["vezes"] / N)}</td>'
+        f'<td>{num(l["ic"][0])}–{num(l["ic"][1])}</td><td>{num(l["ideal"])}</td></tr>' for l in a["linhas"])
+    valor_p = f'{"≤ " if a["p"] * (a["sorteios"] + 1) < 1.5 else "≈ "}{num(a["p"], 5 if a["p"] < .001 else 3)}'
+    if a["longe"]:
+        leitura = (f'TVD acima do quantil de 95% sob H₀ ({num(a["limite"])}). Os dados são incompatíveis, a 5%, com amostragem da distribuição ideal. '
+                   "O teste detecta o desvio, mas não identifica a causa: erro de porta, relaxação, defasagem e erro de leitura ficam misturados.")
+    elif a["fora"]:
+        leitura = f'TVD dentro do quantil de 95% sob H₀ ({num(a["limite"])}), mas H₀ é rejeitada pelas contagens fora do suporte.'
+    else:
+        leitura = (f'TVD dentro do quantil de 95% sob H₀ ({num(a["limite"])}). Não se rejeita H₀ a 5%. '
+                   f"Isso não prova que a máquina esteja sem ruído: com N = {N}, desvios menores que esse passam despercebidos.")
+    if a["uniforme"]:
+        leitura += " A distribuição ideal é uniforme, e um canal despolarizante global a deixa invariante. Este circuito é cego a esse tipo de erro."
+    if a["fora"]:
+        leitura += f' Há {a["fora"]} contagem(ns) fora do suporte ideal ({num(a["fora"] / N)}), o que tem probabilidade zero sob H₀.'
+    circuito = "" if profundidade is None else f" Circuito transpilado: profundidade {profundidade}, {duplas} porta(s) de dois ou mais qubits."
+
+    return f"""<style>
+.{u}{{font:17px/1.5 sans-serif;color:#211A36;background:#F1EEF8;border:3px solid #3B2A6B;border-radius:16px;padding:16px;max-width:680px;box-sizing:border-box;margin:4px}}
+.{u} *{{box-sizing:border-box}} .{u} h3{{margin:0 0 10px;font-size:22px;color:#3B2A6B}} .{u} h4{{margin:18px 0 4px;font-size:18px;color:#3B2A6B}} .{u} p{{margin:6px 0}}
+.{u}>input{{position:absolute;opacity:0}} .{u}>label{{display:inline-block;width:49%;text-align:center;font-weight:bold;padding:12px 4px;border:2px solid #3B2A6B;border-radius:12px;background:#fff;color:#3B2A6B;cursor:pointer}}
+.{u}>input:focus-visible+label{{outline:3px solid #D9571E}} .{u}>input:checked+label{{background:#3B2A6B;color:#fff}}
+.{u} section{{display:none;margin-top:12px}} #{u}a:checked~.jovem,#{u}b:checked~.doutor{{display:block}}
+.{u} .caixa{{background:#fff;border-radius:12px;padding:14px;margin-top:10px}} .{u} .grande{{font-size:38px;line-height:1.1;font-weight:bold;color:#211A36}}
+.{u} .sinal{{font-weight:bold;font-size:20px}} .{u} .sinal.sim::before{{content:"⚠ "}} .{u} .sinal.nao::before{{content:"✓ "}}
+.{u} .linha{{display:flex;gap:10px;align-items:center;margin:10px 0}} .{u} .linha>b{{min-width:38px;text-align:right;font-family:monospace;font-size:18px}} .{u} .linha>div{{flex:1;border-left:1px solid #C9C3D9}}
+.{u} .v{{display:flex;align-items:center;gap:6px;font-size:15px;height:18px;margin:2px 0}} .{u} .v i{{display:block;height:16px;border-radius:0 4px 4px 0;min-width:1px}}
+.{u} .real{{background:#D9571E}} .{u} .teoria{{background:#5B45C4}} .{u} .leg span{{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 6px 0 0;vertical-align:-1px}} .{u} .leg{{font-size:15px}} .{u} .leg b{{margin-right:16px;font-weight:normal}}
+.{u} .rola{{overflow-x:auto}} .{u} table{{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}} .{u} td,.{u} th{{padding:6px 4px;border-bottom:1px solid #DAD4EA;text-align:right;white-space:nowrap}} .{u} li{{margin:5px 0}} .{u} ul{{padding-left:20px;margin:6px 0}}
+</style>
+<div class="{u}"><h3>O que a máquina quântica {nome} respondeu</h3>
+<input type="radio" name="{u}" id="{u}a" checked><label for="{u}a">Para adolescentes</label>
+<input type="radio" name="{u}" id="{u}b"><label for="{u}b">Para doutorado</label>
+<section class="jovem">
+<div class="caixa"><div class="grande">{a["iguais"]} de {N}</div><p>medidas bateram com o que a teoria esperava.</p></div>
+<div class="caixa"><p class="leg"><span class="real"></span><b>Máquina real</b> <span class="teoria"></span><b>Teoria</b></p>{barras}<p>O número à esquerda é a resposta. A barra mostra quantas vezes ela saiu, em {N} medidas.</p></div>
+<div class="caixa"><p class="sinal {classe}">{titulo}</p><p>{texto}</p></div>
+<div class="caixa"><h4 style="margin-top:0">Por que isso importa?</h4><p>Com muito ruído, a resposta de um computador quântico não serve. Medir o ruído é o primeiro passo para diminuir.</p>
+<h4>Conte para alguém</h4><p>“Mandei um experimento para um computador quântico de verdade: {conte}”</p>
+<h4>Agora é com você</h4><p>Rode de novo. O número lá de cima vai ser o mesmo? Dê seu palpite antes.</p></div>
+</section>
+<section class="doutor">
+<div class="caixa rola"><table><tr><th>resposta</th><th>n</th><th>frequência</th><th>IC 95%</th><th>ideal</th></tr>{tabela}</table></div>
+<div class="caixa"><h4 style="margin-top:0">Medidas de comparação</h4><ul>
+<li>Distância de variação total: TVD = ½ Σ|f − p| = <b>{num(a["distancia"])}</b></li>
+<li>Fidelidade de Hellinger: F = (Σ√(f·p))² = <b>{num(a["fidelidade"])}</b></li>
+<li>Valor p {valor_p}, por Monte Carlo ({a["sorteios"] // 1000} mil amostras, semente 7), com a TVD como estatística</li></ul>
+<h4>Hipótese nula e leitura</h4><p>H₀: as {N} medidas são independentes e seguem a multinomial com as probabilidades ideais |⟨x|ψ⟩|². {leitura}</p></div>
+<div class="caixa"><h4 style="margin-top:0">Limites desta análise</h4><ul>
+<li>Só usa a diagonal na base Z. Não mede fase, coerência nem emaranhamento, e não é tomografia.</li>
+<li>É uma única execução, sem mitigação de erro nem calibração de leitura feita por nós. A máquina muda com o tempo.</li>
+<li>IC de Wilson por resposta, sem correção para comparações múltiplas.</li>
+<li>F calculada direto das frequências tem viés para baixo quando N é pequeno.</li></ul>
+<h4>Execução</h4><p>Máquina {nome}, N = {N}.{circuito}</p>
+<h4>Próximo passo</h4><p>Meça os estados |0…0⟩ e |1…1⟩ para estimar o erro de leitura. Depois repita em horários diferentes para separar flutuação estatística de deriva.</p></div>
+</section></div>"""
+
+
+def envia(chave, missao, maquina, vezes):
     from gjq_client import GJQRuntimeService, Sampler, generate_preset_pass_manager
     servico = GJQRuntimeService(api_key=chave)
     print("Chave aceita. Procurando uma máquina real...")
@@ -101,11 +229,14 @@ def envia(chave, missao, medir, barras, maquina, vezes):
     traduzido = generate_preset_pass_manager(backend=real, optimization_level=2).run(c)
     trabalho = Sampler(backend=real).run(traduzido, shots=vezes)
     contagem = dict(sorted(trabalho.result(timeout=900)["counts"].items()))
-    barras(medir(missao, vezes), "Simulador: mundo perfeito")
-    barras(contagem, "Máquina real " + nome + ": com ruído")
+    print("Resultado bruto:", contagem)
+    from IPython.display import HTML, display
+    from qiskit.quantum_info import Statevector
+    display(HTML(tela_do_resultado(contagem, Statevector(missao).probabilities_dict(), nome,
+                                   profundidade=traduzido.depth(), duplas=traduzido.num_nonlocal_gates())))
 
 
-def abrir_painel(missao, medir, barras, maquina="", vezes=200):
+def abrir_painel(missao, maquina="", vezes=200):
     """maquina vazia escolhe a máquina real com a menor fila. vezes vai de 1 a 1.000."""
     from pathlib import Path
     if not 1 <= vezes <= 1000:
@@ -118,7 +249,7 @@ def abrir_painel(missao, medir, barras, maquina="", vezes=200):
             print("Nada foi enviado. Você já fez a aula inteira sem precisar disto.")
             return
         try:
-            return envia(chave, missao, medir, barras, maquina, vezes)
+            return envia(chave, missao, maquina, vezes)
         except Exception as erro:
             if type(erro).__name__ == "AuthenticationError":
                 recado = "O GJQ não aceitou a chave. Copie de novo no site e cole aqui."
