@@ -237,7 +237,7 @@ def test_r15_caderno_baixa_versao_fixa_igual_a_daqui(n):
     assert s.stdout == (RAIZ / "maquina_real.py").read_bytes(), "suba o painel e atualize VERSAO_PAINEL"
 
 
-def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida="", colab=True):
+def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida="", colab=True, n=1, missao=True):
     """Roda a célula de verdade com uma imitação do GJQ e do Colab. Devolve o que o aluno vê e o que foi enviado."""
     import contextlib
     import io
@@ -309,8 +309,8 @@ def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida=
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setattr("urllib.request.urlopen", lambda url: (RAIZ / "maquina_real.py").open("rb"))
-    codigo = celula_da_chave(1)[1].replace("(missao)", f'(missao, maquina="{escolhida}")')
-    g = {"missao": Circuito()}
+    codigo = celula_da_chave(n)[1].replace("episodio=", f'maquina="{escolhida}", episodio=')
+    g = {"missao": Circuito()} if missao else {}
     saida = io.StringIO()
     with contextlib.redirect_stdout(saida):
         exec(codigo, g)
@@ -363,3 +363,62 @@ def test_r15_chave_recusada_abre_o_painel_de_novo_com_aviso(tmp_path, monkeypatc
     assert json.dumps("O GJQ não aceitou a chave. Copie de novo no site e cole aqui.") in g["_paineis"][1]
     assert "O GJQ não aceitou a chave" in saida and "chave-de-mentira" not in saida
     assert not guardada.exists()
+
+
+@pytest.mark.parametrize("n", EPS)
+def test_r17_painel_abre_sem_rodar_a_aula_antes(n, tmp_path, monkeypatch):
+    """Erro visto pelo dono no Colab em 02/01/2027: NameError, 'missao' não existe."""
+    pytest.importorskip("qiskit")
+    import types
+    g = {}
+    exec((RAIZ / "maquina_real.py").read_text(encoding="utf-8"), g)
+    vistos = []
+    g.update(pede_chave=lambda recado="": "chave-de-mentira", instala=lambda: vistos.append("instala"),
+             envia=lambda chave, missao, maquina, vezes: vistos.append(missao))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr("urllib.request.urlopen", lambda url: types.SimpleNamespace(read=lambda: ""))
+    exec(celula_da_chave(n)[1], g)
+    assert vistos[0] == "instala", "sem a aula, o programa do GJQ ainda não está instalado"
+
+    aula = {}
+    import contextlib
+    import io
+    monkeypatch.setattr("matplotlib.pyplot.show", lambda *a, **k: None)
+    codigos = ["".join(c["source"]) for c in ep(n)["cells"] if c["cell_type"] == "code"]
+    with contextlib.redirect_stdout(io.StringIO()):
+        for codigo in codigos[1:]:
+            exec(codigo, aula)
+            if "missao" in aula:
+                break
+    assert vistos[1] == aula["missao"], "tem de enviar o mesmo experimento da aula"
+
+
+def test_r17_experimento_do_aluno_tem_preferencia(tmp_path, monkeypatch):
+    g = {}
+    exec((RAIZ / "maquina_real.py").read_text(encoding="utf-8"), g)
+    vistos = []
+    g.update(pede_chave=lambda recado="": "chave-de-mentira", instala=lambda: vistos.append("instala"),
+             envia=lambda chave, missao, maquina, vezes: vistos.append(missao))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    g["abrir_painel"]("circuito do aluno", episodio=1)
+    assert vistos == ["circuito do aluno"]
+
+
+def test_r17_instalacao_que_falha_avisa_sem_abrir_o_painel(capsys):
+    g = {}
+    exec((RAIZ / "maquina_real.py").read_text(encoding="utf-8"), g)
+
+    def falha():
+        raise OSError("sem internet")
+    g.update(instala=falha, pede_chave=lambda recado="": pytest.fail("abriu o painel"))
+    g["abrir_painel"](None, episodio=1)
+    assert "toque no ▶ de novo" in capsys.readouterr().out
+
+
+def test_r17_mesmas_versoes_da_aula():
+    g = {}
+    exec((RAIZ / "maquina_real.py").read_text(encoding="utf-8"), g)
+    aula = "".join("".join(c["source"]) for c in ep(1)["cells"] if c["cell_type"] == "code")
+    for p in g["PACOTES"]:
+        assert f'"{p}"' in aula
+    assert len(g["PACOTES"]) == 3

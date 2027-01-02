@@ -37,11 +37,11 @@ def barras(resultado, titulo):
     ax.set_ylabel("% das medidas"); ax.set_title(titulo, loc="left")
     ax.spines[["top", "right"]].set_visible(False); plt.show()'''
 # Versao do painel da chave que os cadernos baixam. Mudou maquina_real.py? Suba a mudanca e ponha aqui o codigo do commit.
-VERSAO_PAINEL="e8af35640283f6a3fa5b6940ff4093d7031308f2"
+VERSAO_PAINEL="cbabe1ea5269eb1637fa30097c709f4b079ac8fa"
 REAL=f'''#@title 🔑 Toque no ▶ aqui ao lado para abrir o painel e colar a sua chave
 from urllib.request import urlopen
 exec(urlopen("https://raw.githubusercontent.com/MarceloClaro/opencode-ecosystem-core/{VERSAO_PAINEL}/laboratorio-talvez/maquina_real.py").read())
-abrir_painel(missao)'''
+abrir_painel(globals().get("missao"), episodio=EPISODIO)'''
 REALTXT='''## Bônus: a máquina de verdade (opcional)
 
 Esta parte é **opcional** e a aula não depende dela. Ela envia o seu experimento para um computador quântico de verdade. Para isso é preciso uma **chave de API**: uma senha comprida que diz ao computador quem está pedindo.
@@ -368,7 +368,7 @@ def episodio(n):
     C(f'minha_resposta = 0  #@param {{type:"integer"}}\nif minha_resposta == 0: print("Troque o 0 pela sua resposta e rode de novo.")\nelif minha_resposta == {cer}: print("Isso! {pq}")\nelse: print("Ainda não. Volte à parte 4 e tente outra vez.")'),
     letra(n),
     M('## 10. Diário de bordo\n\nClique duas vezes aqui e escreva:\n\n- Meu palpite foi:\n- Aconteceu:\n- Agora eu acho que:\n- Ainda não entendi:\n\n'+f'**No próximo episódio:** {m[7]}'),
-    M(ERRO),M(REALTXT.format(entrar=figura(I.tela_entrar()),cadastro=figura(I.tela_cadastro()),chave=figura(I.onde_fica_a_chave()))),C(REAL,metadata={"cellView":"form"})]
+    M(ERRO),M(REALTXT.format(entrar=figura(I.tela_entrar()),cadastro=figura(I.tela_cadastro()),chave=figura(I.onde_fica_a_chave()))),C(REAL.replace("EPISODIO",str(n)),metadata={"cellView":"form"})]
 
 def oficina():
     cs=[M('# Laboratório Talvez: oficina com os 40 experimentos\n\nDo nível zero ao doutorado, um experimento por episódio, com a conta conferida no fim. É código curto, para docentes e para quem já tem prática. Quem está começando deve abrir os cadernos guiados, que têm desenhos e explicação passo a passo.\n\nRode os dois blocos de preparo e vá ao episódio que quiser. O 25 usa uma peça do 24: rode o 24 antes.'),C(INST),C(BASE)]
