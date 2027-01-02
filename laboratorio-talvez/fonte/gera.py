@@ -37,11 +37,11 @@ def barras(resultado, titulo):
     ax.set_ylabel("% das medidas"); ax.set_title(titulo, loc="left")
     ax.spines[["top", "right"]].set_visible(False); plt.show()'''
 # Versao do painel da chave que os cadernos baixam. Mudou maquina_real.py? Suba a mudanca e ponha aqui o codigo do commit.
-VERSAO_PAINEL="afbb210864836059199ce03169b01e615c320a6f"
+VERSAO_PAINEL="e8af35640283f6a3fa5b6940ff4093d7031308f2"
 REAL=f'''#@title 🔑 Toque no ▶ aqui ao lado para abrir o painel e colar a sua chave
 from urllib.request import urlopen
 exec(urlopen("https://raw.githubusercontent.com/MarceloClaro/opencode-ecosystem-core/{VERSAO_PAINEL}/laboratorio-talvez/maquina_real.py").read())
-abrir_painel(missao, medir, barras)'''
+abrir_painel(missao)'''
 REALTXT='''## Bônus: a máquina de verdade (opcional)
 
 Esta parte é **opcional** e a aula não depende dela. Ela envia o seu experimento para um computador quântico de verdade. Para isso é preciso uma **chave de API**: uma senha comprida que diz ao computador quem está pedindo.
@@ -74,7 +74,7 @@ Rode antes os blocos da aula. Depois toque no botão ▶ do último bloco, o da 
 2. **Cole.** Segure o dedo no campo laranja e toque em **Colar**. No computador, use **Ctrl+V**. Aparece um ✓ quando a chave entrou.
 3. **Envie.** O programa escolhe a máquina real com a menor fila. Se a chave estiver errada, o painel abre de novo e avisa.
 
-No fim, compare os dois gráficos. O da máquina real costuma sair diferente: isso é o **ruído**. Não quer usar agora? Toque em **Agora não**.
+No fim aparece o resultado explicado, com duas abas: **Para adolescentes** e **Para doutorado**. Comece pela primeira. Não quer usar agora? Toque em **Agora não**.
 
 **Cuide da chave como cuida de uma senha.** Cole só no painel. Não escreva a chave em outro lugar do caderno, não mostre em print nem em vídeo e não mande em mensagem. Se ela vazar, clique em **Reset** no site (as setas em círculo): a chave é trocada por uma nova.
 

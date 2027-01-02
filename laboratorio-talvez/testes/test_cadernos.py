@@ -243,7 +243,7 @@ def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida=
     import io
     import sys
     import types
-    feito = {}
+    feito, graficos = {}, []
     guardada = tmp_path / ".gjq_client" / "gjq_client_account.json"
 
     class Servico:
@@ -282,6 +282,12 @@ def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida=
         def measure_all(self):
             pass
 
+        def depth(self):
+            return 2
+
+        def num_nonlocal_gates(self):
+            return 0
+
     modulo = types.ModuleType("google.colab")
     respostas = list(digitada) if isinstance(digitada, list) else [digitada]
     feito["paineis"] = paineis = []
@@ -293,12 +299,18 @@ def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida=
     monkeypatch.setitem(sys.modules, "google", types.ModuleType("google"))
     monkeypatch.setitem(sys.modules, "google.colab", modulo if colab else None)
     monkeypatch.setitem(sys.modules, "gjq_client", gjq)
+    info = types.ModuleType("qiskit.quantum_info")
+    info.Statevector = lambda c: types.SimpleNamespace(probabilities_dict=lambda: {"0": .5, "1": .5})
+    tela = types.ModuleType("IPython.display")
+    tela.HTML, tela.display = str, graficos.append
+    for nome, m in {"qiskit": types.ModuleType("qiskit"), "qiskit.quantum_info": info,
+                    "IPython": types.ModuleType("IPython"), "IPython.display": tela}.items():
+        monkeypatch.setitem(sys.modules, nome, m)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setattr("urllib.request.urlopen", lambda url: (RAIZ / "maquina_real.py").open("rb"))
-    codigo = celula_da_chave(1)[1].replace("barras)", f'barras, maquina="{escolhida}")')
-    graficos = []
-    g = {"missao": Circuito(), "medir": lambda c, v: {"0": 1}, "barras": lambda r, t: graficos.append((r, t))}
+    codigo = celula_da_chave(1)[1].replace("(missao)", f'(missao, maquina="{escolhida}")')
+    g = {"missao": Circuito()}
     saida = io.StringIO()
     with contextlib.redirect_stdout(saida):
         exec(codigo, g)
@@ -314,7 +326,8 @@ FILA = [{"name": "FAS-CPU", "type": "CPU Simulator", "available_qubits": 20, "nu
 def test_r15_escolhe_maquina_real_com_menor_fila_e_apaga_a_chave(tmp_path, monkeypatch):
     saida, feito, graficos, guardada, g = _bonus(tmp_path, monkeypatch, FILA, digitada="  chave-de-mentira ")
     assert feito == {"chave": "chave-de-mentira", "maquina": "Baihua", "vezes": 200}
-    assert graficos[-1][0] == {"0": 110, "1": 90}
+    assert len(graficos) == 1 and "190 de 200" in graficos[0] and "Baihua" in graficos[0]
+    assert "{'0': 110, '1': 90}" in saida, "a contagem bruta fica salva em texto"
     assert not guardada.exists()
     assert "chave-de-mentira" not in saida
     assert "chave-de-mentira" not in [v for v in g.values() if isinstance(v, str)]
