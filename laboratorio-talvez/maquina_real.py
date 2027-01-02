@@ -236,12 +236,58 @@ def envia(chave, missao, maquina, vezes):
                                    profundidade=traduzido.depth(), duplas=traduzido.num_nonlocal_gates())))
 
 
-def abrir_painel(missao, maquina="", vezes=200):
+PACOTES = ["gjq-client==0.2.4", "qiskit==2.3.0", "qiskit-aer==0.17.2"]   # as mesmas versões da aula
+
+
+def instala():
+    import importlib
+    import subprocess
+    import sys
+    from importlib.metadata import PackageNotFoundError, version
+
+    def tem(pacote):
+        nome, numero = pacote.split("==")
+        try:
+            return version(nome) == numero
+        except PackageNotFoundError:
+            return False
+    if not all(tem(p) for p in PACOTES):
+        print("Preparando o programa do GJQ. Na primeira vez leva perto de um minuto...")
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", *PACOTES], check=True)
+        importlib.invalidate_caches()
+
+
+def experimento(episodio):
+    """O circuito da aula, para quem abriu o painel sem rodar os blocos de cima."""
+    from qiskit import QuantumCircuit
+    c = QuantumCircuit(3 if episodio == 5 else 1)
+    if episodio == 2:
+        c.x(0)                               # uma virada com a porta X
+    elif episodio == 3:
+        c.h(0)
+        c.h(0)                               # dois talvez seguidos
+    elif episodio == 5:
+        c.h([0, 1, 2])                       # três moedas lado a lado
+    else:
+        c.h(0)                               # a moeda quântica
+    return c
+
+
+def abrir_painel(missao=None, episodio=1, maquina="", vezes=200):
     """maquina vazia escolhe a máquina real com a menor fila. vezes vai de 1 a 1.000."""
     from pathlib import Path
     if not 1 <= vezes <= 1000:
         print("Use de 1 a 1.000 medidas.")
         return
+    if missao is None:
+        try:
+            instala()
+            missao = experimento(episodio)
+        except Exception as erro:
+            print("Não consegui preparar o programa do GJQ:", type(erro).__name__)
+            print("Confira a internet e toque no ▶ de novo.")
+            return
+        print("Os blocos da aula não foram rodados, então vou usar o experimento deste episódio.")
     recado = ""
     while True:
         chave = pede_chave(recado)
