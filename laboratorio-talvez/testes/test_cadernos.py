@@ -176,12 +176,19 @@ def test_r10_qr_lido_abre_o_caderno_certo(n, tipo):
     assert (RAIZ / f"ep{n:02d}.ipynb").exists()
 
 
-@pytest.mark.parametrize("n", EPS)
-def test_r11_maquina_real_so_com_pedido(n):
-    """O painel abre com a pergunta. O campo da chave só aparece depois do sim."""
-    celula = next(c for c in textos(ep(n), "code") if "PAINEL" in c)
-    assert "Quer usar a máquina quântica real?" in celula and "Agora não" in celula
-    assert re.search(r'id="parte2"[^>]*display:none', celula)
+def painel():
+    return (RAIZ / "maquina_real.py").read_text(encoding="utf-8")
+
+
+def celula_da_chave(n):
+    achadas = [c for c in ep(n)["cells"] if c["cell_type"] == "code" and "abrir_painel" in "".join(c["source"])]
+    assert len(achadas) == 1
+    return achadas[0], "".join(achadas[0]["source"])
+
+
+def test_r11_maquina_real_so_com_pedido():
+    """O campo já aparece aberto, mas nada sai sem a pessoa colar a chave e tocar em enviar."""
+    assert "É opcional" in painel() and "Agora não" in painel()
 
 
 def test_r11_nenhuma_chave_nos_arquivos():
@@ -205,17 +212,29 @@ def test_r15_passo_a_passo_da_chave(n):
 
 
 @pytest.mark.parametrize("n", EPS)
-def test_r15_local_de_colar_sem_saber_colab(n):
-    celulas = [c for c in ep(n)["cells"] if c["cell_type"] == "code" and "PAINEL" in "".join(c["source"])]
-    assert len(celulas) == 1
-    assert celulas[0]["metadata"].get("cellView") == "form", "o código fica recolhido"
-    codigo = "".join(celulas[0]["source"])
-    assert codigo.startswith("#@title ")
-    assert 'type="password"' in codigo and "Cole aqui a sua chave" in codigo
+def test_r15_aluno_nao_ve_codigo_do_painel(n):
+    """Pedido do dono em 02/01/2027: no celular o código aparecia inteiro no lugar de colar a chave."""
+    celula, codigo = celula_da_chave(n)
+    assert celula["metadata"].get("cellView") == "form"
+    assert codigo.startswith("#@title ") and len(codigo.splitlines()) <= 4
     assert "#@param" not in codigo, "campo de formulário do Colab grava a chave no caderno"
-    bonus = sem_imagem(ep(n))
-    bonus = bonus[bonus.index("## Bônus: a máquina de verdade"):]
-    assert "QUERO_MAQUINA_REAL" not in bonus and "Secrets" not in bonus
+    assert ep(n)["cells"][-1]["id"] == celula["id"], "o painel é o último bloco: fácil de achar"
+
+
+def test_r15_campo_de_colar_aparece_aberto():
+    campo = re.search(r'<input id="chave"[^>]*>', painel()).group(0)
+    assert 'type="password"' in campo and "display:none" not in campo
+    assert "Cole a chave aqui" in painel()
+
+
+@pytest.mark.parametrize("n", EPS)
+def test_r15_caderno_baixa_versao_fixa_igual_a_daqui(n):
+    import subprocess
+    versao = re.search(r"opencode-ecosystem-core/([0-9a-f]{40})/laboratorio-talvez/maquina_real\.py", celula_da_chave(n)[1]).group(1)
+    s = subprocess.run(["git", "show", f"{versao}:laboratorio-talvez/maquina_real.py"], cwd=RAIZ, capture_output=True)
+    if s.returncode:
+        pytest.skip("cópia do repositório sem o histórico")
+    assert s.stdout == (RAIZ / "maquina_real.py").read_bytes(), "suba o painel e atualize VERSAO_PAINEL"
 
 
 def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida="", colab=True):
@@ -264,23 +283,27 @@ def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida=
             pass
 
     modulo = types.ModuleType("google.colab")
-    modulo.output = types.SimpleNamespace(eval_js=lambda js: digitada)   # o que o painel devolve
+    respostas = list(digitada) if isinstance(digitada, list) else [digitada]
+    feito["paineis"] = paineis = []
+    modulo.output = types.SimpleNamespace(eval_js=lambda js: (paineis.append(js), respostas.pop(0))[1])
     gjq = types.ModuleType("gjq_client")
     gjq.GJQRuntimeService = Servico
+    gjq.Sampler = Amostrador
     gjq.generate_preset_pass_manager = lambda backend, optimization_level: types.SimpleNamespace(run=lambda c: c)
     monkeypatch.setitem(sys.modules, "google", types.ModuleType("google"))
     monkeypatch.setitem(sys.modules, "google.colab", modulo if colab else None)
     monkeypatch.setitem(sys.modules, "gjq_client", gjq)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    codigo = next(c for c in textos(ep(1), "code") if "PAINEL" in c)
-    codigo = codigo.replace('MAQUINA = ""', f'MAQUINA = "{escolhida}"')
+    monkeypatch.setattr("urllib.request.urlopen", lambda url: (RAIZ / "maquina_real.py").open("rb"))
+    codigo = celula_da_chave(1)[1].replace("barras)", f'barras, maquina="{escolhida}")')
     graficos = []
-    g = {"missao": Circuito(), "Sampler": Amostrador, "medir": lambda c, v: {"0": 1}, "barras": lambda r, t: graficos.append((r, t))}
+    g = {"missao": Circuito(), "medir": lambda c, v: {"0": 1}, "barras": lambda r, t: graficos.append((r, t))}
     saida = io.StringIO()
     with contextlib.redirect_stdout(saida):
         exec(codigo, g)
-    return saida.getvalue(), feito, graficos, guardada, g
+    feito.pop("paineis")
+    return saida.getvalue(), feito, graficos, guardada, {**g, "_paineis": paineis}
 
 
 FILA = [{"name": "FAS-CPU", "type": "CPU Simulator", "available_qubits": 20, "num_of_pending_tasks": 0},
@@ -320,8 +343,10 @@ def test_r15_erro_nao_mostra_a_chave(tmp_path, monkeypatch):
     assert not guardada.exists()
 
 
-def test_r15_chave_recusada_avisa_em_portugues(tmp_path, monkeypatch):
+def test_r15_chave_recusada_abre_o_painel_de_novo_com_aviso(tmp_path, monkeypatch):
     recusa = type("AuthenticationError", (Exception,), {})   # nome usado pelo gjq-client 0.2.4
-    saida, _, _, guardada, _ = _bonus(tmp_path, monkeypatch, FILA, digitada="chave-de-mentira", erro=recusa)
+    saida, _, _, guardada, g = _bonus(tmp_path, monkeypatch, FILA, digitada=["chave-de-mentira", None], erro=recusa)
+    assert len(g["_paineis"]) == 2 and "const recado = \"\";" in g["_paineis"][0]
+    assert json.dumps("O GJQ não aceitou a chave. Copie de novo no site e cole aqui.") in g["_paineis"][1]
     assert "O GJQ não aceitou a chave" in saida and "chave-de-mentira" not in saida
     assert not guardada.exists()

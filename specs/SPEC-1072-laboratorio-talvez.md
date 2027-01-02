@@ -30,7 +30,7 @@ Os testes ficam em `laboratorio-talvez/testes/`.
 | R12 | Todo caderno começa dizendo para que serve, liga com o episódio anterior e com o próximo, e o episódio 1 explica por que medir e por que mil vezes | `test_r12_*` |
 | R13 | O caderno casa com o vídeo: mostra qual parte continua cada cena, explica os mesmos termos, traz o exercício do número 5, e a tarefa pedida no vídeo roda sem erro | `test_r13_*`, `test_r7_*` |
 | R14 | Todo caderno guiado tem alfabetização quântica (palavras, ler, escrever, julgar) e diz o que o episódio dá ao projeto final, com o aviso de que ele não dá diagnóstico | `test_r14_*` |
-| R15 | Todo caderno guiado ensina, com três imagens, a criar a conta e achar a chave do GJQ. O código fica recolhido: quem nunca usou o Colab vê um painel com a pergunta, o lugar de colar a chave e um botão. A célula escolhe uma máquina real (nunca um simulador) com a menor fila, apaga a cópia da chave no fim e não a mostra nem quando há erro | `test_r15_*` |
+| R15 | Todo caderno guiado ensina, com três imagens, a criar a conta e achar a chave do GJQ. Quem nunca usou o Colab vê só um painel com três passos (copiar, colar, enviar) e o campo já aberto: o código do painel fica em `maquina_real.py`, baixado de uma versão fixa, e o bloco do caderno tem no máximo quatro linhas. Chave recusada reabre o painel com o aviso. A célula escolhe uma máquina real (nunca um simulador) com a menor fila, apaga a cópia da chave no fim e não a mostra nem quando há erro | `test_r15_*` |
 
 ## 3. Regra dos vídeos (pedido do dono em 2027-01-01)
 
