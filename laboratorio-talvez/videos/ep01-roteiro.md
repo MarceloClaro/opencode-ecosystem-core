@@ -1,133 +1,116 @@
-# Roteiro do episódio 1: A moeda que não decide
+# Roteiro do episódio 1: Por que medir um qubit?
 
 Caderno do episódio: https://colab.research.google.com/github/MarceloClaro/opencode-ecosystem-core/blob/main/laboratorio-talvez/ep01.ipynb
 
 Cartão do QR code: [deitado, 16:9](qr/ep01-cartao-16x9.png) e [em pé, 9:16](qr/ep01-cartao-9x16.png).
 
-Duração: 4 minutos e 50 segundos, com o tempo de cada cena calculado pela quantidade de falas. Público: a partir de 12 anos, sem nenhum conhecimento anterior. Habilidades: EF06MA30, EF07MA34 e EM13CHS404.
+Duração: 4 minutos e 39 segundos. Este texto é igual ao vídeo pronto. Público: a partir de 12 anos, sem nenhum conhecimento anterior. Habilidades: EF06MA30, EF07MA34 e EM13CHS404.
 
-**Objetivo:** ao terminar, a pessoa sabe explicar por que estuda isto, roda o primeiro circuito e diz com as próprias palavras o que é um qubit no talvez.
+**Objetivo:** ao terminar, a pessoa diz com as próprias palavras para que serve medir um qubit e por que se mede mil vezes, e roda o primeiro circuito.
 
-### Cena 1 (0:00 a 0:20): O sinal
+### Cena 1 (0:00 a 0:20): A dúvida do Téo
 
-**Imagem:** noite na serra, câmera em voo rápido até uma rádio em ruínas. As luzes acendem sozinhas. O ponteiro do rádio gira.  
-**Som:** grilos, chiado, dois tons que se alternam.
+- **Téo:** Nara, eu vi um vídeo sobre qubit e não entendi nada. Mediram mil vezes. Para quê?
+- **Nara:** Boa pergunta! Hoje a gente responde, um passo de cada vez.
+- **Nara:** Primeiro, o problema que esse computador quer resolver. Depois, o que é um qubit.
+- **Nara:** Aí você vai entender por que medir, e por que medir mil vezes. No fim, você mesmo faz a medida.
 
-- **Téo:** Essa rádio está desligada há vinte anos. Não tem nem energia!
-- **Nara:** Então quem está transmitindo?
-- **Rádio:** Zero. Um. Um. Zero. Um.
-- **Téo:** Para mim, é defeito.
-- **Nara:** Para mim, é um recado. E eu quero saber ler.
+### Cena 2 (0:20 a 0:49): O problema
 
-### Cena 2 (0:20 a 0:50): Por que saber
+- **Nara:** Vamos começar pelo problema. Um remédio é feito de moléculas. Cada molécula é um grupinho de átomos.
+- **Nara:** Para criar um remédio novo, ajuda muito calcular como esses átomos se comportam juntos.
+- **Nara:** Só que, a cada átomo a mais, a conta exata cresce demais. Nem os maiores computadores dão conta.
+- **Téo:** E o computador quântico dá conta?
+- **Nara:** Ainda não. Os de hoje erram muito. Mas é por isso que tanta gente trabalha nele: ele funciona com as mesmas regras dos átomos.
 
-**Imagem:** Dona Lume aparece com uma lanterna. O facho de luz vira cenas: uma vacina, uma ponte, um celular, uma cisterna cheia.  
-**Som:** música sobe, com um toque a cada cena.
+### Cena 3 (0:49 a 1:19): O qubit
 
-- **Dona Lume:** Quem não sabe ler o sinal depende de quem sabe. Com o mundo é igual.
-- **Dona Lume:** A vacina, a ponte, o celular e a cisterna nasceram de gente que perguntou e testou.
-- **Nara:** Gente gênio, né?
-- **Dona Lume:** Gente teimosa! No século vinte e um, saber aprender é ferramenta. Ajuda você a escolher, a desconfiar de mentira e a resolver o problema da sua rua.
+- **Nara:** Agora, a peça. No seu celular, a peça mais simples é o bit. Ele é como uma lâmpada.
+- **Nara:** Apagada é zero. Acesa é um. É sempre um dos dois.
+- **Nara:** No computador quântico, a peça se chama qubit. Conheça a Talvez!
+- **Talvez:** Oi! Quando me perguntam, eu também respondo zero ou um.
+- **Talvez:** Mas, antes da pergunta, eu posso ficar no talvez: com uma chance de dar zero, e uma chance de dar um.
+- **Téo:** Igual a uma moeda girando no ar?
+- **Nara:** Para começar, é uma boa comparação. Enquanto gira, ela não mostra cara nem coroa.
 
-### Cena 3 (0:50 a 1:20): Estudo e dinheiro
+### Cena 4 (1:19 a 1:43): Por que medir
 
-**Imagem:** duas colunas de moedas crescem no chão da rádio, com os números na tela. No rodapé: “Brasil, 2025. Dados do IBGE. Média, não promessa.”  
-**Som:** moedas caindo, depois silêncio.
+- **Téo:** Entendi. Mas por que medir?
+- **Nara:** Porque ninguém enxerga o talvez. Ele fica escondido dentro da máquina.
+- **Nara:** Medir é fazer a pergunta: zero ou um? É o único jeito de tirar uma resposta lá de dentro.
+- **Talvez:** Quando alguém me mede, eu paro de girar e respondo. Deu um!
+- **Nara:** Guarde esta ideia: medir é ler a resposta. Sem medir, a máquina fez a conta, mas ninguém fica sabendo.
 
-- **Téo:** E paga as contas?
-- **Dona Lume:** Em 2025, quem tinha faculdade completa recebeu em média perto de sete mil reais por mês. Quem parou no ensino médio, perto de dois mil e seiscentos.
-- **Téo:** Então é só pegar o diploma?
-- **Dona Lume:** Não. Isso é média, não promessa. E a vantagem do diploma vem caindo. Por isso vale aprender a fazer, e não só a decorar.
+### Cena 5 (1:43 a 2:21): Por que mil vezes
 
-### Cena 4 (1:20 a 1:50): O centro da Paraíba
+- **Téo:** Então é só medir uma vez, e pronto!
+- **Nara:** Vamos ver. Medimos uma vez, e deu um. Qual era a chance de dar um?
+- **Téo:** Não dá para saber com uma só.
+- **Nara:** Isso! Pense em um saco fechado, com feijão preto e feijão branco. Você tira um, e ele é preto.
+- **Nara:** O saco está meio a meio? Ou quase todo de feijão preto? Com um feijão só, ninguém sabe.
+- **Téo:** Tem que tirar muitas vezes!
+- **Nara:** Com o qubit é igual. A gente prepara, mede e anota. Depois prepara de novo, mede e anota.
+- **Nara:** Com dez medidas, o um apareceu seis vezes. Com cem medidas, apareceu quarenta e seis vezes.
+- **Nara:** E com mil? Isso quem vai descobrir é você.
 
-**Imagem:** mapa do Nordeste em 3D. A câmera sai de Crateús e pousa em João Pessoa, na Estação das Artes. Surge um cilindro dourado, desenhado, com a etiqueta “ilustração”.  
-**Som:** vento do voo, pulso grave.
-
-- **Nara:** O sinal vem de lá!
-- **Dona Lume:** João Pessoa. A Paraíba recebeu dois computadores quânticos, um de vinte e outro de cem qubits. A inauguração do centro está marcada para dezoito de março de 2027.
-- **Téo:** Aqui no Nordeste?
-- **Dona Lume:** Aqui. O governo diz que são os primeiros em operação na América Latina. E máquina nenhuma trabalha sem gente que saiba usar.
-
-### Cena 5 (1:50 a 2:15): A moeda-robô
-
-**Imagem:** uma moeda prateada cai do rádio, gira no balcão e não para. Um olho em cada lado.  
-**Som:** zumbido metálico.
-
-- **Talvez:** Olá! Ou não. Meio a meio.
-- **Nara:** Quem é você?
-- **Talvez:** O bit do seu celular é zero ou um, como uma luz. Eu sou um qubit. Posso ficar no talvez até alguém me medir.
-- **Téo:** E quando medem?
-- **Talvez:** Eu respondo zero ou um. Um só!
-
-### Cena 6 (2:15 a 2:40): O seu palpite
-
-**Imagem:** Nara olha para a câmera. Tela com a pergunta grande e um cronômetro de 8 segundos.  
-**Som:** relógio. Nada de fala durante a contagem.
-
-- **Nara:** Agora é com você. Vamos medir a Talvez mil vezes. Quantas vezes vai dar um? Escreva o seu palpite. Errar vale. Pular, não.
-- **Téo:** Eu digo mil!
-
-### Cena 7 (2:40 a 3:15): Mão no código
-
-**QR na tela (prática):** 2:40 a 2:50, em tela cheia, com o cartão pronto.  
-**Imagem:** depois do cartão, a tela do Colab ocupa o quadro. Cada linha acende quando é falada.  
-**Som:** teclado, um clique forte no botão de rodar.
-
-- **Nara:** Aponte a câmera para este código, pause o vídeo e abra o caderno. No celular, use o link da descrição. É de graça.
-- **Nara:** Primeira linha: eu peço um qubit. Ele nasce no zero.
-- **Nara:** Segunda linha: a porta H. Ela põe o qubit no talvez.
-- **Nara:** Terceira linha: medir mil vezes. Aperte o botão de rodar. Agora!
+### Cena 6 (2:21 a 3:24): O experimento
 
 Código na tela:
 
 ```python
 moeda = QuantumCircuit(1)   # um qubit, começa em 0
 moeda.h(0)                  # porta H: entra no talvez
-r = medir(moeda, 1000)      # mede 1.000 vezes
+r = medir(moeda, 1000)      # prepara e mede 1.000 vezes
 print(r)                    # {'0': 514, '1': 486}
 ```
 
-### Cena 8 (3:15 a 3:40): O susto
+**QR na tela (prática):** 2:37 a 2:48, em tela cheia.
 
-**Imagem:** duas barras sobem quase iguais. O número 1.000 do palpite do Téo cai e quebra. **Som:** tambor, queda, riso.
+- **Nara:** O programa tem três linhas. E você já entendeu o que cada uma faz.
+- **Nara:** Linha um: crio um qubit. Ele começa no zero.
+- **Nara:** Linha dois: a porta H coloca o qubit no talvez.
+- **Nara:** Linha três: preparar e medir, mil vezes, e contar as respostas.
+- **Nara:** Agora faça comigo. Aponte a câmera para este código, e abra o caderno. É de graça.
+- **Nara:** Está no celular? O link está na descrição. Pause o vídeo, se precisar.
+- **Nara:** Antes de rodar, dê o seu palpite. Em mil medidas, quantas vezes vai dar um?
+- **Nara:** Pronto, vamos rodar!
+- **Nara:** O zero apareceu quinhentas e quatorze vezes. O um apareceu quatrocentas e oitenta e seis.
+- **Téo:** E o que isso quer dizer?
+- **Nara:** Que a chance escondida era meio a meio. Uma medida não mostrava isso. Mil medidas mostraram.
+- **Téo:** Mas não deu quinhentos certinho.
+- **Nara:** E não precisa. É um sorteio. Ele chega perto da metade, e está certo assim.
 
-- **Téo:** Quatrocentos e oitenta e seis? Não deu nem quinhentos certinho!
-- **Dona Lume:** E está certo assim. Jogue uma moeda dez vezes: nem sempre saem cinco caras. Com mil, a conta chega perto da metade.
-- **Nara:** Uma medida não conta nada. Mil contam a história!
+### Cena 7 (3:24 a 3:47): Para que serve
 
-### Cena 9 (3:40 a 4:05): O vendedor de milagre
+- **Nara:** Agora junte tudo. Um programa quântico de verdade usa muitos qubits.
+- **Nara:** Ele muda as chances, passo a passo, até a resposta certa ficar com a chance maior.
+- **Nara:** Aí a gente mede muitas vezes, e olha qual resposta apareceu mais. É a barra mais alta.
+- **Téo:** Ah! Então medir é como a gente descobre o resultado da conta!
+- **Nara:** Exatamente. É para isso que a gente mede.
 
-**Imagem:** Doutor Garantido entra por uma cortina de fumaça com um frasco brilhante. Talvez gira e apaga a fumaça. **Som:** trompete desafinado.
+### Cena 8 (3:47 a 4:02): Teste rápido
 
-- **Doutor Garantido:** Computador quântico testa todas as respostas de uma vez! Cura, enriquece e faz café!
-- **Nara:** Então mede aí.
-- **Talvez:** Zero.
-- **Nara:** Uma resposta. Cadê as outras?
-- **Dona Lume:** Ele é bom em alguns problemas, não em todos. E para ganhar, precisa de um truque. Esse truque a gente roda no episódio três.
+- **Nara:** Teste rápido. Em mil medidas, o um apareceu novecentas vezes. Esse qubit estava meio a meio?
+- **Téo:** Não! A chance de dar um era perto de noventa por cento.
 
-### Cena 10 (4:05 a 4:25): Fora da tela
+### Cena 9 (4:02 a 4:11): Três ideias
 
-**Imagem:** mãos de verdade, sem rosto, jogando uma moeda e riscando um caderno. **Som:** moeda na mesa, lápis.
+- **Nara:** Três ideias para levar. Um: o qubit pode ficar no talvez.
+- **Nara:** Dois: medir é ler a resposta.
+- **Nara:** Três: medir muitas vezes mostra a chance.
 
-- **Téo:** Está sem internet? Pegue uma moeda. Jogue vinte vezes e anote.
-- **Téo:** Divida as caras por vinte e compare com a Talvez. Olhando só os números, dá para saber quem é quem?
+### Cena 10 (4:11 a 4:39): Próximos episódios e tarefa
 
-### Cena 11 (4:25 a 4:50): O recado
+**QR na tela (final):** 4:25 a 4:39, em tela cheia, até o fim.
 
-**QR na tela (final):** 4:40 a 4:50, em tela cheia, durante a última fala da Nara.  
-**Imagem:** o rádio estala. Na parede, a luz escreve 0 1 1 0 1. Um interruptor antigo começa a piscar sozinho. **Som:** os dois tons da abertura e um corte seco.
-
-- **Nara:** Se zero e um são letras, isto é uma palavra.
-- **Talvez:** E alguém acabou de apertar o interruptor.
-- **Téo:** Não fui eu!
-- **Nara:** Rode o caderno, mexa em uma linha e conte nos comentários o que mudou. No próximo episódio, a gente aperta de volta.
+- **Nara:** Hoje, a porta H criou o talvez. No próximo episódio, outra porta faz o zero virar um, com certeza. É o interruptor quântico.
+- **Talvez:** E no terceiro episódio, dois talvez seguidos viram uma certeza. Duvida?
+- **Nara:** Abra o caderno, e troque mil por dez. Rode e veja o que muda. Conte nos comentários!
+- **Nara:** Até o próximo episódio do Laboratório Talvez!
 
 ### Cuidados de gravação
 
 - Não corte, não anime e não cubra o QR code. A margem branca faz parte dele.
 - O mesmo endereço vai na descrição e no comentário fixado, porque quem assiste no celular não consegue ler a própria tela.
 - Só publique depois de abrir o QR code do vídeo pronto com um celular de verdade.
-- A cena 4 depende da data. Se o vídeo sair depois de 18 de março de 2027, confira a inauguração e troque a fala.
-- Os 514 e 486 saem sempre iguais porque o caderno usa a mesma semente. O simulador imita a sorte com uma conta, e o caderno avisa isso.
-- A cena 10 mostra só mãos de pessoa adulta. A série não usa imagem de menor de idade.
+- Os 514 e 486 saem sempre iguais porque o caderno usa a mesma semente. Quatrocentos e oitenta e seis em mil dá 48,6%, perto da metade. O simulador imita a sorte com uma conta, e o caderno avisa isso.

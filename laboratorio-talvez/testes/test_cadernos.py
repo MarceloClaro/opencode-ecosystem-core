@@ -72,6 +72,51 @@ def roteiros():
     return sorted((RAIZ / "videos").glob("ep*-roteiro.md"))
 
 
+@pytest.mark.parametrize("n", EPS)
+def test_r12_finalidade_vem_antes_de_tudo_e_liga_os_episodios(n):
+    t = sem_imagem(ep(n))
+    assert t.index("Para que serve este episódio?") < t.index("Prepare a bancada")
+    assert "**Hoje:**" in t and "**No próximo episódio:**" in t
+    assert ("**No episódio anterior:**" in t) == (n > 1)
+
+
+def test_r12_episodio_1_explica_por_que_medir():
+    t = sem_imagem(ep(1))
+    assert t.index("Por que medir?") < t.index("Por que medir mil vezes?") < t.index("Dê o seu palpite")
+    assert "Medir é ler a resposta" in t
+
+
+@pytest.mark.parametrize("n", [1, 2])
+def test_r13_caderno_mostra_o_caminho_do_video(n):
+    """Quem chega pelo QR sabe qual parte do caderno continua cada cena."""
+    t = sem_imagem(ep(n))
+    assert t.index("Para que serve este episódio?") < t.index("Vindo do vídeo? Siga por aqui") < t.index("Prepare a bancada")
+    trecho = t.split("Vindo do vídeo? Siga por aqui")[1].split("## 1. Prepare")[0]
+    assert len(re.findall(r"^\| \d:\d\d ", trecho, re.M)) >= 5
+    assert "Crateús Agora" in trecho
+
+
+def test_r13_episodio_2_explica_o_que_o_video_explica():
+    t = sem_imagem(ep(2))
+    for frase in ["A peça", "Porta é um comando que muda o qubit", "não cria talvez", "número 5"]:
+        assert frase in t, frase
+    assert "cinco.x([0, 2])" in "\n".join(textos(ep(2), "code"))
+
+
+def test_r13_o_teste_final_nao_repete_a_pergunta_respondida_no_video():
+    t = sem_imagem(ep(2)).split("Você pegou?")[1]
+    assert "250 vezes" in t
+
+
+@pytest.mark.parametrize("n", EPS)
+def test_r14_alfabetizacao_e_passo_do_projeto_final(n):
+    """Ler, escrever e julgar em todo caderno, com o limite do projeto dito na hora."""
+    parte = sem_imagem(ep(n)).split("## 9. Alfabetização quântica")[1].split("## 10. Diário")[0]
+    for pedaco in ["Palavras de hoje", "Leia em português", "Escreva em código", "Julgue a frase",
+                   "Um passo do projeto final", "não dá diagnóstico"]:
+        assert pedaco in parte, pedaco
+
+
 def test_r9_existe_roteiro_do_episodio_1():
     assert [p.name for p in roteiros()][:1] == ["ep01-roteiro.md"]
 

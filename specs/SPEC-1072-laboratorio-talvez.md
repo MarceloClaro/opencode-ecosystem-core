@@ -27,6 +27,9 @@ Os testes ficam em `laboratorio-talvez/testes/`.
 | R9 | O roteiro do vídeo usa o mesmo código e os mesmos números do caderno | `test_r9_*` |
 | R10 | Todo vídeo mostra o QR code do seu caderno, e o QR lido abre o endereço certo | `test_r10_*` |
 | R11 | A máquina real vem desligada e nenhuma chave aparece nos arquivos | `test_r11_*` |
+| R12 | Todo caderno começa dizendo para que serve, liga com o episódio anterior e com o próximo, e o episódio 1 explica por que medir e por que mil vezes | `test_r12_*` |
+| R13 | O caderno casa com o vídeo: mostra qual parte continua cada cena, explica os mesmos termos, traz o exercício do número 5, e a tarefa pedida no vídeo roda sem erro | `test_r13_*`, `test_r7_*` |
+| R14 | Todo caderno guiado tem alfabetização quântica (palavras, ler, escrever, julgar) e diz o que o episódio dá ao projeto final, com o aviso de que ele não dá diagnóstico | `test_r14_*` |
 
 ## 3. Regra dos vídeos (pedido do dono em 2027-01-01)
 

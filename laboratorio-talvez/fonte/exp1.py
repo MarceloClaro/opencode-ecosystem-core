@@ -4,7 +4,8 @@ X[1]='''moeda = QuantumCircuit(1)
 moeda.h(0)                      # a porta H põe o qubit no talvez
 r = medir(moeda, 1000)
 print(r)
-confere("perto de metade deu 1", abs(r["1"]/1000 - 0.5) < 0.06)'''
+if sum(r.values()) >= 1000:     # com poucas medidas, ainda não dá para conferir
+    confere("perto de metade deu 1", abs(r["1"]/sum(r.values()) - 0.5) < 0.06)'''
 X[2]='''uma = QuantumCircuit(1); uma.x(0)               # aperta o interruptor uma vez
 duas = QuantumCircuit(1); duas.x(0); duas.x(0)  # aperta duas vezes
 print("uma vez:", medir(uma), " duas vezes:", medir(duas))

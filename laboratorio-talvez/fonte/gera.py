@@ -70,10 +70,10 @@ EP={
  pal=('Em 1.000 medidas, quantas vezes vai dar 1?',500,1000),
  alvo='r["1"]',missao='moeda',tit='A moeda quântica em 1.000 medidas',
  oque='O qubit começou em 0. A porta **H** o colocou no *talvez*. Quando você mede, ele responde 0 ou 1, e só um dos dois. Uma medida sozinha não conta nada. Mil medidas contam a história.',
- mexa=['Troque `1000` por `10` e rode três vezes, com `semente=1`, `semente=2` e `semente=3`. Muda muito?','Apague a linha `moeda.h(0)`. O que acontece com o talvez?','Ponha `moeda.x(0)` antes do `moeda.h(0)`. A conta de metade muda?'],
+ mexa=['**Tarefa do vídeo:** no bloco abaixo, troque `1000` por `10`. Rode três vezes, com `semente=1`, `semente=2` e `semente=3`. Muda muito?','Apague a linha `moeda.h(0)`. O que acontece com o talvez?','Ponha `moeda.x(0)` antes do `moeda.h(0)`. A conta de metade muda?'],
  mcod='''teste = QuantumCircuit(1)
 teste.h(0)                      # mexa aqui
-print(medir(teste, 10, semente=1))''',
+print(medir(teste, 1000, semente=1))''',
  v='Metade de 1.000 é 500. Deu perto, não deu igual, e está certo assim.',
  a='Probabilidade = vezes que saiu dividido por total. Com 486 em 1.000, a frequência é 48,6%. A probabilidade do modelo é 1/2 = 50%.',
  r='O estado é $\\frac{1}{\\sqrt2}(|0\\rangle+|1\\rangle)$. A regra de Born dá $P(1)=|1/\\sqrt2|^2=1/2$. O simulador usa números pseudoaleatórios: com a mesma semente, o resultado se repete.',
@@ -83,7 +83,7 @@ print(medir(teste, 10, semente=1))''',
  pal=('Apertando o X duas vezes, em quantas de 1.000 medidas vai dar 1?',0,1000),
  alvo='medir(duas).get("1", 0)',missao='uma',tit='Uma virada com a porta X',
  oque='A porta **X** troca 0 por 1 e 1 por 0. Aqui não há talvez: o resultado é certo. Nem tudo que é quântico é sorteio.',
- mexa=['Aperte o X três vezes. E sete? Descubra a regra sem rodar.','Ponha um `h(0)` depois do X. O que volta?','Troque a ordem: primeiro H, depois X. O X muda uma moeda no talvez?'],
+ mexa=['**Tarefa do vídeo:** aperte o X três vezes, e depois sete. Descubra a regra antes de rodar.','Ponha um `h(0)` depois do X. O que volta?','Troque a ordem: primeiro H, depois X. O X muda uma moeda no talvez?'],
  mcod='''teste = QuantumCircuit(1)
 for aperto in range(3):         # mude o 3
     teste.x(0)
@@ -92,7 +92,22 @@ print(medir(teste))''',
  a='É um algoritmo: se a quantidade de apertos é par, a saída é 0; se é ímpar, a saída é 1. Desenhe o fluxograma.',
  r='$X=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ e $X^2=I$. Toda porta quântica é unitária, logo tem volta. Medir não tem volta.',
  fora='Use um interruptor de verdade com uma pessoa de costas. Diga quantas vezes apertou e peça que ela adivinhe se a luz está acesa.',
- q=('Apertei o X 101 vezes, começando em 0. O que sai?',['0','1','Metade a metade'],2,'101 é ímpar, então vira.')),
+ q=('No vídeo, 101 apertos deram 1. E se eu apertar o X 250 vezes, começando em 0?',['0','1','Metade a metade'],1,'250 é par, então volta ao começo.'),
+ extra=('''### Agora use: escreva o número 5
+
+Com três qubits, cada lugar tem um valor. O número guardado é a soma dos lugares que têm 1.
+
+| Lugar na resposta | primeiro | do meio | último |
+|---|---|---|---|
+| Qubit no código | `2` | `1` | `0` |
+| Vale | 4 | 2 | 1 |
+| Para guardar o 5 | 1 | 0 | 1 |
+
+4 + 1 = 5. Por isso o X entra nos qubits `0` e `2`.''','''cinco = QuantumCircuit(3)       # três qubits, todos em 0
+cinco.x([0, 2])                 # aperta o X nos qubits 0 e 2
+guardado = medir(cinco)
+print(guardado)
+print("Número guardado:", int(list(guardado)[0], 2))''','**Sua vez:** mude os números entre colchetes para guardar o 6. Depois tente o 3 e o 7.')),
 3:dict(t='Dois talvez viram certeza',fala='**Doutor Garantido:** "Talvez com talvez? Dá talvez dobrado! Compre dois!"  \n**Nara:** "Espera. Deixa a gente medir antes."',
  pal=('Com dois H seguidos, em quantas de 1.000 medidas vai dar 1?',500,1000),
  alvo='medir(c).get("1", 0)',missao='c',tit='Dois H seguidos',
@@ -167,7 +182,7 @@ LER={
    ('confere(...)','O caderno confere a conta sozinho e escreve OK.')],
 2:[('uma.x(0)','Aperte o interruptor X uma vez.'),
    ('duas.x(0); duas.x(0)','Aperte duas vezes. O ponto e vírgula separa dois comandos na mesma linha.'),
-   ('medir(uma)','Sem dizer quantas vezes, o caderno mede 1.000.'),
+   ('medir(uma)','Sem dizer quantas vezes, o caderno mede 1.000. É o mesmo que `medir(uma, 1000)`, que aparece no vídeo.'),
    ('== {"1": 1000}','Dois iguais fazem uma pergunta: saiu 1 nas mil vezes?')],
 3:[('c = QuantumCircuit(1)','Um circuito com 1 qubit, começando em 0.'),
    ('c.h(0)','Primeiro H: entra no talvez.'),
@@ -227,6 +242,92 @@ def grava(nome,cells):
     nf.validate(nb); nf.write(nb,RAIZ/f'{nome}.ipynb')
     print(nome,len(nb.cells),'celulas'); return so_texto(nb2)
 
+# Finalidade de cada episodio: (o que veio antes, para que serve hoje, explicacao extra). Regra do dono, SPEC-1072 R12.
+SERVE={
+1:('','Você vai aprender a fazer uma pergunta a um computador quântico e a ler a resposta. Isso se chama **medir**, e todos os outros episódios usam.',"""### O problema
+
+Um remédio é feito de moléculas, e cada molécula é um grupinho de átomos. Ajuda muito calcular como esses átomos se comportam juntos. Só que, a cada átomo a mais, a conta exata cresce demais, até para os maiores computadores. O computador quântico funciona com as mesmas regras dos átomos, e por isso muita gente trabalha nele. Os de hoje ainda erram muito e ainda não dão conta desse problema.
+
+### A peça
+
+No seu celular, a peça mais simples é o **bit**. Ele é como uma lâmpada: apagada é 0, acesa é 1. No computador quântico, a peça é o **qubit**. Antes da pergunta, ele pode ficar no *talvez*, com uma chance de dar 0 e uma chance de dar 1.
+
+### Por que medir?
+
+Porque ninguém enxerga o talvez. Ele fica escondido dentro da máquina. Medir é perguntar: 0 ou 1? **Medir é ler a resposta.** Sem medir, a máquina fez a conta, mas ninguém fica sabendo.
+
+### Por que medir mil vezes?
+
+Pense em um saco fechado com feijão preto e feijão branco. Você tira um, e ele é preto. O saco está meio a meio ou quase todo preto? Com um feijão só, ninguém sabe. Com o qubit é igual: uma medida mostra uma resposta, e muitas medidas mostram a **chance**. A cada vez, a gente prepara o qubit de novo e mede de novo.
+
+### E para que serve saber a chance?
+
+Um programa quântico de verdade muda as chances, passo a passo, até a resposta certa ficar com a chance maior. Aí a gente mede muitas vezes e olha qual resposta apareceu mais."""),
+2:('você mediu um qubit no talvez e viu que só muitas medidas mostram a chance.','Você vai aprender a mandar no qubit, trocando 0 por 1 com certeza. Todo programa precisa disso para colocar os dados de entrada na máquina.',"""### A peça
+
+O **qubit** é a peça do computador quântico. **Medir** é ler a resposta dele: 0 ou 1. Todo qubit começa em 0.
+
+### O problema
+
+Antes de fazer uma conta, você precisa colocar os números na máquina. Seu celular guarda cada letra e cada número como uma fila de zeros e uns. Como todo qubit começa em 0, falta um botão que transforme 0 em 1.
+
+### O botão
+
+Porta é um comando que muda o qubit. A **porta X** troca 0 por 1, e 1 por 0. Ela não cria talvez. Quem cria o talvez é a **porta H**, a do episódio 1.
+
+### O que você vai conseguir fazer
+
+No fim deste caderno, você escreve o número 5 dentro da máquina."""),
+3:('você virou o qubit de 0 para 1 com a porta X, sem sorteio nenhum.','Você vai ver dois talvez virarem uma certeza. É com esse truque que um programa quântico aumenta a chance da resposta certa e apaga a errada.',''),
+4:('você viu caminhos se somarem e se cancelarem, e a chance mudar de metade para certeza.','Você vai descobrir quantas medidas bastam para confiar na resposta. Medir de menos engana, e medir demais gasta tempo de máquina.',''),
+5:('você aprendeu quantas vezes precisa medir para confiar na chance.','Você vai juntar três qubits e fazer um sorteio justo para a turma. É o primeiro programa da série com mais de um qubit.',''),
+}
+
+# De onde veio cada cena do video e onde ela continua aqui. Tempos do video longo. SPEC-1072 R13.
+VIDEO={
+1:('https://www.youtube.com/watch?v=z7HYNEcMfug',[('0:20','O problema e o qubit','Para que serve este episódio?'),('1:19','Por que medir, e por que mil vezes','Para que serve este episódio?'),('2:21','As três linhas do programa','Parte 3'),('2:37','O QR code: é aqui que você começa','Partes 1, 2 e 3, nesta ordem'),('3:47','O teste rápido','Parte 8, com outra pergunta'),('4:11','A tarefa: trocar mil por dez','Parte 5')]),
+2:('',[('0:27','Para que serve','Para que serve este episódio?'),('0:43','A porta X','Para que serve este episódio?'),('1:03','As três linhas do programa','Parte 3'),('1:14','O QR code: é aqui que você começa','Partes 1, 2 e 3, nesta ordem'),('1:46','Duas portas X','Partes 3 e 4'),('2:12','Escrever o número 5','Parte 5'),('2:31','O teste rápido','Parte 8, com outro número'),('2:54','A tarefa: três apertos, depois sete','Parte 5')]),
+}
+
+def do_video(n):
+    if n not in VIDEO: return []
+    url,cenas=VIDEO[n]
+    onde=f'[Assista ao episódio {n}]({url}) no canal Crateús Agora, no YouTube.' if url else f'O episódio {n} sai no canal Crateús Agora, no YouTube.'
+    return [M(f'## Vindo do vídeo? Siga por aqui\n\n{onde} O vídeo mostra, e aqui você faz. Não viu o vídeo? Tudo bem: o caderno também funciona sozinho.\n\n| No vídeo | O que aparece | Continue aqui |\n|---|---|---|\n'+'\n'.join(f'| {a} | {b} | {c} |' for a,b,c in cenas))]
+
+# Alfabetizacao (ler e escrever) e literacia (usar e julgar). Pedido do dono, SPEC-1072 R14.
+# palavras novas, leitura, resposta da leitura, escrita, frase para julgar, resposta, tijolo do projeto final
+LETRA={
+1:([('qubit','a peça do computador quântico'),('porta H','o comando que põe o qubit no talvez'),('medir','ler a resposta: 0 ou 1'),('chance','o que muitas medidas mostram')],
+ '`a.h(0)` e depois `medir(a, 50)`','Ponha o qubit no talvez e meça 50 vezes.','Crie um qubit chamado `dado`, ponha no talvez e meça 200 vezes.',
+ '"Medi uma vez, deu 1, então esse qubit sempre dá 1."','Falso. Uma medida mostra um resultado, não a chance.','medir muitas vezes para descobrir a chance. O projeto vai responder com uma chance, não com uma certeza.'),
+2:([('porta','um comando que muda o qubit'),('porta X','troca 0 por 1, e 1 por 0'),('simulador','um programa que imita a máquina quântica sem erro')],
+ '`a.x(0); a.x(0)` e depois `medir(a)`','Aperte o X duas vezes e meça mil vezes. Sai sempre 0.','Crie um circuito com 2 qubits e guarde o número 2, que se escreve `10`.',
+ '"Tudo no computador quântico é sorteio."','Falso. Com a porta X, o resultado é certo.','colocar dados na máquina. No projeto, os dados são números tirados de uma imagem.'),
+3:([('interferência','caminhos que se somam ou se cancelam'),('caminho','cada jeito de chegar a um resultado')],
+ '`a.h(0); a.h(0)` e depois `medir(a)`','Entre no talvez, aplique H de novo sem olhar, e meça. Sai sempre 0.','Escreva o circuito H, X, H em um qubit e tente prever a resposta.',
+ '"O computador quântico testa todas as respostas ao mesmo tempo e entrega a certa."','Engana. Sem interferência, a medida devolve só um sorteio.','aumentar a chance de uma resposta e diminuir a da outra. É assim que o circuito do projeto separa dois grupos.'),
+4:([('amostra','o conjunto de medidas que você fez'),('erro','a distância até o valor esperado'),('semente','o número que faz o sorteio se repetir')],
+ '`medir(a, 10000)` em vez de `medir(a, 100)`','Meça 100 vezes mais, para errar perto de 10 vezes menos.','Escreva uma linha que mede o circuito `moeda` 2.500 vezes com a semente 3.',
+ '"Nosso teste acertou 9 de 10, então acerta 90%."','Ainda não dá para dizer. Com só 10 casos, o erro é grande.','saber se um acerto é de verdade ou foi sorte. Sem isso, ninguém pode confiar em um classificador.'),
+5:([('circuito com 3 qubits','três peças lidas juntas'),('número binário','número escrito só com 0 e 1')],
+ '`c.h([0, 1, 2])` e depois `medir(c)`','Ponha os três qubits no talvez e leia os três juntos. Saem 8 respostas possíveis.','Escreva o circuito que sorteia entre 4 pessoas.',
+ '"Com 10 qubits, recebo 1.024 respostas de uma vez."','Falso. São 1.024 respostas possíveis, e cada medida entrega só uma.','juntar vários qubits. O projeto usa um pequeno grupo deles trabalhando junto.'),
+}
+
+def letra(n):
+    pal,le,quer,esc,frase,juiz,tijolo=LETRA[n]
+    return M(f"## 9. Alfabetização quântica\n\n**Palavras de hoje**\n\n| Palavra | Quer dizer |\n|---|---|\n"+'\n'.join(f'| {a} | {b} |' for a,b in pal)
+      +f"\n\n**Leia em português.** {le}\n\n<details><summary>Confira a leitura</summary>{quer}</details>\n\n**Escreva em código.** {esc} Use o bloco da parte 5.\n\n**Julgue a frase.** {frase}\n\n<details><summary>Confira o seu juízo</summary>{juiz}</details>"
+      +f"\n\n**Um passo do projeto final.** No fim da série, você vai montar um programa híbrido, metade comum e metade quântico, que separa imagens de manchas da pele em dois grupos. Será um exercício de estudo: ele não dá diagnóstico. O que você leva de hoje: {tijolo}")
+
+def serve(n):
+    antes,hoje,mais=SERVE[n]
+    t='## Para que serve este episódio?\n\n'
+    if antes: t+=f'**No episódio anterior:** {antes}\n\n'
+    t+=f'**Hoje:** {hoje}'
+    return t+('\n\n'+mais if mais else '')
+
 def episodio(n):
     e=EP[n]; m=mapaq.E[n-1]; p,ini,mx=e['pal']; q,op,cer,pq=e['q']
     g={}; exec(BASE,g); b=StringIO()
@@ -235,6 +336,7 @@ def episodio(n):
     url=qr.URL.format(n)
     ler='\n'.join(f'| `{a}` | {t} |' for a,t in LER[n])
     return [M(f"# Laboratório Talvez, episódio {n}\n## {e['t']}\n\n[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)]({url})\n\nTemporada 1, nível zero. Tempo: cerca de 20 minutos. Não precisa instalar nada nem ter chave. O Colab é grátis e pede uma conta Google. Se você tem menos de 13 anos, faça com uma pessoa adulta.\n\n{e['fala']}"),
+    M(serve(n)),*do_video(n),
     M(figura(I.passos_do_colab())),
     M('## 1. Prepare a bancada\n\nRode os dois blocos abaixo. O segundo guarda as ferramentas da aula. Você não precisa entender esse código hoje.'),C(INST),C(BASE+GRAF+'\n\nprint("Bancada pronta!")'),
     *[M(figura(i)) for i in antes],
@@ -245,11 +347,13 @@ def episodio(n):
     C(f'resposta = {e["alvo"]}\nprint("Seu palpite:", palpite, "| O que aconteceu:", resposta, "| Diferença:", abs(palpite - resposta))\nmissao = {e["missao"]}\nbarras(medir(missao), "{e["tit"]}")'),
     M(f"## 4. O que aconteceu?\n\n{e['oque']}\n\n"+'\n\n'.join(figura(i) for i in depois)),
     M("## 5. Mexa e descubra\n\nMude uma coisa de cada vez e rode de novo. Não há como estragar nada.\n\n"+'\n'.join(f'{i+1}. {x}' for i,x in enumerate(e['mexa']))),C(e['mcod']),
+    *([M(e['extra'][0]),C(e['extra'][1]),M(e['extra'][2])] if 'extra' in e else []),
     M(f"## 6. As três portas da conta\n\nEntre na que couber hoje. As outras esperam.\n\n**Porta verde (nível zero).** {e['v']}\n\n**Porta azul (escola).** {e['a']}\n\n**Porta roxa (faculdade e além).** {e['r']}"),
     M(f"## 7. Fora da tela\n\n{e['fora']}"),
     M(f"## 8. Você pegou?\n\n{q}\n\n"+'\n'.join(f'{i+1}. {x}' for i,x in enumerate(op))),
     C(f'minha_resposta = 0  #@param {{type:"integer"}}\nif minha_resposta == 0: print("Troque o 0 pela sua resposta e rode de novo.")\nelif minha_resposta == {cer}: print("Isso! {pq}")\nelse: print("Ainda não. Volte à parte 4 e tente outra vez.")'),
-    M('## 9. Diário de bordo\n\nClique duas vezes aqui e escreva:\n\n- Meu palpite foi:\n- Aconteceu:\n- Agora eu acho que:\n- Ainda não entendi:\n\n'+f'**No próximo episódio:** {m[7]}'),
+    letra(n),
+    M('## 10. Diário de bordo\n\nClique duas vezes aqui e escreva:\n\n- Meu palpite foi:\n- Aconteceu:\n- Agora eu acho que:\n- Ainda não entendi:\n\n'+f'**No próximo episódio:** {m[7]}'),
     M(ERRO),M(REALTXT),C(REAL)]
 
 def oficina():

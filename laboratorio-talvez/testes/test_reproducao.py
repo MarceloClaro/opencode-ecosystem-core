@@ -104,11 +104,13 @@ def test_r6_cada_experimento_sozinho_da_o_mesmo_que_em_sequencia(tmp_path):
 
 # Cada linha: caderno, o que o aluno troca, pelo que troca, o que precisa aparecer
 MEXIDAS = [
-    ("ep01", "print(medir(teste, 10, semente=1))", "print('MEXI', medir(teste, 10, semente=2))", r"MEXI \{'0': \d+, '1': \d+\}"),
-    ("ep01", "teste.h(0)                      # mexa aqui", "pass", r"\{'0': 10\}"),
+    ("ep01", "medir(teste, 1000, semente=1)", "medir(teste, 10, semente=1)", r"\{'0': \d, '1': \d\}"),
+    ("ep01", "r = medir(moeda, 1000)", "r = medir(moeda, 10)", r"\{'0': \d, '1': \d\}"),   # tarefa do video 1
+    ("ep01", "teste.h(0)                      # mexa aqui", "pass", r"\{'0': 1000\}"),
     ("ep01", "teste.h(0)                      # mexa aqui", "teste.x(0); teste.h(0)", r"\{'0': \d+, '1': \d+\}"),
     ("ep02", "for aperto in range(3):", "for aperto in range(7):", r"\{'1': 1000\}"),
     ("ep02", "for aperto in range(3):", "for aperto in range(8):", r"\{'0': 1000\}"),
+    ("ep02", "cinco.x([0, 2])", "cinco.x([1, 2])", r"\{'110': 1000\}\nNúmero guardado: 6"),
     ("ep03", "for vez in range(3):", "for vez in range(4):", r"três H: \{'0': 1000\}|\{'0': 1000\}"),
     ("ep04", "n = 400", "n = 1600", r"1600 medidas: erro médio de \d+\.\d+ pontos"),
     ("ep05", "sorteio = QuantumCircuit(3); sorteio.h([0, 1, 2])", "sorteio = QuantumCircuit(3); sorteio.h([0, 1])", r"Saiu: (Ana|Beto|Caio|Duda)\b"),
