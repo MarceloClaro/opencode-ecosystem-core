@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
 
 ROXO, LARANJA, VERDE, CINZA, CLARO, TINTA = "#3B2A6B", "#D9571E", "#0F7B6C", "#8A8799", "#F1EEF8", "#211A36"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15, "text.color": TINTA,
@@ -268,23 +268,17 @@ def tela_cadastro():
 
 
 def onde_fica_a_chave():
-    f, a = quadro("Onde fica a chave: tela Composer, lado direito", 6.0)
-    caixa(a, 0.4, 0.35, 11.2, 4.6, "", CINZA, "#FBFAFD")
-    for i, n in enumerate(["Resources", "Task Management", "Composer", "Notebook"]):
-        ativo = n == "Composer"
-        caixa(a, 0.6 + 1.95*i, 4.3, 1.85, 0.48, n, ROXO if ativo else CINZA, ROXO if ativo else "white", 11, "white" if ativo else TINTA)
-    for i, n in enumerate(["X", "Y", "Z", "H", "S", "T"]):
-        caixa(a, 0.6 + 0.6*i, 3.55, 0.5, 0.5, n, ROXO, CLARO, 13)
-    for i in range(3):
-        a.plot([1.3, 6.6], [2.9 - 0.7*i]*2, color=CINZA, lw=1.6)
-        a.text(0.65, 2.9 - 0.7*i, f"Q[{i}]", fontsize=13, va="center")
-    caixa(a, 7.2, 2.35, 4.2, 1.7, "", LARANJA, "#FFF6EE")
-    a.text(7.4, 3.75, "API key", fontsize=16, weight="bold", va="center")
-    caixa(a, 7.4, 2.6, 2.1, 0.62, "**********", CINZA, "white", 14, TINTA)
-    a.add_patch(Ellipse((9.95, 2.91), 0.5, 0.28, fc="white", ec=TINTA, lw=2)); a.add_patch(Circle((9.95, 2.91), 0.08, fc=TINTA))
-    caixa(a, 10.4, 2.6, 0.9, 0.62, "Reset", CINZA, "white", 12, TINTA)
-    for n, x, y in ((1, 6.25, 5.02), (2, 9.95, 3.5), (3, 10.85, 3.5)):
-        a.add_patch(Circle((x if n > 1 else 5.4, y), 0.2, fc=LARANJA, ec="white", lw=2))
-        a.text(x if n > 1 else 5.4, y, str(n), color="white", weight="bold", fontsize=13, ha="center", va="center")
-    a.text(7.3, 1.35, "1. Abra Composer.\n2. O olho mostra a chave. Copie.\n3. Reset troca a chave se ela vazar.", fontsize=13.5, va="center", linespacing=1.5)
-    return ("Desenho da tela Composer do GJQ, feito a partir do manual oficial: 1, a aba Composer no alto; 2, à direita, o quadro API key com o botão em forma de olho, que mostra a chave; 3, o botão Reset, que cria uma chave nova.", png(f))
+    im = plt.imread(Path(__file__).parent / "telas" / "composer.png")
+    f = plt.figure(figsize=(12, 9.6))
+    f.text(0.03, 0.965, "Onde fica a chave: tela Composer, lado direito", fontsize=21, weight="bold", color=ROXO, va="center")
+    a = f.add_axes([0.02, 0.215, 0.96, 0.72]); a.imshow(im); a.axis("off")
+    a.add_patch(Rectangle((800, 172), 274, 104, fc="none", ec=LARANJA, lw=3.5))
+    for n, x, y in ((1, 497, 90), (2, 1042, 200), (3, 996, 200)):
+        a.add_patch(Circle((x, y), 18, fc=LARANJA, ec="white", lw=2))
+        a.text(x, y, str(n), color="white", weight="bold", fontsize=15, ha="center", va="center")
+    for i, d in enumerate(["Toque na aba Composer.",
+                           "Toque no botão azul: ele copia a chave. Ela continua escondida nos asteriscos.",
+                           "As setas em círculo são o Reset: trocam a chave. Use só se ela vazar."]):
+        f.text(0.04, 0.17 - 0.055*i, str(i + 1), fontsize=19, weight="bold", color=LARANJA, va="center")
+        f.text(0.075, 0.17 - 0.055*i, d, fontsize=15, va="center")
+    return ("Print da tela Composer do GJQ, com a chave escondida em asteriscos e três marcas: 1, a aba Composer; 2, o botão azul de copiar, no quadro API key, à direita; 3, as setas em círculo, que trocam a chave.", png(f))

@@ -108,7 +108,7 @@ Clique em **Register** e depois em **Email**. O código chega na caixa de entrad
 
 ### Passo 3. Copie a chave
 
-Já dentro da conta, abra [a tela Composer](https://www.tiangongqs.com/cloud/circuit). À direita está o quadro **API key**. Clique no olho, selecione a chave e copie. O [manual oficial](https://tiangongqs.com/docs/en/framework/installation.html) tem a foto dessa tela, na parte 2.2.
+Já dentro da conta, abra [a tela Composer](https://www.tiangongqs.com/cloud/circuit). À direita está o quadro **API key**. Toque no **botão azul de copiar**. Não precisa mostrar a chave. No celular, se o quadro não aparecer, escolha **Site para computador** no menu do navegador. O [manual oficial](https://tiangongqs.com/docs/en/framework/installation.html) também mostra essa tela, na parte 2.2.
 
 {chave}
 
@@ -119,7 +119,7 @@ Já dentro da conta, abra [a tela Composer](https://www.tiangongqs.com/cloud/cir
 3. Espere. O programa escolhe a máquina real com a menor fila. Se quiser outra, escreva o nome dela em **MAQUINA**.
 4. Compare os dois gráficos. O da máquina real costuma sair diferente: isso é o **ruído**.
 
-**Cuide da chave como cuida de uma senha.** Não escreva a chave no código, não mostre em print nem em vídeo e não mande em mensagem. Se ela vazar, clique em **Reset** no site: a antiga é trocada por uma nova.
+**Cuide da chave como cuida de uma senha.** Não escreva a chave no código, não mostre em print nem em vídeo e não mande em mensagem. Se ela vazar, clique em **Reset** no site (as setas em círculo): a chave é trocada por uma nova.
 
 *Para quem usa sempre: dá para guardar a chave nos **Secrets** do Colab (a chavinha na barra da esquerda) com o nome `GJQ_API_KEY` e deixar o campo vazio.*
 
