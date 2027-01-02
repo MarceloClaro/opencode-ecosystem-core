@@ -1,5 +1,6 @@
 """Desenhos didaticos dos cadernos. Cada funcao devolve (descricao, png)."""
 import io
+from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
@@ -228,3 +229,56 @@ def casas_421():
         if i < 2: a.text(x + 1.85, 1.3, "+", ha="center", fontsize=20)
     a.text(8.2, 1.3, "= 5", fontsize=26, weight="bold", color=VERDE); a.text(1.0, .5, "4 + 0 + 1 = 5. Quem tem o número 5 foi sorteado.", fontsize=15)
     return ("Três casas que valem 4, 2 e 1. Em 101 estão ligadas a casa do 4 e a do 1, e a soma dá 5.", png(f))
+
+
+def _print_numerado(arquivo, titulo, marcas, passos, descricao):
+    """Print do site (fonte/telas) com números laranja e a explicação ao lado."""
+    im = plt.imread(Path(__file__).parent / "telas" / arquivo)
+    f = plt.figure(figsize=(12, 6.6))
+    a = f.add_axes([0.0, 0.0, 0.56, 0.9]); a.imshow(im); a.axis("off")
+    for n, x, y in marcas:
+        a.add_patch(Circle((x, y), 30, fc=LARANJA, ec="white", lw=2.5))
+        a.text(x, y, str(n), color="white", weight="bold", fontsize=16, ha="center", va="center")
+    f.text(0.03, 0.945, titulo, fontsize=21, weight="bold", color=ROXO, va="center")
+    for i, d in enumerate(passos):
+        y = 0.80 - i*0.8/len(passos)
+        f.text(0.59, y, str(i + 1), fontsize=20, weight="bold", color=LARANJA, va="top")
+        f.text(0.625, y, d, fontsize=14, va="top", linespacing=1.35)
+    return descricao, png(f)
+
+
+def tela_entrar():
+    return _print_numerado("entrar.png", "A tela de entrada do GJQ",
+        [(1, 815, 50), (2, 665, 288), (3, 556, 396)],
+        ["Troque o idioma para English.\nA página abre em chinês.",
+         "Ainda não tem conta?\nClique em Register.",
+         "Já tem conta? Clique em\nPassword Login e entre com\no e-mail e a sua senha."],
+        "Print da tela de entrada do site do GJQ, com três marcas: 1, trocar o idioma para English; 2, Register, para criar conta; 3, Password Login, para quem já tem conta.")
+
+
+def tela_cadastro():
+    return _print_numerado("cadastro.png", "A tela de cadastro, pelo e-mail",
+        [(1, 655, 226), (2, 890, 441), (3, 625, 441), (4, 232, 817), (5, 232, 903)],
+        ["Escolha Email.",
+         "Escreva o e-mail e clique em\nSend Code. Chega um código.",
+         "6-Digit Code: digite o código.\nDepois, apelido (Username) e\na senha, duas vezes.",
+         "Leia as regras antes de marcar.\nQuem marca é a pessoa adulta.",
+         "Clique em Register."],
+        "Print da tela de cadastro do site do GJQ com a opção Email escolhida e cinco marcas: 1, Email; 2, Send Code; 3, código, apelido e senha; 4, aceitar as regras; 5, Register.")
+
+
+def onde_fica_a_chave():
+    im = plt.imread(Path(__file__).parent / "telas" / "composer.png")
+    f = plt.figure(figsize=(12, 9.6))
+    f.text(0.03, 0.965, "Onde fica a chave: tela Composer, lado direito", fontsize=21, weight="bold", color=ROXO, va="center")
+    a = f.add_axes([0.02, 0.215, 0.96, 0.72]); a.imshow(im); a.axis("off")
+    a.add_patch(Rectangle((800, 172), 274, 104, fc="none", ec=LARANJA, lw=3.5))
+    for n, x, y in ((1, 497, 90), (2, 1042, 200), (3, 996, 200)):
+        a.add_patch(Circle((x, y), 18, fc=LARANJA, ec="white", lw=2))
+        a.text(x, y, str(n), color="white", weight="bold", fontsize=15, ha="center", va="center")
+    for i, d in enumerate(["Toque na aba Composer.",
+                           "Toque no botão azul: ele copia a chave. Ela continua escondida nos asteriscos.",
+                           "As setas em círculo são o Reset: trocam a chave. Use só se ela vazar."]):
+        f.text(0.04, 0.17 - 0.055*i, str(i + 1), fontsize=19, weight="bold", color=LARANJA, va="center")
+        f.text(0.075, 0.17 - 0.055*i, d, fontsize=15, va="center")
+    return ("Print da tela Composer do GJQ, com a chave escondida em asteriscos e três marcas: 1, a aba Composer; 2, o botão azul de copiar, no quadro API key, à direita; 3, as setas em círculo, que trocam a chave.", png(f))

@@ -36,35 +36,49 @@ def barras(resultado, titulo):
     ax.bar_label(b, fmt="%.1f%%", padding=2); ax.set_ylim(0, 112)
     ax.set_ylabel("% das medidas"); ax.set_title(titulo, loc="left")
     ax.spines[["top", "right"]].set_visible(False); plt.show()'''
-REAL='''QUERO_MAQUINA_REAL = False  #@param {type:"boolean"}
-MAQUINA = "Guoji08"  #@param {type:"string"}
-VEZES = 200  #@param {type:"integer"}
-
-if not QUERO_MAQUINA_REAL:
-    print("Desligado. Você já fez a aula inteira sem precisar disto.")
-else:
-    from google.colab import userdata
-    from gjq_client import GJQRuntimeService, generate_preset_pass_manager
-    assert 1 <= VEZES <= 1000, "Use de 1 a 1.000 medidas."
-    servico = GJQRuntimeService(api_key=userdata.get("GJQ_API_KEY"))
-    print(servico.list_backends())           # veja os nomes e quem está livre
-    maquina = servico.backend(MAQUINA)
-    c = missao.copy(); c.measure_all()
-    traduzido = generate_preset_pass_manager(backend=maquina, optimization_level=2).run(c)
-    trabalho = Sampler(backend=maquina).run(traduzido, shots=VEZES)
-    real = dict(sorted(trabalho.result(timeout=900)["counts"].items()))
-    barras(medir(missao, VEZES), "Simulador: mundo perfeito")
-    barras(real, "Máquina real: com ruído")'''
+# Versao do painel da chave que os cadernos baixam. Mudou maquina_real.py? Suba a mudanca e ponha aqui o codigo do commit.
+VERSAO_PAINEL="cbabe1ea5269eb1637fa30097c709f4b079ac8fa"
+REAL=f'''#@title 🔑 Toque no ▶ aqui ao lado para abrir o painel e colar a sua chave
+from urllib.request import urlopen
+exec(urlopen("https://raw.githubusercontent.com/MarceloClaro/opencode-ecosystem-core/{VERSAO_PAINEL}/laboratorio-talvez/maquina_real.py").read())
+abrir_painel(globals().get("missao"), episodio=EPISODIO)'''
 REALTXT='''## Bônus: a máquina de verdade (opcional)
 
-Esta parte vem **desligada**. Só ligue com a ajuda de uma pessoa adulta responsável.
+Esta parte é **opcional** e a aula não depende dela. Ela envia o seu experimento para um computador quântico de verdade. Para isso é preciso uma **chave de API**: uma senha comprida que diz ao computador quem está pedindo.
 
-1. A pessoa adulta cria a conta em [tiangongqs.com](https://tiangongqs.com/cloud), lê as regras, confere a idade mínima e **vê se há cobrança**.
-2. No Colab, clique na chave na barra da esquerda (**Secrets**), crie `GJQ_API_KEY`, cole a chave e permita o acesso deste caderno.
-3. **Nunca** escreva a chave em uma célula, em print, em vídeo ou em mensagem.
-4. Marque a caixa abaixo e rode. Pode haver fila.
+**Antes de começar:** só faça com uma pessoa adulta responsável. É ela quem cria a conta, lê as regras e confere no site se nada mudou. Em janeiro de 2027, segundo quem já usa a conta, **não há cobrança** e existe um **limite de uso por semana**. O manual não diz de quanto é o limite nem a idade mínima.
 
-*Aviso honesto: o caminho desta célula foi testado com uma imitação do serviço. O envio a uma máquina real ainda não foi testado.*'''
+### Passo 1. Entre no site
+
+Abra [a página de entrada do GJQ](https://www.tiangongqs.com/application/login). Troque o idioma para **English** no alto, à direita. Quem já tem conta usa **Password Login** e pula para o passo 3.
+
+{entrar}
+
+### Passo 2. Crie a conta
+
+Clique em **Register** e depois em **Email**. O código chega na caixa de entrada. Olhe também o spam.
+
+{cadastro}
+
+### Passo 3. Copie a chave
+
+Já dentro da conta, abra [a tela Composer](https://www.tiangongqs.com/cloud/circuit). À direita está o quadro **API key**. Toque no **botão azul de copiar**. Não precisa mostrar a chave. No celular, se o quadro não aparecer, escolha **Site para computador** no menu do navegador. O [manual oficial](https://tiangongqs.com/docs/en/framework/installation.html) também mostra essa tela, na parte 2.2.
+
+{chave}
+
+### Passo 4. Cole a chave no painel
+
+Rode antes os blocos da aula. Depois toque no botão ▶ do último bloco, o da chave 🔑. Abre um painel com três passos:
+
+1. **Copie.** O botão **Abrir o site do GJQ** leva até a chave.
+2. **Cole.** Segure o dedo no campo laranja e toque em **Colar**. No computador, use **Ctrl+V**. Aparece um ✓ quando a chave entrou.
+3. **Envie.** O programa escolhe a máquina real com a menor fila. Se a chave estiver errada, o painel abre de novo e avisa.
+
+No fim aparece o resultado explicado, com duas abas: **Para adolescentes** e **Para doutorado**. Comece pela primeira. Não quer usar agora? Toque em **Agora não**.
+
+**Cuide da chave como cuida de uma senha.** Cole só no painel. Não escreva a chave em outro lugar do caderno, não mostre em print nem em vídeo e não mande em mensagem. Se ela vazar, clique em **Reset** no site (as setas em círculo): a chave é trocada por uma nova.
+
+*Aviso honesto: esta célula foi testada com uma imitação do serviço. O envio a uma máquina real ainda não foi testado por nós. Site e manual consultados em 2 de janeiro de 2027; os botões podem mudar.*'''
 EP={
 1:dict(t='A moeda que não decide',fala='**Nara:** "Se eu não sei o que vai sair, como é que isso serve para alguma coisa?"  \n**Talvez, a moeda-robô:** "Serve metade das vezes. E metade já é muito."',
  pal=('Em 1.000 medidas, quantas vezes vai dar 1?',500,1000),
@@ -354,7 +368,7 @@ def episodio(n):
     C(f'minha_resposta = 0  #@param {{type:"integer"}}\nif minha_resposta == 0: print("Troque o 0 pela sua resposta e rode de novo.")\nelif minha_resposta == {cer}: print("Isso! {pq}")\nelse: print("Ainda não. Volte à parte 4 e tente outra vez.")'),
     letra(n),
     M('## 10. Diário de bordo\n\nClique duas vezes aqui e escreva:\n\n- Meu palpite foi:\n- Aconteceu:\n- Agora eu acho que:\n- Ainda não entendi:\n\n'+f'**No próximo episódio:** {m[7]}'),
-    M(ERRO),M(REALTXT),C(REAL)]
+    M(ERRO),M(REALTXT.format(entrar=figura(I.tela_entrar()),cadastro=figura(I.tela_cadastro()),chave=figura(I.onde_fica_a_chave()))),C(REAL.replace("EPISODIO",str(n)),metadata={"cellView":"form"})]
 
 def oficina():
     cs=[M('# Laboratório Talvez: oficina com os 40 experimentos\n\nDo nível zero ao doutorado, um experimento por episódio, com a conta conferida no fim. É código curto, para docentes e para quem já tem prática. Quem está começando deve abrir os cadernos guiados, que têm desenhos e explicação passo a passo.\n\nRode os dois blocos de preparo e vá ao episódio que quiser. O 25 usa uma peça do 24: rode o 24 antes.'),C(INST),C(BASE)]

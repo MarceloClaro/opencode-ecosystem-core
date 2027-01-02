@@ -176,11 +176,19 @@ def test_r10_qr_lido_abre_o_caderno_certo(n, tipo):
     assert (RAIZ / f"ep{n:02d}.ipynb").exists()
 
 
-@pytest.mark.parametrize("n", EPS)
-def test_r11_maquina_real_desligada(n):
-    codigo = "\n".join(textos(ep(n), "code"))
-    assert "QUERO_MAQUINA_REAL = False" in codigo
-    assert 'userdata.get("GJQ_API_KEY")' in codigo
+def painel():
+    return (RAIZ / "maquina_real.py").read_text(encoding="utf-8")
+
+
+def celula_da_chave(n):
+    achadas = [c for c in ep(n)["cells"] if c["cell_type"] == "code" and "abrir_painel" in "".join(c["source"])]
+    assert len(achadas) == 1
+    return achadas[0], "".join(achadas[0]["source"])
+
+
+def test_r11_maquina_real_so_com_pedido():
+    """O campo já aparece aberto, mas nada sai sem a pessoa colar a chave e tocar em enviar."""
+    assert "É opcional" in painel() and "Agora não" in painel()
 
 
 def test_r11_nenhuma_chave_nos_arquivos():
@@ -188,3 +196,229 @@ def test_r11_nenhuma_chave_nos_arquivos():
         if p.suffix in {".ipynb", ".md", ".py", ".json", ".txt"} and p.name != Path(__file__).name:
             t = IMG.sub("", p.read_text(encoding="utf-8"))
             assert not re.search(r"(api_key|token|senha)\s*=\s*[\"'][A-Za-z0-9_\-]{16,}", t, re.I), p
+
+
+@pytest.mark.parametrize("n", EPS)
+def test_r15_passo_a_passo_da_chave(n):
+    texto = sem_imagem(ep(n))
+    bonus = texto[texto.index("## Bônus: a máquina de verdade"):]
+    for frase in ("https://www.tiangongqs.com/application/login", "https://www.tiangongqs.com/cloud/circuit",
+                  "https://tiangongqs.com/docs/en/framework/installation.html",
+                  "Register", "Email", "Composer", "API key", "botão azul de copiar", "pessoa adulta", "não há cobrança", "limite de uso por semana", "Reset"):
+        assert frase in bonus, frase
+    inteiro = "\n".join(textos(ep(n), "markdown"))
+    figuras = IMG.findall(inteiro[inteiro.index("## Bônus: a máquina de verdade"):])
+    assert len(figuras) == 3, "entrada, cadastro e onde fica a chave"
+
+
+@pytest.mark.parametrize("n", EPS)
+def test_r15_aluno_nao_ve_codigo_do_painel(n):
+    """Pedido do dono em 02/01/2027: no celular o código aparecia inteiro no lugar de colar a chave."""
+    celula, codigo = celula_da_chave(n)
+    assert celula["metadata"].get("cellView") == "form"
+    assert codigo.startswith("#@title ") and len(codigo.splitlines()) <= 4
+    assert "#@param" not in codigo, "campo de formulário do Colab grava a chave no caderno"
+    assert ep(n)["cells"][-1]["id"] == celula["id"], "o painel é o último bloco: fácil de achar"
+
+
+def test_r15_campo_de_colar_aparece_aberto():
+    campo = re.search(r'<input id="chave"[^>]*>', painel()).group(0)
+    assert 'type="password"' in campo and "display:none" not in campo
+    assert "Cole a chave aqui" in painel()
+
+
+@pytest.mark.parametrize("n", EPS)
+def test_r15_caderno_baixa_versao_fixa_igual_a_daqui(n):
+    import subprocess
+    versao = re.search(r"opencode-ecosystem-core/([0-9a-f]{40})/laboratorio-talvez/maquina_real\.py", celula_da_chave(n)[1]).group(1)
+    s = subprocess.run(["git", "show", f"{versao}:laboratorio-talvez/maquina_real.py"], cwd=RAIZ, capture_output=True)
+    if s.returncode:
+        pytest.skip("cópia do repositório sem o histórico")
+    assert s.stdout == (RAIZ / "maquina_real.py").read_bytes(), "suba o painel e atualize VERSAO_PAINEL"
+
+
+def _bonus(tmp_path, monkeypatch, maquinas, digitada=None, erro=None, escolhida="", colab=True, n=1, missao=True):
+    """Roda a célula de verdade com uma imitação do GJQ e do Colab. Devolve o que o aluno vê e o que foi enviado."""
+    import contextlib
+    import io
+    import sys
+    import types
+    feito, graficos = {}, []
+    guardada = tmp_path / ".gjq_client" / "gjq_client_account.json"
+
+    class Servico:
+        def __init__(self, api_key):
+            feito["chave"] = api_key
+            guardada.parent.mkdir(exist_ok=True)
+            guardada.write_text(json.dumps({"api_key": api_key}), encoding="utf-8")
+            if erro:
+                raise erro(f"recusada: {api_key}")
+
+        def list_backends(self):
+            return maquinas
+
+        def backend(self, nome):
+            feito["maquina"] = nome
+            return nome
+
+    class Trabalho:
+        def result(self, timeout):
+            return {"counts": {"1": 90, "0": 110}}
+
+    class Amostrador:
+        def __init__(self, backend):
+            pass
+
+        def run(self, circuito, shots):
+            feito["vezes"] = shots
+            return Trabalho()
+
+    class Circuito:
+        num_qubits = 1
+
+        def copy(self):
+            return self
+
+        def measure_all(self):
+            pass
+
+        def depth(self):
+            return 2
+
+        def num_nonlocal_gates(self):
+            return 0
+
+    modulo = types.ModuleType("google.colab")
+    respostas = list(digitada) if isinstance(digitada, list) else [digitada]
+    feito["paineis"] = paineis = []
+    modulo.output = types.SimpleNamespace(eval_js=lambda js: (paineis.append(js), respostas.pop(0))[1])
+    gjq = types.ModuleType("gjq_client")
+    gjq.GJQRuntimeService = Servico
+    gjq.Sampler = Amostrador
+    gjq.generate_preset_pass_manager = lambda backend, optimization_level: types.SimpleNamespace(run=lambda c: c)
+    monkeypatch.setitem(sys.modules, "google", types.ModuleType("google"))
+    monkeypatch.setitem(sys.modules, "google.colab", modulo if colab else None)
+    monkeypatch.setitem(sys.modules, "gjq_client", gjq)
+    info = types.ModuleType("qiskit.quantum_info")
+    info.Statevector = lambda c: types.SimpleNamespace(probabilities_dict=lambda: {"0": .5, "1": .5})
+    tela = types.ModuleType("IPython.display")
+    tela.HTML, tela.display = str, graficos.append
+    for nome, m in {"qiskit": types.ModuleType("qiskit"), "qiskit.quantum_info": info,
+                    "IPython": types.ModuleType("IPython"), "IPython.display": tela}.items():
+        monkeypatch.setitem(sys.modules, nome, m)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    monkeypatch.setattr("urllib.request.urlopen", lambda url: (RAIZ / "maquina_real.py").open("rb"))
+    codigo = celula_da_chave(n)[1].replace("episodio=", f'maquina="{escolhida}", episodio=')
+    g = {"missao": Circuito()} if missao else {}
+    saida = io.StringIO()
+    with contextlib.redirect_stdout(saida):
+        exec(codigo, g)
+    feito.pop("paineis")
+    return saida.getvalue(), feito, graficos, guardada, {**g, "_paineis": paineis}
+
+
+FILA = [{"name": "FAS-CPU", "type": "CPU Simulator", "available_qubits": 20, "num_of_pending_tasks": 0},
+        {"name": "Guoji08", "type": "Superconducting", "available_qubits": 20, "num_of_pending_tasks": 152},
+        {"name": "Baihua", "type": "Superconducting", "available_qubits": 154, "num_of_pending_tasks": 3}]
+
+
+def test_r15_escolhe_maquina_real_com_menor_fila_e_apaga_a_chave(tmp_path, monkeypatch):
+    saida, feito, graficos, guardada, g = _bonus(tmp_path, monkeypatch, FILA, digitada="  chave-de-mentira ")
+    assert feito == {"chave": "chave-de-mentira", "maquina": "Baihua", "vezes": 200}
+    assert len(graficos) == 1 and "190 de 200" in graficos[0] and "Baihua" in graficos[0]
+    assert "{'0': 110, '1': 90}" in saida, "a contagem bruta fica salva em texto"
+    assert not guardada.exists()
+    assert "chave-de-mentira" not in saida
+    assert "chave-de-mentira" not in [v for v in g.values() if isinstance(v, str)]
+
+
+def test_r15_aceita_a_maquina_pedida(tmp_path, monkeypatch):
+    _, feito, _, _, _ = _bonus(tmp_path, monkeypatch, FILA, digitada="chave-de-mentira", escolhida="Guoji08")
+    assert feito["maquina"] == "Guoji08"
+
+
+@pytest.mark.parametrize("colab", [True, False])
+def test_r15_agora_nao_ou_fora_do_colab_nada_e_enviado(tmp_path, monkeypatch, colab):
+    saida, feito, _, _, _ = _bonus(tmp_path, monkeypatch, FILA, colab=colab)
+    assert feito == {} and "Nada foi enviado" in saida
+
+
+def test_r15_so_simulador_no_ar_nao_finge_maquina_real(tmp_path, monkeypatch):
+    saida, feito, graficos, guardada, _ = _bonus(tmp_path, monkeypatch, FILA[:1], digitada="chave-de-mentira")
+    assert "maquina" not in feito and not graficos and not guardada.exists()
+    assert "Nenhuma máquina real" in saida
+
+
+def test_r15_erro_nao_mostra_a_chave(tmp_path, monkeypatch):
+    saida, _, _, guardada, _ = _bonus(tmp_path, monkeypatch, FILA, digitada="chave-de-mentira", erro=RuntimeError)
+    assert "Não deu certo" in saida and "chave-de-mentira" not in saida
+    assert not guardada.exists()
+
+
+def test_r15_chave_recusada_abre_o_painel_de_novo_com_aviso(tmp_path, monkeypatch):
+    recusa = type("AuthenticationError", (Exception,), {})   # nome usado pelo gjq-client 0.2.4
+    saida, _, _, guardada, g = _bonus(tmp_path, monkeypatch, FILA, digitada=["chave-de-mentira", None], erro=recusa)
+    assert len(g["_paineis"]) == 2 and "const recado = \"\";" in g["_paineis"][0]
+    assert json.dumps("O GJQ não aceitou a chave. Copie de novo no site e cole aqui.") in g["_paineis"][1]
+    assert "O GJQ não aceitou a chave" in saida and "chave-de-mentira" not in saida
+    assert not guardada.exists()
+
+
+@pytest.mark.parametrize("n", EPS)
+def test_r17_painel_abre_sem_rodar_a_aula_antes(n, tmp_path, monkeypatch):
+    """Erro visto pelo dono no Colab em 02/01/2027: NameError, 'missao' não existe."""
+    pytest.importorskip("qiskit")
+    import types
+    g = {}
+    exec((RAIZ / "maquina_real.py").read_text(encoding="utf-8"), g)
+    vistos = []
+    g.update(pede_chave=lambda recado="": "chave-de-mentira", instala=lambda: vistos.append("instala"),
+             envia=lambda chave, missao, maquina, vezes: vistos.append(missao))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr("urllib.request.urlopen", lambda url: types.SimpleNamespace(read=lambda: ""))
+    exec(celula_da_chave(n)[1], g)
+    assert vistos[0] == "instala", "sem a aula, o programa do GJQ ainda não está instalado"
+
+    aula = {}
+    import contextlib
+    import io
+    monkeypatch.setattr("matplotlib.pyplot.show", lambda *a, **k: None)
+    codigos = ["".join(c["source"]) for c in ep(n)["cells"] if c["cell_type"] == "code"]
+    with contextlib.redirect_stdout(io.StringIO()):
+        for codigo in codigos[1:]:
+            exec(codigo, aula)
+            if "missao" in aula:
+                break
+    assert vistos[1] == aula["missao"], "tem de enviar o mesmo experimento da aula"
+
+
+def test_r17_experimento_do_aluno_tem_preferencia(tmp_path, monkeypatch):
+    g = {}
+    exec((RAIZ / "maquina_real.py").read_text(encoding="utf-8"), g)
+    vistos = []
+    g.update(pede_chave=lambda recado="": "chave-de-mentira", instala=lambda: vistos.append("instala"),
+             envia=lambda chave, missao, maquina, vezes: vistos.append(missao))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    g["abrir_painel"]("circuito do aluno", episodio=1)
+    assert vistos == ["circuito do aluno"]
+
+
+def test_r17_instalacao_que_falha_avisa_sem_abrir_o_painel(capsys):
+    g = {}
+    exec((RAIZ / "maquina_real.py").read_text(encoding="utf-8"), g)
+
+    def falha():
+        raise OSError("sem internet")
+    g.update(instala=falha, pede_chave=lambda recado="": pytest.fail("abriu o painel"))
+    g["abrir_painel"](None, episodio=1)
+    assert "toque no ▶ de novo" in capsys.readouterr().out
+
+
+def test_r17_mesmas_versoes_da_aula():
+    g = {}
+    exec((RAIZ / "maquina_real.py").read_text(encoding="utf-8"), g)
+    aula = "".join("".join(c["source"]) for c in ep(1)["cells"] if c["cell_type"] == "code")
+    for p in g["PACOTES"]:
+        assert f'"{p}"' in aula
+    assert len(g["PACOTES"]) == 3
