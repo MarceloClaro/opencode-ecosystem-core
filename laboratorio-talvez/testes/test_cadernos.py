@@ -188,3 +188,139 @@ def test_r11_nenhuma_chave_nos_arquivos():
         if p.suffix in {".ipynb", ".md", ".py", ".json", ".txt"} and p.name != Path(__file__).name:
             t = IMG.sub("", p.read_text(encoding="utf-8"))
             assert not re.search(r"(api_key|token|senha)\s*=\s*[\"'][A-Za-z0-9_\-]{16,}", t, re.I), p
+
+
+@pytest.mark.parametrize("n", EPS)
+def test_r15_passo_a_passo_da_chave(n):
+    texto = sem_imagem(ep(n))
+    bonus = texto[texto.index("## Bônus: a máquina de verdade"):]
+    for frase in ("https://www.tiangongqs.com/application/login", "https://www.tiangongqs.com/cloud/circuit",
+                  "https://tiangongqs.com/docs/en/framework/installation.html",
+                  "Register", "Email", "Composer", "API key", "pessoa adulta", "cobrança", "Reset"):
+        assert frase in bonus, frase
+    inteiro = "\n".join(textos(ep(n), "markdown"))
+    figuras = IMG.findall(inteiro[inteiro.index("## Bônus: a máquina de verdade"):])
+    assert len(figuras) == 3, "entrada, cadastro e onde fica a chave"
+
+
+@pytest.mark.parametrize("n", EPS)
+def test_r15_a_chave_e_digitada_em_campo_escondido(n):
+    celula = [c for c in textos(ep(n), "code") if "QUERO_MAQUINA_REAL" in c]
+    assert len(celula) == 1
+    assert "getpass(" in celula[0]
+    assert not re.search(r"(?i)(chave|api_key)[^\n]*#@param", celula[0]), "campo de formulário grava a chave no caderno"
+
+
+def _bonus(tmp_path, monkeypatch, maquinas, digitada="", segredo=None, erro=None, escolhida=""):
+    """Roda a célula de verdade com uma imitação do GJQ e do Colab. Devolve o que o aluno vê e o que foi enviado."""
+    import contextlib
+    import io
+    import sys
+    import types
+    feito = {}
+    guardada = tmp_path / ".gjq_client" / "gjq_client_account.json"
+
+    class Servico:
+        def __init__(self, api_key):
+            feito["chave"] = api_key
+            guardada.parent.mkdir(exist_ok=True)
+            guardada.write_text(json.dumps({"api_key": api_key}), encoding="utf-8")
+            if erro:
+                raise erro(f"recusada: {api_key}")
+
+        def list_backends(self):
+            return maquinas
+
+        def backend(self, nome):
+            feito["maquina"] = nome
+            return nome
+
+    class Trabalho:
+        def result(self, timeout):
+            return {"counts": {"1": 90, "0": 110}}
+
+    class Amostrador:
+        def __init__(self, backend):
+            pass
+
+        def run(self, circuito, shots):
+            feito["vezes"] = shots
+            return Trabalho()
+
+    class Circuito:
+        num_qubits = 1
+
+        def copy(self):
+            return self
+
+        def measure_all(self):
+            pass
+
+    def segredos(nome):
+        if segredo is None:
+            raise KeyError(nome)
+        return segredo
+
+    colab = types.ModuleType("google.colab")
+    colab.userdata = types.SimpleNamespace(get=segredos)
+    gjq = types.ModuleType("gjq_client")
+    gjq.GJQRuntimeService = Servico
+    gjq.generate_preset_pass_manager = lambda backend, optimization_level: types.SimpleNamespace(run=lambda c: c)
+    monkeypatch.setitem(sys.modules, "google", types.ModuleType("google"))
+    monkeypatch.setitem(sys.modules, "google.colab", colab)
+    monkeypatch.setitem(sys.modules, "gjq_client", gjq)
+    monkeypatch.setattr("getpass.getpass", lambda *a, **k: digitada)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    codigo = next(c for c in textos(ep(1), "code") if "QUERO_MAQUINA_REAL" in c)
+    codigo = codigo.replace("QUERO_MAQUINA_REAL = False", "QUERO_MAQUINA_REAL = True")
+    codigo = codigo.replace('MAQUINA = ""', f'MAQUINA = "{escolhida}"')
+    graficos = []
+    g = {"missao": Circuito(), "Sampler": Amostrador, "medir": lambda c, v: {"0": 1}, "barras": lambda r, t: graficos.append((r, t))}
+    saida = io.StringIO()
+    with contextlib.redirect_stdout(saida):
+        exec(codigo, g)
+    return saida.getvalue(), feito, graficos, guardada, g
+
+
+FILA = [{"name": "FAS-CPU", "type": "CPU Simulator", "available_qubits": 20, "num_of_pending_tasks": 0},
+        {"name": "Guoji08", "type": "Superconducting", "available_qubits": 20, "num_of_pending_tasks": 152},
+        {"name": "Baihua", "type": "Superconducting", "available_qubits": 154, "num_of_pending_tasks": 3}]
+
+
+def test_r15_escolhe_maquina_real_com_menor_fila_e_apaga_a_chave(tmp_path, monkeypatch):
+    saida, feito, graficos, guardada, g = _bonus(tmp_path, monkeypatch, FILA, digitada="  chave-de-mentira ")
+    assert feito == {"chave": "chave-de-mentira", "maquina": "Baihua", "vezes": 200}
+    assert graficos[-1][0] == {"0": 110, "1": 90}
+    assert not guardada.exists()
+    assert "chave-de-mentira" not in saida
+    assert "chave-de-mentira" not in [v for v in g.values() if isinstance(v, str)]
+
+
+def test_r15_usa_os_secrets_e_a_maquina_pedida(tmp_path, monkeypatch):
+    _, feito, _, _, _ = _bonus(tmp_path, monkeypatch, FILA, segredo="chave-do-cofre", escolhida="Guoji08")
+    assert feito["chave"] == "chave-do-cofre" and feito["maquina"] == "Guoji08"
+
+
+def test_r15_sem_chave_avisa_e_nao_envia(tmp_path, monkeypatch):
+    saida, feito, _, _, _ = _bonus(tmp_path, monkeypatch, FILA)
+    assert feito == {} and "Nenhuma chave" in saida
+
+
+def test_r15_so_simulador_no_ar_nao_finge_maquina_real(tmp_path, monkeypatch):
+    saida, feito, graficos, guardada, _ = _bonus(tmp_path, monkeypatch, FILA[:1], digitada="chave-de-mentira")
+    assert "maquina" not in feito and not graficos and not guardada.exists()
+    assert "Nenhuma máquina real" in saida
+
+
+def test_r15_erro_nao_mostra_a_chave(tmp_path, monkeypatch):
+    saida, _, _, guardada, _ = _bonus(tmp_path, monkeypatch, FILA, digitada="chave-de-mentira", erro=RuntimeError)
+    assert "Não deu certo" in saida and "chave-de-mentira" not in saida
+    assert not guardada.exists()
+
+
+def test_r15_chave_recusada_avisa_em_portugues(tmp_path, monkeypatch):
+    recusa = type("AuthenticationError", (Exception,), {})   # nome usado pelo gjq-client 0.2.4
+    saida, _, _, guardada, _ = _bonus(tmp_path, monkeypatch, FILA, digitada="chave-de-mentira", erro=recusa)
+    assert "O GJQ não aceitou a chave" in saida and "chave-de-mentira" not in saida
+    assert not guardada.exists()

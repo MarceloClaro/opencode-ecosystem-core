@@ -37,34 +37,93 @@ def barras(resultado, titulo):
     ax.set_ylabel("% das medidas"); ax.set_title(titulo, loc="left")
     ax.spines[["top", "right"]].set_visible(False); plt.show()'''
 REAL='''QUERO_MAQUINA_REAL = False  #@param {type:"boolean"}
-MAQUINA = "Guoji08"  #@param {type:"string"}
+MAQUINA = ""  #@param {type:"string"}
 VEZES = 200  #@param {type:"integer"}
 
-if not QUERO_MAQUINA_REAL:
-    print("Desligado. Você já fez a aula inteira sem precisar disto.")
-else:
-    from google.colab import userdata
+def pega_chave():
+    from getpass import getpass              # campo escondido: a chave não fica escrita no caderno
+    digitada = getpass("Cole a chave do GJQ e aperte Enter: ").strip()
+    if digitada: return digitada
+    try:                                     # deixou vazio? tenta a chave guardada nos Secrets
+        from google.colab import userdata
+        return userdata.get("GJQ_API_KEY")
+    except Exception: return None
+
+def na_maquina_real(chave):
     from gjq_client import GJQRuntimeService, generate_preset_pass_manager
-    assert 1 <= VEZES <= 1000, "Use de 1 a 1.000 medidas."
-    servico = GJQRuntimeService(api_key=userdata.get("GJQ_API_KEY"))
-    print(servico.list_backends())           # veja os nomes e quem está livre
-    maquina = servico.backend(MAQUINA)
+    servico = GJQRuntimeService(api_key=chave)
+    reais = [m for m in servico.list_backends()
+             if "superconduct" in str(m.get("type")).lower() and m.get("available_qubits", 0) >= missao.num_qubits]
+    if not reais:
+        print("Nenhuma máquina real livre agora. Tente mais tarde."); return
+    nome = MAQUINA or min(reais, key=lambda m: m.get("num_of_pending_tasks", 0))["name"]
+    if nome not in [m["name"] for m in reais]:
+        print("Essa não é uma máquina real disponível. Escolha entre:", [m["name"] for m in reais]); return
+    maquina = servico.backend(nome)
+    print("Enviando para", nome, "- a fila pode demorar.")
     c = missao.copy(); c.measure_all()
     traduzido = generate_preset_pass_manager(backend=maquina, optimization_level=2).run(c)
     trabalho = Sampler(backend=maquina).run(traduzido, shots=VEZES)
     real = dict(sorted(trabalho.result(timeout=900)["counts"].items()))
     barras(medir(missao, VEZES), "Simulador: mundo perfeito")
-    barras(real, "Máquina real: com ruído")'''
+    barras(real, "Máquina real " + nome + ": com ruído")
+
+if not QUERO_MAQUINA_REAL:
+    print("Desligado. Você já fez a aula inteira sem precisar disto.")
+elif not 1 <= VEZES <= 1000:
+    print("Use de 1 a 1.000 medidas.")
+else:
+    from pathlib import Path
+    chave = pega_chave()
+    if not chave:
+        print("Nenhuma chave recebida. Nada foi enviado.")
+    else:
+        try: na_maquina_real(chave)
+        except Exception as erro:
+            if type(erro).__name__ == "AuthenticationError":
+                print("O GJQ não aceitou a chave. Copie de novo no site, inteira, e rode este bloco outra vez.")
+            else:
+                print("Não deu certo:", type(erro).__name__, str(erro).replace(chave, "***"))
+                print("Confira a internet. Se a fila estava longa, veja o resultado em Task Management, no site do GJQ.")
+        finally:                             # o programa do GJQ guarda uma cópia da chave: apagamos
+            (Path.home()/".gjq_client"/"gjq_client_account.json").unlink(missing_ok=True)
+            chave = None'''
 REALTXT='''## Bônus: a máquina de verdade (opcional)
 
-Esta parte vem **desligada**. Só ligue com a ajuda de uma pessoa adulta responsável.
+Esta parte vem **desligada** e a aula não depende dela. Ela envia o seu experimento para um computador quântico de verdade. Para isso é preciso uma **chave de API**: uma senha comprida que diz ao computador quem está pedindo.
 
-1. A pessoa adulta cria a conta em [tiangongqs.com](https://tiangongqs.com/cloud), lê as regras, confere a idade mínima e **vê se há cobrança**.
-2. No Colab, clique na chave na barra da esquerda (**Secrets**), crie `GJQ_API_KEY`, cole a chave e permita o acesso deste caderno.
-3. **Nunca** escreva a chave em uma célula, em print, em vídeo ou em mensagem.
-4. Marque a caixa abaixo e rode. Pode haver fila.
+**Antes de começar:** só faça com uma pessoa adulta responsável. É ela quem cria a conta, lê as regras e vê se há **cobrança**. Não achamos no site a idade mínima, o preço nem a quantidade grátis.
 
-*Aviso honesto: o caminho desta célula foi testado com uma imitação do serviço. O envio a uma máquina real ainda não foi testado.*'''
+### Passo 1. Entre no site
+
+Abra [a página de entrada do GJQ](https://www.tiangongqs.com/application/login). Troque o idioma para **English** no alto, à direita. Quem já tem conta usa **Password Login** e pula para o passo 3.
+
+{entrar}
+
+### Passo 2. Crie a conta
+
+Clique em **Register** e depois em **Email**. O código chega na caixa de entrada. Olhe também o spam.
+
+{cadastro}
+
+### Passo 3. Copie a chave
+
+Já dentro da conta, abra [a tela Composer](https://www.tiangongqs.com/cloud/circuit). À direita está o quadro **API key**. Clique no olho, selecione a chave e copie. O [manual oficial](https://tiangongqs.com/docs/en/framework/installation.html) tem a foto dessa tela, na parte 2.2.
+
+{chave}
+
+### Passo 4. Cole aqui e rode
+
+1. No bloco abaixo, marque **QUERO_MAQUINA_REAL** e clique no botão de rodar.
+2. Aparece um campo. Cole a chave nele e aperte **Enter**. Ela fica escondida e não é gravada no caderno.
+3. Espere. O programa escolhe a máquina real com a menor fila. Se quiser outra, escreva o nome dela em **MAQUINA**.
+4. Compare os dois gráficos. O da máquina real costuma sair diferente: isso é o **ruído**.
+
+**Cuide da chave como cuida de uma senha.** Não escreva a chave no código, não mostre em print nem em vídeo e não mande em mensagem. Se ela vazar, clique em **Reset** no site: a antiga é trocada por uma nova.
+
+*Para quem usa sempre: dá para guardar a chave nos **Secrets** do Colab (a chavinha na barra da esquerda) com o nome `GJQ_API_KEY` e deixar o campo vazio.*
+
+*Aviso honesto: esta célula foi testada com uma imitação do serviço. O envio a uma máquina real ainda não foi testado por nós. Site e manual consultados em 2 de janeiro de 2027; os botões podem mudar.*'''
 EP={
 1:dict(t='A moeda que não decide',fala='**Nara:** "Se eu não sei o que vai sair, como é que isso serve para alguma coisa?"  \n**Talvez, a moeda-robô:** "Serve metade das vezes. E metade já é muito."',
  pal=('Em 1.000 medidas, quantas vezes vai dar 1?',500,1000),
@@ -354,7 +413,7 @@ def episodio(n):
     C(f'minha_resposta = 0  #@param {{type:"integer"}}\nif minha_resposta == 0: print("Troque o 0 pela sua resposta e rode de novo.")\nelif minha_resposta == {cer}: print("Isso! {pq}")\nelse: print("Ainda não. Volte à parte 4 e tente outra vez.")'),
     letra(n),
     M('## 10. Diário de bordo\n\nClique duas vezes aqui e escreva:\n\n- Meu palpite foi:\n- Aconteceu:\n- Agora eu acho que:\n- Ainda não entendi:\n\n'+f'**No próximo episódio:** {m[7]}'),
-    M(ERRO),M(REALTXT),C(REAL)]
+    M(ERRO),M(REALTXT.format(entrar=figura(I.tela_entrar()),cadastro=figura(I.tela_cadastro()),chave=figura(I.onde_fica_a_chave()))),C(REAL)]
 
 def oficina():
     cs=[M('# Laboratório Talvez: oficina com os 40 experimentos\n\nDo nível zero ao doutorado, um experimento por episódio, com a conta conferida no fim. É código curto, para docentes e para quem já tem prática. Quem está começando deve abrir os cadernos guiados, que têm desenhos e explicação passo a passo.\n\nRode os dois blocos de preparo e vá ao episódio que quiser. O 25 usa uma peça do 24: rode o 24 antes.'),C(INST),C(BASE)]

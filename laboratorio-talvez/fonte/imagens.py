@@ -1,11 +1,12 @@
 """Desenhos didaticos dos cadernos. Cada funcao devolve (descricao, png)."""
 import io
+from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
+from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle
 
 ROXO, LARANJA, VERDE, CINZA, CLARO, TINTA = "#3B2A6B", "#D9571E", "#0F7B6C", "#8A8799", "#F1EEF8", "#211A36"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15, "text.color": TINTA,
@@ -228,3 +229,62 @@ def casas_421():
         if i < 2: a.text(x + 1.85, 1.3, "+", ha="center", fontsize=20)
     a.text(8.2, 1.3, "= 5", fontsize=26, weight="bold", color=VERDE); a.text(1.0, .5, "4 + 0 + 1 = 5. Quem tem o número 5 foi sorteado.", fontsize=15)
     return ("Três casas que valem 4, 2 e 1. Em 101 estão ligadas a casa do 4 e a do 1, e a soma dá 5.", png(f))
+
+
+def _print_numerado(arquivo, titulo, marcas, passos, descricao):
+    """Print do site (fonte/telas) com números laranja e a explicação ao lado."""
+    im = plt.imread(Path(__file__).parent / "telas" / arquivo)
+    f = plt.figure(figsize=(12, 6.6))
+    a = f.add_axes([0.0, 0.0, 0.56, 0.9]); a.imshow(im); a.axis("off")
+    for n, x, y in marcas:
+        a.add_patch(Circle((x, y), 30, fc=LARANJA, ec="white", lw=2.5))
+        a.text(x, y, str(n), color="white", weight="bold", fontsize=16, ha="center", va="center")
+    f.text(0.03, 0.945, titulo, fontsize=21, weight="bold", color=ROXO, va="center")
+    for i, d in enumerate(passos):
+        y = 0.80 - i*0.8/len(passos)
+        f.text(0.59, y, str(i + 1), fontsize=20, weight="bold", color=LARANJA, va="top")
+        f.text(0.625, y, d, fontsize=14, va="top", linespacing=1.35)
+    return descricao, png(f)
+
+
+def tela_entrar():
+    return _print_numerado("entrar.png", "A tela de entrada do GJQ",
+        [(1, 815, 50), (2, 665, 288), (3, 556, 396)],
+        ["Troque o idioma para English.\nA página abre em chinês.",
+         "Ainda não tem conta?\nClique em Register.",
+         "Já tem conta? Clique em\nPassword Login e entre com\no e-mail e a sua senha."],
+        "Print da tela de entrada do site do GJQ, com três marcas: 1, trocar o idioma para English; 2, Register, para criar conta; 3, Password Login, para quem já tem conta.")
+
+
+def tela_cadastro():
+    return _print_numerado("cadastro.png", "A tela de cadastro, pelo e-mail",
+        [(1, 655, 226), (2, 890, 441), (3, 625, 441), (4, 232, 817), (5, 232, 903)],
+        ["Escolha Email.",
+         "Escreva o e-mail e clique em\nSend Code. Chega um código.",
+         "6-Digit Code: digite o código.\nDepois, apelido (Username) e\na senha, duas vezes.",
+         "Leia as regras antes de marcar.\nQuem marca é a pessoa adulta.",
+         "Clique em Register."],
+        "Print da tela de cadastro do site do GJQ com a opção Email escolhida e cinco marcas: 1, Email; 2, Send Code; 3, código, apelido e senha; 4, aceitar as regras; 5, Register.")
+
+
+def onde_fica_a_chave():
+    f, a = quadro("Onde fica a chave: tela Composer, lado direito", 6.0)
+    caixa(a, 0.4, 0.35, 11.2, 4.6, "", CINZA, "#FBFAFD")
+    for i, n in enumerate(["Resources", "Task Management", "Composer", "Notebook"]):
+        ativo = n == "Composer"
+        caixa(a, 0.6 + 1.95*i, 4.3, 1.85, 0.48, n, ROXO if ativo else CINZA, ROXO if ativo else "white", 11, "white" if ativo else TINTA)
+    for i, n in enumerate(["X", "Y", "Z", "H", "S", "T"]):
+        caixa(a, 0.6 + 0.6*i, 3.55, 0.5, 0.5, n, ROXO, CLARO, 13)
+    for i in range(3):
+        a.plot([1.3, 6.6], [2.9 - 0.7*i]*2, color=CINZA, lw=1.6)
+        a.text(0.65, 2.9 - 0.7*i, f"Q[{i}]", fontsize=13, va="center")
+    caixa(a, 7.2, 2.35, 4.2, 1.7, "", LARANJA, "#FFF6EE")
+    a.text(7.4, 3.75, "API key", fontsize=16, weight="bold", va="center")
+    caixa(a, 7.4, 2.6, 2.1, 0.62, "**********", CINZA, "white", 14, TINTA)
+    a.add_patch(Ellipse((9.95, 2.91), 0.5, 0.28, fc="white", ec=TINTA, lw=2)); a.add_patch(Circle((9.95, 2.91), 0.08, fc=TINTA))
+    caixa(a, 10.4, 2.6, 0.9, 0.62, "Reset", CINZA, "white", 12, TINTA)
+    for n, x, y in ((1, 6.25, 5.02), (2, 9.95, 3.5), (3, 10.85, 3.5)):
+        a.add_patch(Circle((x if n > 1 else 5.4, y), 0.2, fc=LARANJA, ec="white", lw=2))
+        a.text(x if n > 1 else 5.4, y, str(n), color="white", weight="bold", fontsize=13, ha="center", va="center")
+    a.text(7.3, 1.35, "1. Abra Composer.\n2. O olho mostra a chave. Copie.\n3. Reset troca a chave se ela vazar.", fontsize=13.5, va="center", linespacing=1.5)
+    return ("Desenho da tela Composer do GJQ, feito a partir do manual oficial: 1, a aba Composer no alto; 2, à direita, o quadro API key com o botão em forma de olho, que mostra a chave; 3, o botão Reset, que cria uma chave nova.", png(f))
